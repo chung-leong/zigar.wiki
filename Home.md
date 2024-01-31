@@ -1,0 +1,8 @@
+* [Getting Started](getting-started)
+  * [Introduction](introduction)
+    * [What is Zig?](what-is-zig)
+    * [What is Zigar?](what-is-zigar)
+    * [What can Zigar do?](what-can-zigar-do)
+  * [A simple tutorial](a-simple-tutorial)
+    * [What do I need?](what-do-i-need)
+    * [Hello world](hello-world)
