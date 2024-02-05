@@ -17,4 +17,4 @@ import { hello } from './hello.zig';
 hello();
 ```
  
-[What can Zigar Do?](what-can-zigar-do)
+[What can Zigar Do?](What-can-Zigar-do%3F)
