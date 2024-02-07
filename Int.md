@@ -45,3 +45,33 @@ console.log(typeof number(true));
 number
 bigint
 ```
+When runtime safety is active (i.e. when `optimize` is `Debug` or `ReleaseSafe`), values exceeding a type's range will cause an error to be thrown on the JavaScript side.
+
+```zig
+pub fn print8(number: i8) void {
+    std.debug,print("number = {d}\n", .{number});
+}
+```
+```
+import { print8 } from './int-example-3.zig&optimize=Debug';
+
+try {
+   print8(128);
+} catch (err) {
+   console.log(err.message);
+}
+```
+```
+TODO
+```
+
+When runtime safety is off, an integer overflow would cause the value to wrap around.
+
+```
+import { print8 } from './int-example-3.zig&optimize=ReleaseSmall';
+
+print8(128);
+```
+```
+-127
+```
