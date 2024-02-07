@@ -1,6 +1,4 @@
-In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and used when used when only positive values are possible. Integers in Zig have arbitrary bit-width (up to 65535). Most of the time you would use the standard ones like `u8`, `i16`, `i32`, and `u64`.
-
-Integers 32-bit or smaller are represented in JavaScript as `number`. Those larger than 32-bit are represented as `bigint`.
+In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and is used when a variable is always positive. Integers in Zig have arbitrary bit-width (up to 65535). Ones that are 32-bit or smaller are represented in JavaScript as `number`. Those larger than 32-bit are represented as `bigint`.
 
 ```zig
 const std = @import("std");
@@ -28,4 +26,22 @@ print33(123n);
 number = 123
 TODO
 number = 123
+```
+
+Two special integer types, `isize` and `usize`, can be either `number` or `bigint` in JavaScript depending on whether their values exceed [`MAX_SAFE_INTEGER`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER).
+
+```zig
+pub fn number(big: bool) usize {
+    return if (big) 0xFFFF_FFFF_FFFF_FFF else 0x001F_FFFF_FFFF_FFFF;
+}
+```
+```js
+import { number } from './int-example-2.zig';
+
+console.log(typeof number(false));
+console.log(typeof number(true));
+```
+```
+number
+bigint
 ```
