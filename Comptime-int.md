@@ -1,4 +1,4 @@
-In Zig, `comptime_int` is type of for integer literals.
+`comptime_int` is the type for integer literals in Zig.
 
 ```zig
 pub const width = 4;
