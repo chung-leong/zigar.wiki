@@ -4,9 +4,9 @@ In Zig, `comptime_int` is type of for integer literals.
 pub const width = 4;
 ```
 
-In the above statement, `4` is `comptime_int`. Because no type is specified for `width`, it gets the type from right side so it too is `comptime_int`.
+In the above statement, `4` is `comptime_int`. Because `width` doesn't have a type specifier, it gets the type from right side. Hence it too is `comptime_int`.
 
-Comptime integers are represented as either `number` or `bigint` in JavaScript depending on whether their values can fit within a 32-bit integer. This arrangement can become problematic in situations where constants from Zig interact with each others since we cannot mix `number` and `bigint`.
+Comptime integers are represented as either `number` or `bigint` depending on whether their values can fit within a 32-bit integer. This arrangement can be problematic in situations where constants from Zig interact with each others since JavaScript does not allow the mixing of `number` and `bigint`.
 
 ```zig
 pub const base = 0x0000_FFFF_FFFF_FFFF;
