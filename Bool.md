@@ -16,7 +16,7 @@ false
 true
 ```
 
-A `bool` typically takes up 1 byte. Within a [packed struct](Struct) it only takes up a single bit. This allows you to store a large number of states in just a few bytes.
+A `bool` typically takes up 1 byte. Within a [packed struct](Struct) it uses only a single bit. This allows you to store a large number of states very efficiently.
 
 ```zig
 pub const UserPreferences = packed struct {
@@ -43,6 +43,7 @@ import { UserPreferences } = './bool-example-2.zig';
 
 const pref = new UserPreferences({ options8: true });
 console.log(pref.valueOf());
+console.log(`size = ${pref.dataView.byteLength}`);
 ```
 ```
 {
@@ -63,4 +64,5 @@ console.log(pref.valueOf());
     option15: false, 
     option16: false, 
 }
+size = 2
 ```
