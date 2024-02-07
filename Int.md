@@ -1,4 +1,4 @@
-In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and is used when a variable is always positive. Integers in Zig have arbitrary bit-width (up to 65535). Ones that are 32-bit or smaller are represented in JavaScript as `number`. Those larger than 32-bit are represented as `bigint`.
+In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and is used when a variable is always positive. Integers in Zig have arbitrary bit-size (up to 65535). Ones that are 32-bit or smaller are represented in JavaScript as `number`. Those larger than 32-bit are represented as `bigint`.
 
 ```zig
 const std = @import("std");
@@ -65,7 +65,7 @@ try {
 TODO
 ```
 
-When runtime safety is off, an integer overflow would cause the value to wrap around.
+When runtime safety is off, an integer overflow would not cause an error. Te value would simply wrap around.
 
 ```
 import { print8 } from './int-example-3.zig&optimize=ReleaseSmall';
@@ -74,4 +74,32 @@ print8(128);
 ```
 ```
 -127
+```
+
+Integers smaller than 8-bit like `u2` or `u4` are typically only used in [packed struct](Struct). Using only as many bits as necessary for the range required helps reduce the size of data structures. 
+
+```zig
+pub const UserPreferences = packed struct {
+    option1: bool = false,
+    option2: u2 = 0,
+    option3: u3 = 0,
+    option4: u4 = 0,
+    option5: bool = false,
+    option6: bool = false,
+    option7: u2 = 0,
+    option8: u2 = 0,
+};
+```
+```js
+import { UserPreferences } from './int-example-4.zig';
+
+const pref = new UserPreferences({ 
+    option2: 2,
+    option3: 7,
+    option4: 15,
+    option7: 1,
+    option8: 3,
+});
+console.log(pref.valueOf());
+console.log(pref.dataView.byteLength);
 ```
