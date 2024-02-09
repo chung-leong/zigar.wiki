@@ -12,6 +12,10 @@ import { value, literal } from './enum-literal-example-1.zig';
 console.log(value);
 console.log(literal);
 ```
+```
+enum-literal-example-2.Pet.dragon
+dragon
+```
 
 Because enum literals are automatically converted to string by Zigar, whereas constants of the type `[]const u8` are treated as arrays, they can be useful in situations where you want to attach a static text to a [struct](Struct).
 
@@ -29,8 +33,7 @@ const section = new DataSection({ offset: 16, len: 256 });
 console.log(section);
 ```
 ```
-enum-literal-example-2.Pet.dragon
-dragon
+enum-literal-example-2.DataSection{ type: "data", offset: 16, len: 256 }
 ```
 
 It's possible to create literals containing whitespace and other "illegal characters" using the @"" syntax.
