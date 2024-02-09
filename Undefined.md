@@ -12,7 +12,7 @@ console.log(Undefined);
 undefined
 ```
 
-Assigned `undefined` to a variable would yield `undefined` on the JavaScript side. The variable will simply contain random data.
+Assigning `undefined` to a variable would not yield `undefined` on the JavaScript side. The variable will simply contain random data.
 
 ```zig
 pub var number: i32 = undefined;
