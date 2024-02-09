@@ -1,0 +1,48 @@
+Enum literals are comptime tokens that you typically cast into [enums](Enum). They can also be explicitly exported. In JavaScript they are represented as `string`.
+
+```zig
+const Pet = enum{ dog, cat, dragon };
+
+pub const value: Pet = .dragon;
+pub const literal = .dragon;
+```
+```js
+import { value, literal } from './enum-literal-example-1.zig';
+
+console.log(value);
+console.log(literal);
+```
+
+Because enum literals are automatically converted to string by Zigar, whereas constants of the type `[]const u8` are treated as arrays, they can be useful in situations where you want to attach a static text to a [struct](Struct).
+
+```zig
+pub const DataSection = struct {
+    comptime type: @TypeOf(.enum_literal) = .data,
+    offset: i64,
+    len: i64,
+};
+```
+```js
+import { DataSection } from './enum-literal-example-2.zig';
+
+const section = new DataSection({ offset: 16, len: 256 });
+console.log(section);
+```
+```
+enum-literal-example-2.Pet.dragon
+dragon
+```
+
+It's possible to create literals containing whitespace and other "illegal characters" using the @"" syntax.
+
+```zig
+pub const version = .@"11.2.2";
+```
+```js
+import { version } from './enum-literal-example-3.zig';
+
+console.log(version);
+```
+```
+11.2.2
+```
