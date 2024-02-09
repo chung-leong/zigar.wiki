@@ -8,4 +8,20 @@ import { Undefined } from './undefined-example-1.zig';
 
 console.log(Undefined);
 ```
+```
+undefined
+```
 
+Assigned `undefined` to a variable would yield `undefined` on the JavaScript side. The variable will simply contain random data.
+
+```zig
+pub var number: i32 = undefined;
+```
+```js
+import module from './undefined-example-2.zig';
+
+console.log(module.number);
+```
+```
+2863311530
+```
