@@ -3,12 +3,12 @@ In Zig, there are two varieties of integers: signed and unsigned. The former has
 ```zig
 const std = @import("std");
 
-pub print32(number: i32) void {
-    std.debug,print("number = {d}\n", .{number});
+pub fn print32(number: i32) void {
+    std.debug.print("number = {d}\n", .{number});
 }
 
-pub print33(number: i33) void {
-    std.debug,print("number = {d}\n", .{number});
+pub fn print33(number: i33) void {
+    std.debug.print("number = {d}\n", .{number});
 }
 ```
 ```js
@@ -24,7 +24,7 @@ print33(123n);
 ```
 ```
 number = 123
-TODO
+print33(args[0]): Cannot mix BigInt and other types, use explicit conversions
 number = 123
 ```
 
@@ -48,8 +48,10 @@ bigint
 When runtime safety is active (i.e. when `optimize` is `Debug` or `ReleaseSafe`), values exceeding a type's range will cause an error to be thrown on the JavaScript side.
 
 ```zig
+const std = @import("std");
+
 pub fn print8(number: i8) void {
-    std.debug,print("number = {d}\n", .{number});
+    std.debug.print("number = {d}\n", .{number});
 }
 ```
 ```
@@ -62,7 +64,7 @@ try {
 }
 ```
 ```
-TODO
+print8(args[0]): Int8 cannot represent the value given: 128
 ```
 
 When runtime safety is off, an integer overflow would not cause an error. Te value would simply wrap around.
@@ -73,7 +75,7 @@ import { print8 } from './int-example-3.zig&optimize=ReleaseSmall';
 print8(128);
 ```
 ```
--127
+-128
 ```
 
 Integers smaller than 8-bit like `u2` or `u4` are typically only used in [packed struct](Struct). Using only as many bits as necessary for the range required helps reduce the size of data structures. 
@@ -101,5 +103,18 @@ const pref = new UserPreferences({
     option8: 3,
 });
 console.log(pref.valueOf());
-console.log(pref.dataView.byteLength);
+console.log(`size = ${pref.dataView.byteLength}`);
+```
+```
+{
+  option1: false,
+  option2: 2,
+  option3: 7,
+  option4: 15,
+  option5: false,
+  option6: false,
+  option7: 1,
+  option8: 3
+}
+size = 2
 ```
