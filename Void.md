@@ -1,4 +1,4 @@
-In Zig, a function returns `void` when it has no useful information to return. `void` is a 0-byte type, akin to an empty `struct`. It's represented as `undefined` in JavaScript.
+In Zig, a function returns `void` when it has no useful information to return. `void` is a 0-byte type (akin to an empty `struct`). It's represented as `undefined` in JavaScript.
 
 ```zig
 const std = @import("std");
