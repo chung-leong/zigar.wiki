@@ -6,9 +6,14 @@ pub fn panic() noreturn {
 }
 ```
 ```js
-import { panic } from './noreturn-example-1.zig`;
+import { panic } from './noreturn-example-1.zig';
 
 console.log(panic);
+```
+```
+import module from './noreturn-example-1.zig';
+
+console.log(module.panic);
 ```
 ```
 undefined
