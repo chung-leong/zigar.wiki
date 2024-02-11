@@ -22,7 +22,7 @@ dog
 cat
 ```
 
-`string` and `number` are casted automatically to enum with the corresponding name or value.
+`string` and `number` are casted automatically to enums with the corresponding name or value.
 
 ```js
 import { print } from './enum-example-1.zig';
@@ -39,4 +39,31 @@ try {
 pet = dog
 pet = cat
 print(args[0]): Enum item of the type enum-example-1.Pet expected, received dingo
+```
+
+Conversely, enums can be converted to `string` and `number` using [String()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/String) and [Number()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/Number).
+
+```js
+import { Pet } from './enum-example-1.zig';
+
+console.log(String(Pet.cat));
+console.log(Number(Pet.cat));
+```
+```
+cat
+1
+```
+
+[valueOf()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/valueOf) and 
+[JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) also convert enums to strings.
+
+```js
+import { Pet } from './enum-example-1.zig';
+
+console.log(Pet.cat.valueOf());
+console.log(JSON.stringify(Pet.cat));
+```
+```
+cat
+"cat"
 ```
