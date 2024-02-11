@@ -39,30 +39,30 @@ pub const UserPreferences = packed struct {
 };
 ```
 ```js
-import { UserPreferences } = './bool-example-2.zig';
+import { UserPreferences } from './bool-example-2.zig';
 
-const pref = new UserPreferences({ options8: true });
+const pref = new UserPreferences({ option8: true });
 console.log(pref.valueOf());
 console.log(`size = ${pref.dataView.byteLength}`);
 ```
 ```
 {
-    option1: false, 
-    option2: false, 
-    option3: false, 
-    option4: false, 
-    option5: false, 
-    option6: false, 
-    option7: false, 
-    option8: true, 
-    option9: false, 
-    option10: false, 
-    option11: false, 
-    option12: false, 
-    option13: false, 
-    option14: false, 
-    option15: false, 
-    option16: false, 
+  option1: false,
+  option2: false,
+  option3: false,
+  option4: false,
+  option5: false,
+  option6: false,
+  option7: false,
+  option8: true,
+  option9: false,
+  option10: false,
+  option11: false,
+  option12: false,
+  option13: false,
+  option14: false,
+  option15: false,
+  option16: false
 }
 size = 2
 ```
