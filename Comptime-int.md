@@ -21,8 +21,11 @@ try {
     console.log(err.message);
 }
 ```
+```
+Cannot mix BigInt and other types, use explicit conversions
+```
 
-The solution is to provide a specific type:
+The solution is to provide a specific type in such situations:
 
 ```zig
 pub const base: usize = 0x0000_FFFF_FFFF_FFFF;
