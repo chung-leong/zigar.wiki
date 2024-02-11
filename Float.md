@@ -55,7 +55,7 @@ pi = 3.141592653589793
 pi = 3.1415927410125732
 pi = 3.140625
 ```
-Use [`toPrecision()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_objects/Number/toPrecision) to limit the number of digits in the result.
+Use [toPrecision()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_objects/Number/toPrecision) to limit the number of digits in the result.
 
 ```js
 import { getPi64, getPi32, getPi16 } from './float-example-2.zig';
