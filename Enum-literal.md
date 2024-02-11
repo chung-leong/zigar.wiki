@@ -13,7 +13,13 @@ console.log(value);
 console.log(literal);
 ```
 ```
-enum-literal-example-2.Pet.dragon
+enum-literal-example-1.Pet {
+  [Symbol(memory)]: DataView {
+    byteLength: 1,
+    byteOffset: 0,
+    buffer: ArrayBuffer { [Uint8Contents]: <02>, byteLength: 1 }
+  }
+}
 dragon
 ```
 
@@ -36,7 +42,7 @@ console.log(section);
 enum-literal-example-2.DataSection{ type: "data", offset: 16, len: 256 }
 ```
 
-It's possible to create literals containing whitespace and other "illegal characters" using the @"" syntax.
+You can use the @"" syntax to create literals containing whitespace and other "illegal characters".
 
 ```zig
 pub const version = .@"11.2.2";
