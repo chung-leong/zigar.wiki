@@ -65,3 +65,35 @@ console.log([ ...array ]);
 83
 101, 102, 103, 104
 ```
+
+`u8` and `u16` arrays have the special property `string`, which interprets an array's content as UTF-8/16 encoded text.
+
+```zig
+const std = @import("std");
+
+const hello: [12]u8 = "Привіт";
+
+pub fn getHello8() [hello.length]u8 {
+    return hello;
+}
+
+pub fn getHello16() [hello.length / 2]u16 {
+    var codepoints: [hello.length / 2]u16;
+    var view = std.unicode.initUnchecked(&hello);
+    var iterator = view.iterator();
+    for (codepoints) |*codepoint_ptr| {
+        codepoint_ptr.* = @truncate(iterator.nextCodepoint());
+    }
+    return codepoints;
+}
+```
+```js
+import { getHello8, getHello16 } from './array-example-3.zig';
+
+console.log(getHello8().string);
+console.log(getHello16().string);
+```
+```
+Привіт
+Привіт
+```
