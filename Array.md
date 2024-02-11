@@ -37,10 +37,31 @@ for (const value of array) {
 }
 console.log([ ...array ]);
 ```
+```
 80
 80
 81
 82
 83
 80, 81, 82, 83
+```
+
+Array objects also provide `get` and `set` methods. Accessing an array through them is more performant than using the `[]` operator.
+
+```js
+import { get4 } from './array-example-2.zig';
+
+const array = get4(80);
+for (const { get, set, length } = array, i = 0; i < length; i++) {
+    console.log(get(i));
+    set(i, i + 101);
+}
+console.log([ ...array ]);
+```
+```
+80
+81
+82
+83
+101, 102, 103, 104
 ```
