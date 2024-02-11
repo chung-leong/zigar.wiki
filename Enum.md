@@ -68,7 +68,7 @@ cat
 "cat"
 ```
 
-Enums can appear inside [packed struct](Struct). An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
+Enums can appear inside [packed structs](Struct). An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
 
 ```zig
 pub const Pet = enum { dog, cat, dragon, kangaroo };
