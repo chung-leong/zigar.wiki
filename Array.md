@@ -18,3 +18,29 @@ print4([ 123, 234, 345, 456 ]);
 
 Array objects support bracket operator and [iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_Generators).
 
+```zig
+pub fn get4(offset: i32) [4]i32 {
+    var values: [4]32;
+    for (values, 0..) |*value_ptr, index| {
+        value_ptr.* = index + offset;
+    }
+    return values;
+}
+```
+```js
+import { get4 } from './array-example-2.zig';
+
+const array = get4(80);
+console.log(array[3]);
+for (const value of array) {
+    console.log(value);
+}
+console.log([ ...array ]);
+```
+80
+80
+81
+82
+83
+80, 81, 82, 83
+```
