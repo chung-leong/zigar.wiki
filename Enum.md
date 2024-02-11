@@ -67,3 +67,28 @@ console.log(JSON.stringify(Pet.cat));
 cat
 "cat"
 ```
+
+Enums can appear inside [packed struct](Struct). An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
+
+```zig
+pub const Pet = enum { dog, cat, dragon, kangaroo };
+pub const Car = enum { Toyota, Ford, Volkswagen, Tesla, Saab, Fiat, Nissan, Kia };
+pub const Computer = enum { Apple, Dell, Lenovo, HP };
+
+pub const Owner = packed struct {
+    pet: Pet,
+    car: Car,
+    computer: Computer,
+};
+```
+```js
+import { Owner } from './enum-example-2.zig';
+
+const owner = new Owner({ pet: 'kangaroo', car: 'Toyota', computer: 'Dell' });
+console.log(owner.valueOf());
+console.log(`size = ${owner.dataView.byteLength}`);
+```
+```
+{ pet: 'kangaroo', car: 'Toyota', computer: 'Dell' }
+size = 1
+```
