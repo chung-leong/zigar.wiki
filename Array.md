@@ -20,9 +20,9 @@ Array objects support bracket operator and [iterator](https://developer.mozilla.
 
 ```zig
 pub fn get4(offset: i32) [4]i32 {
-    var values: [4]32 = undefined;
-    for (values, 0..) |*value_ptr, index| {
-        value_ptr.* = index + offset;
+    var values: [4]i32 = undefined;
+    for (&values, 0..) |*value_ptr, index| {
+        value_ptr.* = @as(i32, @intCast(index)) + offset;
     }
     return values;
 }
@@ -38,7 +38,7 @@ for (const value of array) {
 console.log([ ...array ]);
 ```
 ```
-80
+83
 80
 81
 82
