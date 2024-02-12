@@ -73,18 +73,24 @@ console.log([ ...array ]);
 ```zig
 const std = @import("std");
 
-const hello: [12]u8 = "Привіт";
+const hello = "Привіт";
 
-pub fn getHello8() [hello.length]u8 {
-    return hello;
+pub fn getHello8() [hello.len]u8 {
+    var bytes: [hello.len]u8 = undefined;
+    for (&bytes, 0..) |*byte_ptr, index| {
+        byte_ptr.* = hello[index];
+    }
+    return bytes;
 }
 
-pub fn getHello16() [hello.length / 2]u16 {
-    var codepoints: [hello.length / 2]u16 = undefined;
-    var view = std.unicode.initUnchecked(&hello);
+pub fn getHello16() [hello.len / 2]u16 {
+    var codepoints: [hello.len / 2]u16 = undefined;
+    var view = std.unicode.Utf8View.initUnchecked(hello);
     var iterator = view.iterator();
-    for (codepoints) |*codepoint_ptr| {
-        codepoint_ptr.* = @truncate(iterator.nextCodepoint());
+    for (&codepoints) |*codepoint_ptr| {
+        if (iterator.nextCodepoint()) |cp| {
+            codepoint_ptr.* = @truncate(cp);
+        }
     }
     return codepoints;
 }
@@ -105,15 +111,18 @@ Arrays of integers and floats will also have the special property `typedArray`, 
 ```zig
 pub fn get4Big(offset: i64) [4]i64 {
     var values: [4]i64 = undefined;
-    for (values, 0..) |*value_ptr, index| {
-        value_ptr.* = offset + index;
+    for (&values, 0..) |*value_ptr, index| {
+        value_ptr.* = @as(i64, @intCast(index)) + offset;
     }
     return values;
-} 
+}
 ```
 ```js
 import { get4Big } from './array-example-4.zig';
 
-const { typedArray } = get4Big(50);
+const { typedArray } = get4Big(50n);
 console.log(typedArray instanceof BigInt64Array);
+```
+```
+true
 ```
