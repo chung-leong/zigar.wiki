@@ -20,7 +20,7 @@ Array objects support bracket operator and [iterator](https://developer.mozilla.
 
 ```zig
 pub fn get4(offset: i32) [4]i32 {
-    var values: [4]32;
+    var values: [4]32 = undefined;
     for (values, 0..) |*value_ptr, index| {
         value_ptr.* = index + offset;
     }
@@ -78,7 +78,7 @@ pub fn getHello8() [hello.length]u8 {
 }
 
 pub fn getHello16() [hello.length / 2]u16 {
-    var codepoints: [hello.length / 2]u16;
+    var codepoints: [hello.length / 2]u16 = undefined;
     var view = std.unicode.initUnchecked(&hello);
     var iterator = view.iterator();
     for (codepoints) |*codepoint_ptr| {
@@ -96,4 +96,22 @@ console.log(getHello16().string);
 ```
 Привіт
 Привіт
+```
+
+Arrays of integers and floats will also have the special property `typedArray`, which yields one of JavaScript's [typed arrays](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray). 
+
+```zig
+pub fn get4Big(offset: i64) [4]i64 {
+    var values: [4]i64 = undefined;
+    for (values, 0..) |*value_ptr, index| {
+        value_ptr.* = offset + index;
+    }
+    return values;
+} 
+```
+```js
+import { get4Big } from './array-example-4.zig';
+
+const { typedArray } = get4Big(50);
+console.log(typedArray instanceof BigInt64Array);
 ```
