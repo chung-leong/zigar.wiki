@@ -119,3 +119,36 @@ State: NY
 ZIP code: 10001
 ---
 ```
+Struct fields are non-enumerable. Passing a struct to [Object.keys()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) or [Object.entries()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) would produce an empty array. If you need to loop through a struct's fields programmatically, use its iterator, which returns key-value pairs in a fashion similar to that of [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/@@iterator).
+
+```zig
+const ResponseType = enum { normal, partial, error };
+const Response = struct {
+    type: ResponseType,
+    size: usize,
+    code: u32 = 200,
+    bytes: [8]u8,
+};
+
+pub fn getResponse() Response {
+    return .{
+        .type = .normal,
+        .size = 512,
+        .bytes = .{ 1, 2, 3, 4, 5, 6, 7, 8 }
+    };
+};
+```
+```js
+import { getResponse } from './struct-example-3.zig';
+
+const response = getResponse();
+for (const [ key, value ] of response) {
+    console.log(`${key} = ${value}`);
+}
+```
+```
+type = normal
+size = 512
+code = 200
+bytes = [object [8]u8]
+```
