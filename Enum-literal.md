@@ -35,11 +35,11 @@ pub const DataSection = struct {
 ```js
 import { DataSection } from './enum-literal-example-2.zig';
 
-const section = new DataSection({ offset: 16, len: 256 });
+const section = new DataSection({ offset: 16n, len: 256n });
 console.log(section);
 ```
 ```
-enum-literal-example-2.DataSection{ type: "data", offset: 16, len: 256 }
+{ type: 'data', offset: 16n, len: 256n }
 ```
 
 You can use the @"" syntax to create literals containing whitespace and other "illegal characters".
