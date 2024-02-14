@@ -59,3 +59,4 @@ sqrt(2) = 1.4142135623730951
 sqrt(3) = 1.7320508075688772
 Negative number
 ```
+The return type of `getSquareRoots()` might look a little odd, there being two exclamation marks. It is an error union of an array of error union. The outer error union captures potential out-of-memory error during allocation of the result array. The array entries capture errors of the individual square root operations. When we looped through the results, we managed through the first three results until the fourth one caused an exception.
