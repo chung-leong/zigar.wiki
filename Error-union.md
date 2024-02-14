@@ -24,7 +24,7 @@ sqrt(36) = 6
 Negative number
 ```
 
-It's possible to have an array of error unions, with each representing the outcome of an individual transaction.
+It's possible to have an array of error unions, each representing the outcome of an individual transaction.
 
 ```zig
 const std = @import("std");
@@ -32,22 +32,22 @@ const std = @import("std");
 const MathError = error{NegativeNumber};
 
 pub fn getSquareRoots(allocator: std.mem.Allocator, numbers: []const f64) ![]MathError!f64 {
-    const results = try allocator.alloc(!f64, numbers.len);
+    const results = try allocator.alloc(MathError!f64, numbers.len);
     for (numbers, results) |number, *result_ptr| {
         result_ptr.* = if (number >= 0) @sqrt(number) else MathError.NegativeNumber;
-    } 
+    }
     return results;
-} 
+}
 ```
-```
+```js
 import { getSquareRoots } from './error-union-example-2.zig';
 
+const numbers = [ 1, 2, 3, -4, 5 ];
 try {
-    const numbers = [ 1, 2, 3, -4, 5 ];
     const sqrts = getSquareRoots(numbers);
-    for (const [ index, sqrt ] of sqrts) {
+    for (const [ index, sqrt ] of sqrts.entries()) {
         const number = numbers[index];
-        console.log(`sqrt(${number}) = ${sqrt});
+        console.log(`sqrt(${number}) = ${sqrt}`);
     }
 } catch (err) {
     console.log(err.message);
@@ -57,5 +57,5 @@ try {
 sqrt(1) = 1
 sqrt(2) = 1.4142135623730951
 sqrt(3) = 1.7320508075688772
-// TODO
+Negative number
 ```
