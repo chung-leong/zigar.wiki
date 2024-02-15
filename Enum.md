@@ -114,7 +114,7 @@ junk = enum-example-2.JunkFood(101)
 ```
 ## In packed struct
 
-Enums can appear inside [packed structs](Struct). An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
+Enums can appear inside packed structs. An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
 
 ```zig
 pub const Pet = enum { dog, cat, dragon, kangaroo };
