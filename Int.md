@@ -45,6 +45,9 @@ number
 bigint
 number
 ```
+
+## Range checking
+
 When runtime safety is active (i.e. when `optimize` is `Debug` or `ReleaseSafe`), values exceeding a type's range will cause an error to be thrown on the JavaScript side.
 
 ```zig
