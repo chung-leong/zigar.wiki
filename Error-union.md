@@ -24,7 +24,7 @@ sqrt(36) = 6
 Negative number
 ```
 
-## In an array
+## In arrays
 
 It's possible to have an array of error unions, each representing the outcome of an individual operation.
 
