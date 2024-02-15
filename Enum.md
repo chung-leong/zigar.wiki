@@ -22,6 +22,8 @@ dog
 cat
 ```
 
+## Type conversion 
+
 `string` and `number` are casted automatically to enums with the corresponding name or value.
 
 ```js
@@ -68,6 +70,50 @@ cat
 "cat"
 ```
 
+## Non-exhaustive enum
+
+When an enum type is declared to be non-exhaustive, an anonymous enum object would be created every time you employ a number that hasn't been seen before.
+
+```zig
+const std = @import("std");
+
+pub const JunkFood = enum(u16) {
+    hamburger,
+    hotdog,
+    donut,
+    pizza,
+    taco,
+    _,
+};
+
+pub var junk: JunkFood = .donut;
+
+pub fn print() void {
+    std.debug.print("junk = {any}\n", .{junk});
+}
+```
+```js
+import { JunkFood, default as module, print } from './enum-example-2.zig';
+
+console.log(`donut? ${module.junk === JunkFood.donut}`);
+module.junk = JunkFood.taco; 
+console.log(`taco? ${module.junk === JunkFood.taco}`);
+print();
+module.junk = 101;
+console.log(`mystery food #100? ${module.junk === JunkFood(100)}`);
+console.log(`mystery food #101? ${module.junk === JunkFood(101)}`);
+print();
+```
+```
+donut? true
+taco? true
+junk = enum-example-2.JunkFood.taco
+mystery food #101? true
+mystery food #100? false
+junk = enum-example-2.JunkFood(101)
+```
+## In packed struct
+
 Enums can appear inside [packed structs](Struct). An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
 
 ```zig
@@ -82,7 +128,7 @@ pub const Owner = packed struct {
 };
 ```
 ```js
-import { Owner } from './enum-example-2.zig';
+import { Owner } from './enum-example-3.zig';
 
 const owner = new Owner({ pet: 'kangaroo', car: 'Toyota', computer: 'Dell' });
 console.log(owner.valueOf());
