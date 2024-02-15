@@ -85,7 +85,7 @@ sqrt(5) = 2.23606797749979
 
 ## In JSON
 
-[JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) converts error unions to objects of the form `{ error: [ERROR MESSAGE] }`.
+[JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) converts errors stored within error unions to objects of the form `{ error: [ERROR MESSAGE] }`.
 
 ```zig
 pub const AuthenticationError = error{
