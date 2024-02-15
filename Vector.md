@@ -24,5 +24,9 @@ console.log(`dot product = ${p1}`);
 const p2 = cross(v1, v2);
 console.log(`cross product = [ ${[ ...p2 ]} ]`);
 ```
+```
+dot product = -2.5
+cross product = [ 9,-4.5,-5 ]
+```
 
-Zigar does not use proxy to implement the bracket operator for vector. Each element has its own getter and setter so access is fast. Vector objects do not have `get()` and `set()`.
+Zigar does not use proxy to implement the bracket operator for vector. Each element has its own getter/setter so access is fast. Vector objects do not have `get()` and `set()`.
