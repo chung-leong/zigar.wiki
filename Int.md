@@ -1,49 +1,49 @@
 In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and is used when a variable is always positive. Integers in Zig have arbitrary bit-size (up to 65535). Ones that are 32-bit or smaller are represented in JavaScript as `number`. Those larger than 32-bit are represented as `bigint`.
 
 ```zig
-const std = @import("std");
-
-pub fn print32(number: i32) void {
-    std.debug.print("number = {d}\n", .{number});
+pub fn getInt32(number: i32) i32 {
+    return number;
 }
 
-pub fn print33(number: i33) void {
-    std.debug.print("number = {d}\n", .{number});
+pub fn getInt33(number: i33) i33 {
+    return number;
 }
 ```
 ```js
-import { print32, print33 } from './int-example-1.zig';
+import { getInt32, getInt33 } from './int-example-1.zig';
 
-print32(123);
-try {
-    print33(123);
-} catch (err) {
-    console.log(err.message);
-}
-print33(123n);
+console.log(typeof getInt32(1234));
+console.log(typeof getInt33(1234));
 ```
 ```
-number = 123
-print33(args[0]): Cannot mix BigInt and other types, use explicit conversions
-number = 123
+number
+bigint
 ```
 
 Two special integer types, `isize` and `usize`, can be either `number` or `bigint` in JavaScript depending on whether their values exceed [`MAX_SAFE_INTEGER`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER).
 
 ```zig
-pub fn number(big: bool) usize {
-    return if (big) 0xFFFF_FFFF_FFFF_FFF else 0x001F_FFFF_FFFF_FFFF;
+pub fn getIntSize(number: isize) isize {
+    return number;
+}
+
+pub fn getUintSize(number: usize) usize {
+    return number;
 }
 ```
 ```js
-import { number } from './int-example-2.zig';
+import { getIntSize, getUintSize } from './int-example-2.zig';
 
-console.log(typeof number(false));
-console.log(typeof number(true));
+console.log(typeof getIntSize(0x7FFF_FFFF_FFFF_FFFFn));
+console.log(typeof getIntSize(0x001F_FFFF_FFFF_FFFFn));
+console.log(typeof getUintSize(0xFFFF_FFFF_FFFF_FFFFn));
+console.log(typeof getUintSize(1));
 ```
 ```
+bigint
 number
 bigint
+number
 ```
 When runtime safety is active (i.e. when `optimize` is `Debug` or `ReleaseSafe`), values exceeding a type's range will cause an error to be thrown on the JavaScript side.
 
@@ -77,6 +77,8 @@ print8(128);
 ```
 -128
 ```
+
+## In packed struct
 
 Integers smaller than 8-bit like `u2` or `u4` are typically only used in [packed struct](Struct). Using only as many bits as necessary for the range required helps reduce the size of data structures. 
 
