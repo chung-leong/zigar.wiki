@@ -1,4 +1,4 @@
-An error union holds either a value or an error. In normal usage you'll not encounter a standalone error-union object. Upon access it would be resolved automatically, either producing the expected value or causing an error to be thrown. 
+An error union holds either a value or an error. In normal usage you'll not encounter standalone error-union objectw. Upon access they would be resolved automatically, either producing their assigned values or causing errors to be thrown. 
 
 ```zig
 const MathError = error{NegativeNumber};
@@ -23,6 +23,8 @@ try {
 sqrt(36) = 6
 Negative number
 ```
+
+## In arrays
 
 It's possible to have an array of error unions, each representing the outcome of an individual transaction.
 
@@ -59,4 +61,24 @@ sqrt(2) = 1.4142135623730951
 sqrt(3) = 1.7320508075688772
 Negative number
 ```
-The return type of `getSquareRoots()` might look a little odd, there being two exclamation marks. It is an error union of an array of error union. The outer error union captures potential out-of-memory error during allocation of the result array. The array entries capture errors of the individual square root operations. When we looped through the results, we managed through the first three results until the fourth one caused an exception.
+The return type of `getSquareRoots()` might look a little odd, with its two exclamation marks. It is an error union of an array of error unions. The outer error union captures potential out-of-memory error during allocation of the result array. The array itself captures errors of the square rooting operations. When we loop through the results, we are able to process the first three numbers. The fourth number causes an exception, terminating the loop.
+
+You can ask the iterator to return an error instead of throwing it by passing `{ error: 'return' }` to `entries()`.
+
+```js
+import { getSquareRoots } from './error-union-example-2.zig';
+
+const numbers = [ 1, 2, 3, -4, 5 ];
+const sqrts = getSquareRoots(numbers);
+for (const [ index, sqrt ] of sqrts.entries({ error: 'return' })) {
+    const number = numbers[index];
+    console.log(`sqrt(${number}) = ${sqrt}`);
+}
+```
+```
+sqrt(1) = 1
+sqrt(2) = 1.4142135623730951
+sqrt(3) = 1.7320508075688772
+sqrt(-4) = Error: Negative number
+sqrt(5) = 2.23606797749979
+```
