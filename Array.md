@@ -48,7 +48,7 @@ console.log([ ...array ]);
 80, 81, 82, 83
 ```
 
-Array objects also provide `get` and `set` methods. Accessing an array through them is more performant than using the `[]` operator.
+Array objects also provide `get` and `set` methods. Accessing an array through them is more performant than using the `[]` operator, which utilizes [JavaScript proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy), a notoriously slow construct.
 
 ```js
 import { get4 } from './array-example-2.zig';
@@ -67,6 +67,8 @@ console.log([ ...array ]);
 83
 101, 102, 103, 104
 ```
+
+## Obtaining strings
 
 `u8` and `u16` arrays have the special property `string`, which interprets an array's content as UTF-8/16 encoded text.
 
@@ -106,6 +108,8 @@ console.log(getHello16().string);
 Привіт
 ```
 
+## Obtaining typed arrays
+
 Arrays of integers and floats will also have the special property `typedArray`, which yields one of JavaScript's [typed arrays](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray). 
 
 ```zig
@@ -120,9 +124,15 @@ pub fn get4Big(offset: i64) [4]i64 {
 ```js
 import { get4Big } from './array-example-4.zig';
 
-const { typedArray } = get4Big(50n);
-console.log(typedArray instanceof BigInt64Array);
+const array = get4Big(50n);
+console.log([ ...array ]);
+console.log(array.typedArray);
+array.typedArray[3] = 1000n;
+console.log([ ...array ]);
 ```
 ```
-true
+[ 50n, 51n, 52n, 53n ]
+BigInt64Array(4) [ 50n, 51n, 52n, 53n ]
+[ 50n, 51n, 52n, 1000n ]
 ```
+As can be seen in the above example, changing the typed array also changes the data of the array object. This is by far the most efficient way of accessing the array elements.
