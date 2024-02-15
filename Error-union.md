@@ -24,9 +24,9 @@ sqrt(36) = 6
 Negative number
 ```
 
-## In arrays
+## In an array
 
-It's possible to have an array of error unions, each representing the outcome of an individual transaction.
+It's possible to have an array of error unions, each representing the outcome of an individual operation.
 
 ```zig
 const std = @import("std");
@@ -61,7 +61,7 @@ sqrt(2) = 1.4142135623730951
 sqrt(3) = 1.7320508075688772
 Negative number
 ```
-The return type of `getSquareRoots()` might look a little odd, with its two exclamation marks. It is an error union of an array of error unions. The outer error union captures potential out-of-memory error during allocation of the result array. The array itself captures errors of the square rooting operations. When we loop through the results, we are able to process the first three numbers. The fourth number causes an exception, terminating the loop.
+The return type of `getSquareRoots()` might look a little odd, with its two exclamation marks. It is an error union of an array of error unions. The outer error union captures potential out-of-memory error during allocation of the result array. The array itself captures errors of the individual square-rooting operations. When we loop through the results, we are able to process the first three numbers. The fourth number causes an exception, terminating the loop.
 
 You can ask the iterator to return an error instead of throwing it by passing `{ error: 'return' }` to `entries()`.
 
