@@ -255,7 +255,7 @@ The packages will be in the `out/make` directory:
     📁 squirrel.windows
       📁 arm64
         📦 sha1-1.0.0-full.nupkg
-        📦screenwin sha1-1.0.0 Setup.exe
+        📦 sha1-1.0.0 Setup.exe
         📄 RELEASES
       📁 ia32
         📦 sha1-1.0.0-full.nupkg
@@ -275,19 +275,19 @@ The packages will be in the `out/make` directory:
 
 The app running in Windows 10:
 
-![Windows 10](/images/electron-sha1-win10.png?)
+![Windows 10](images/electron-sha1-win10.png)
 
 In MacOS:
 
-![MacOS](/images/electron-sha1-macos.png)
+![MacOS](images/electron-sha1-macos.png)
 
 In Mint Linux:
 
-![Mint](/images/electron-sha1-mint.png)
+![Mint](images/electron-sha1-mint.png)
 
 In Fedora:
 
-![Fedora](/images/electron-sha1-fedora.png)
+![Fedora](images/electron-sha1-fedora.png)
 
 ## Conclusion
 

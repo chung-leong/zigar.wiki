@@ -6,7 +6,7 @@
   * [A simple tutorial](A-simple-tutorial)
     * [What do I need?](What-do-i-need%3F)
     * [Hello world](Hello-world)
-    * [SHA-1 digest](SHA1-digest)
+    * [SHA1 digest](SHA1-digest)
     * [Image processing](Image-processing)
 * [Installation](Installation)
   * [Zig compiler](Zig-compiler)

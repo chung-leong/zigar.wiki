@@ -11,11 +11,11 @@ pub fn hello() void {
 
 Choose the platform you're interested in:
 
-* [Node](hello-(Node))
-* [Electron](hello-(Electron))
-* [NW.js](hello-(NW.js))
-* [Vite](hello-(Vite))
-* [Rollup](hello-(Rollup))
-* [Webpack](hello-(webpack))
+* [Node](Hello-world-(Node))
+* [Electron](Hello-world-(Electron))
+* [NW.js](Hello-world-(NW.js))
+* [Vite](Hello-world-(Vite))
+* [Rollup](Hello-world-(Rollup))
+* [Webpack](Hello-world-(webpack))
 
-[SHA-1 digest example](SHA1-digest)
+[SHA1 digest example](SHA1-digest)

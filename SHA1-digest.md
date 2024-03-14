@@ -13,9 +13,9 @@ pub fn sha1(bytes: []const u8) [std.crypto.hash.Sha1.digest_length * 2]u8 {
 
 Choose the platform you're interested in:
 
-* [Node](SHA1-(Node))
-* [Electron](SHA1-(Electron))
-* [NW.js](SHA1-(NW.js))
-* [Vite](SHA1-(Vite))
-* [Rollup](SHA1-(Rollup))
-* [Webpack](SHA1-(webpack))
+* [Node](SHA1-digest-(Node))
+* [Electron](SHA1-digest-(Electron))
+* [NW.js](SHA1-digest-(NW.js))
+* [Vite](SHA1-digest-(Vite))
+* [Rollup](SHA1-digest-(Rollup))
+* [Webpack](SHA1-digest-(webpack))

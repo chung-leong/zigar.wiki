@@ -287,7 +287,7 @@ installation packages. In the `make` directory, you'll find the packages themsel
 📁 squirrel.windows
   📁 arm64
     📦 hello-1.0.0-full.nupkg
-    📦screenwin hello-1.0.0 Setup.exe
+    📦 hello-1.0.0 Setup.exe
     📄 RELEASES
   📁 ia32
     📦 hello-1.0.0-full.nupkg
@@ -311,5 +311,5 @@ Congratulation! You have created your first cross-platform app with the help of 
 and node-zigar. You can try testing the installation packages if you have the respected 
 systems on hand. As console output is hidden when the app is launched from the graphical
 interface, you might not be entirely convinced it's working correctly. In the 
-[next tutorial](SHA1-(Electron)) we're going to create an app that performs more 
+[next tutorial](SHA1-digest-(Electron)) we're going to create an app that performs more 
 visible (and useful) work.
