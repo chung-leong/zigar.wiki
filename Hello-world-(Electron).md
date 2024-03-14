@@ -1,3 +1,8 @@
+In this tutorial we're going to create a very simple app that outputs "Hello world!" to the 
+console through Zig.
+
+## Creating the app
+
 We begin by creating a barebone Electron App. Open a terminal window and run the following command:
 
 ```sh
@@ -58,8 +63,8 @@ You should see something like the following:
 ✔ Running generateAssets hook
 ```
 
-A window will not appear immediately. It takes some time for the Zig compiler to compiles the code 
-for the first time. After half a minute or so a browser window should open. You will also see our 
+A window will not appear immediately. It takes some time for the Zig compiler to perform the 
+initial compilation. After half a minute or so a browser window should open. You will also see our
 test message in the terminal window:
 
 ```
@@ -81,13 +86,13 @@ location. At the root level of the app you will notice a `zigar-cache` sub-direc
 following structure:
 
 ```
-zigar-cache
-  zig-fa7aee6f
-    Debug
-      hello.zigar
-        linux.x64.so
-      node-zigar-addon
-        linux.x64.node
+📁 zigar-cache
+  📁 zig-fa7aee6f
+    📁 Debug
+      📁 hello.zigar
+        ⚙️ linux.x64.so
+      📁 node-zigar-addon
+        ⚙️ linux.x64.node
 ```
 
 `hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for 
@@ -239,7 +244,7 @@ The process will take some time, as Forge has to download the Electron executabl
 architecture. When it finish, we follow up with Windows:
 
 ```
-npm run make -- --platform windows --arch x64,ia32,arm64
+npm run make -- --platform win32 --arch x64,ia32,arm64
 ```
 
 Then MacOS:
@@ -251,3 +256,60 @@ npm run make -- --platform darwin --arch x64,arm64
 Note: If your computer is not running MacOS, the build process for arm64 will fail due to the 
 absence of the `codesign` utility. To eliminate the need to resign the executable, comment out 
 the `FusesPlugin` plugin in the config file. 
+
+Once everything is built, you're find the following in the `out` directory:
+
+```
+📁 hello-darwin-arm64
+📁 hello-darwin-x64
+📁 hello-linux-arm64
+📁 hello-linux-x64
+📁 hello-win32-arm64
+📁 hello-win32-ia32
+📁 hello-win32-x64
+📁 make
+```
+
+The `hello-[platform]-[arch]` directories hold copies of the contents that went into the 
+installation packages. In the `make` directory, you'll find the packages themselves:
+
+```
+📁 deb
+  📁 arm64
+    📦 hello_1.0.0_arm64.deb
+  📁 x64
+    📦 hello_1.0.0_amd64.deb
+📁 rpm
+  📁 arm64
+    📦 hello-1.0.0-1.arm64.rpm
+  📁 x64
+    📦 hello-1.0.0-1.x86_64.rpm
+📁 squirrel.windows
+  📁 arm64
+    📦 hello-1.0.0-full.nupkg
+    ⚙️ hello-1.0.0 Setup.exe
+    📄 RELEASES
+  📁 ia32
+    📦 hello-1.0.0-full.nupkg
+    ⚙️ hello-1.0.0 Setup.exe
+    📄 RELEASES
+  📁 x64
+    📦 hello-1.0.0-full.nupkg
+    ⚙️ hello-1.0.0 Setup.exe
+    📄 RELEASES
+📁 zip
+  📁 darwin
+    📁 arm64
+      📦 hello-darwin-arm64-1.0.0.zip
+    📁 x64
+      📦 hello-darwin-x64-1.0.0.zip
+```
+
+## Conclusion
+
+Congratulation! You have created your first cross-platform app with the help of Electron
+and node-zigar. You can try testing the installation packages if you have the respected 
+systems on hand. As console output is hidden when the app is launched from the graphical
+interface, you might not be entirely convinced it's working correctly. In the 
+[next tutorial](./SHA1-(Electron).md) we're going to create an app that performs more 
+visible (and useful) work.

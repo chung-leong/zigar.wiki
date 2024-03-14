@@ -1,5 +1,7 @@
-In this example we're going to create an app that calculates the SHA-1 digests of files.
+In this tutorial we're going to create an app that calculates the SHA-1 digests of files.
 With the help of Zig, naturally.
+
+## Creating the app
 
 First, we'll create the basic skeleton:
 
@@ -28,7 +30,7 @@ We tinker with the HTML page slightly, bringing in a script file for the rendere
 </html>
 ```
 
-The script file `renderer.js` exposes a function that update the text of the heading element:
+`renderer.js` exposes a function that update the text of the heading element:
 
 ```js
 const heading = document.getElementById('heading')
@@ -48,6 +50,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onShowHash: (callback) => ipcRenderer.on('show-hash', (_event, value) => callback(value)),
 });
 ```
+
+Consult [Electron's documentation](https://www.electronjs.org/docs/latest/tutorial/process-model) 
+if you're unfamiliar with its process model.
 
 At the top of `index.js`, we add `dialog` and `Menu` to the require statement:
 
@@ -110,13 +115,13 @@ require('node-zigar/cjs');
 const { sha1 } = require('../src/sha1.zig');
 ```
 
-We also need the function for reading a file's content:
+We also need a function for reading the contents of a file:
 
 ```js
 const { readFile } = require('fs/promises');
 ```
 
-We then modify `onOpenClick` so it does what we intend:
+We then modify `onOpenClick` so it performs the intended function:
 
 ```js
   const onOpenlick = async () => {
@@ -128,4 +133,106 @@ We then modify `onOpenClick` so it does what we intend:
       mainWindow.webContents.send('show-hash', hash);
     }
   };
+```
+
+The Zig function `sha1` returns `[]const u8`, a type that can be a text string but isn't treated 
+automatically as such. To get the text we access its `string` property.
+
+## Configure app for deployment
+
+We're going to follow the same steps as described in the 
+[hello world tutorial](./Hello-world-(Electron).md). First, we'll alter the require statement so
+it references a node-zigar module instead of a Zig file:
+
+```js
+const { sha1 } = require('../lib/sha1.zigar');
+```
+
+Then we add `node-zigar.config.json` to the app's root directory:
+
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "lib/sha1.zigar": "zig/sha1.zig"
+  },
+  "targets": [
+    { "platform": "win32", "arch": "x64" },
+    { "platform": "win32", "arch": "arm64" },
+    { "platform": "win32", "arch": "ia32" },
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" },
+    { "platform": "darwin", "arch": "x64" },
+    { "platform": "darwin", "arch": "arm64" }
+  ]
+}
+```
+
+We build the library files:
+
+```sh
+npx node-zigar build
+```
+
+And make necessary changes to `forge.config.js`:
+
+```js
+const { FusesPlugin } = require('@electron-forge/plugin-fuses');
+const { FuseV1Options, FuseVersion } = require('@electron/fuses');
+
+module.exports = {
+  packagerConfig: {
+    asar: {
+      unpack: '*.{dll,dylib,so}',
+    },
+    ignore: [ 
+      /\/(zig|zig-cache|zigar-cache)(\/|$)/, 
+      /\/node-zigar\.config\.json$/,
+    ],    
+  },
+  rebuildConfig: {},
+  makers: [
+    {
+      name: '@electron-forge/maker-squirrel',
+      config: {},
+    },
+    {
+      name: '@electron-forge/maker-zip',
+      platforms: ['darwin'],
+    },
+    {
+      name: '@electron-forge/maker-deb',
+      config: {},
+    },
+    {
+      name: '@electron-forge/maker-rpm',
+      config: {},
+    },
+  ],
+  plugins: [
+    {
+      name: '@electron-forge/plugin-auto-unpack-natives',
+      config: {},
+    },
+    // Fuses are used to enable/disable various Electron functionality
+    // at package time, before code signing the application
+    new FusesPlugin({
+      version: FuseVersion.V1,
+      [FuseV1Options.RunAsNode]: false,
+      [FuseV1Options.EnableCookieEncryption]: true,
+      [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+      [FuseV1Options.EnableNodeCliInspectArguments]: false,
+      [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+      [FuseV1Options.OnlyLoadAppFromAsar]: true,
+    }),
+  ],
+};
+```
+
+We're now ready to create the installation packages:
+
+```sh
+npm run make -- --platform linux --arch x64,arm64
+npm run make -- --platform windows --arch x64,ia32,arm64
+npm run make -- --platform darwin --arch x64,arm64
 ```
