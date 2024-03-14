@@ -1,4 +1,4 @@
-In this tutorial we're going to create a very simple app that outputs "Hello world!" to the 
+In this example we're going to create a very simple app that outputs "Hello world!" to the 
 console through Zig.
 
 ## Creating the app
@@ -90,9 +90,9 @@ following structure:
   📁 zig-fa7aee6f
     📁 Debug
       📁 hello.zigar
-        ⚙️ linux.x64.so
+        📑 linux.x64.so
       📁 node-zigar-addon
-        ⚙️ linux.x64.node
+        📑 linux.x64.node
 ```
 
 `hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for 
@@ -287,15 +287,15 @@ installation packages. In the `make` directory, you'll find the packages themsel
 📁 squirrel.windows
   📁 arm64
     📦 hello-1.0.0-full.nupkg
-    ⚙️ hello-1.0.0 Setup.exe
+    📦screenwin hello-1.0.0 Setup.exe
     📄 RELEASES
   📁 ia32
     📦 hello-1.0.0-full.nupkg
-    ⚙️ hello-1.0.0 Setup.exe
+    📦 hello-1.0.0 Setup.exe
     📄 RELEASES
   📁 x64
     📦 hello-1.0.0-full.nupkg
-    ⚙️ hello-1.0.0 Setup.exe
+    📦 hello-1.0.0 Setup.exe
     📄 RELEASES
 📁 zip
   📁 darwin
@@ -311,5 +311,5 @@ Congratulation! You have created your first cross-platform app with the help of 
 and node-zigar. You can try testing the installation packages if you have the respected 
 systems on hand. As console output is hidden when the app is launched from the graphical
 interface, you might not be entirely convinced it's working correctly. In the 
-[next tutorial](./SHA1-(Electron).md) we're going to create an app that performs more 
+[next tutorial](SHA1-(Electron)) we're going to create an app that performs more 
 visible (and useful) work.

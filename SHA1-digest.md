@@ -1,0 +1,21 @@
+This example demonstrates how to use the following Zig code to calculate the SHA-1 digest of a 
+file:
+
+```zig
+const std = @import("std");
+
+pub fn sha1(bytes: []const u8) [std.crypto.hash.Sha1.digest_length * 2]u8 {
+    var digest: [std.crypto.hash.Sha1.digest_length]u8 = undefined;
+    std.crypto.hash.Sha1.hash(bytes, &digest, .{});
+    return std.fmt.bytesToHex(digest, .lower);
+}
+```
+
+Choose the platform you're interested in:
+
+* [Node](SHA1-(Node))
+* [Electron](SHA1-(Electron))
+* [NW.js](SHA1-(NW.js))
+* [Vite](SHA1-(Vite))
+* [Rollup](SHA1-(Rollup))
+* [Webpack](SHA1-(webpack))

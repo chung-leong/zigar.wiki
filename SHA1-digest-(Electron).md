@@ -1,4 +1,4 @@
-In this tutorial we're going to create an app that calculates the SHA-1 digests of files.
+In this example we're going to create an app that calculates the SHA-1 digests of files.
 With the help of Zig, naturally.
 
 ## Creating the app
@@ -141,7 +141,7 @@ automatically as such. To get the text we access its `string` property.
 ## Configure app for deployment
 
 We're going to follow the same steps as described in the 
-[hello world tutorial](./Hello-world-(Electron).md). First, we'll alter the require statement so
+[hello world tutorial](Hello-world-(Electron)). First, we'll alter the require statement so
 it references a node-zigar module instead of a Zig file:
 
 ```js
@@ -236,3 +236,58 @@ npm run make -- --platform linux --arch x64,arm64
 npm run make -- --platform windows --arch x64,ia32,arm64
 npm run make -- --platform darwin --arch x64,arm64
 ```
+
+The packages will be in the `out/make` directory:
+
+```
+📁 out
+  📁 make
+    📁 deb
+      📁 arm64
+        📦 sha1_1.0.0_arm64.deb
+      📁 x64
+        📦 sha1_1.0.0_amd64.deb
+    📁 rpm
+      📁 arm64
+        📦 sha1-1.0.0-1.arm64.rpm
+      📁 x64
+        📦 sha1-1.0.0-1.x86_64.rpm
+    📁 squirrel.windows
+      📁 arm64
+        📦 sha1-1.0.0-full.nupkg
+        📦screenwin sha1-1.0.0 Setup.exe
+        📄 RELEASES
+      📁 ia32
+        📦 sha1-1.0.0-full.nupkg
+        📦 sha1-1.0.0 Setup.exe
+        📄 RELEASES
+      📁 x64
+        📦 sha1-1.0.0-full.nupkg
+        📦 sha1-1.0.0 Setup.exe
+        📄 RELEASES
+    📁 zip
+      📁 darwin
+        📁 arm64
+          📦 sha1-darwin-arm64-1.0.0.zip
+        📁 x64
+          📦 sha1-darwin-x64-1.0.0.zip
+```
+
+The app running in Windows 10:
+
+![Windows 10](/images/electron-sha1-win10.png?)
+
+In MacOS:
+
+![MacOS](/images/electron-sha1-macos.png)
+
+In Mint Linux:
+
+![Mint](/images/electron-sha1-mint.png)
+
+In Fedora:
+
+![Fedora](/images/electron-sha1-fedora.png)
+
+## Conclusion
+
