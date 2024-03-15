@@ -44,7 +44,7 @@ npm run start
 Hello world!
 ```
 
-## CommonJS version
+## Using CommonJS version
 
 ```js
 require('node-zigar/cjs');
