@@ -8,11 +8,11 @@ npm init -y
 ```
 
 ```sh
-mkdir src zig
+mkdir zig
 ```
 
 ```sh
-npm install rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
+npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
 ```
 
 ```zig
@@ -24,14 +24,10 @@ pub fn hello() void {
 ```
 
 ```js
-export { hello } from '../zig/hello.zig';
-```
-
-```js
 import nodeResolve from '@rollup/plugin-node-resolve';
 import zigar from 'rollup-plugin-zigar';
 
-const input = './src/index.js';
+const input = './zig/hello.zig';
 
 export default [
   {
@@ -57,9 +53,9 @@ Type ".help" for more information.
 ```
 Uncaught TypeError: fetch failed
     at Object.fetch (node:internal/deps/undici/undici:11730:11)
-    at async WebAssemblyEnvironment.instantiateWebAssembly (file:///.../hello/node_modules/zigar-runtime/dist/index.js:5150:22)
-    at async file:///.../hello/node_modules/zigar-runtime/dist/index.js:5157:28 {
-  cause: Error: not implemented... yet...
+    at async WebAssemblyEnvironment.instantiateWebAssembly (file:///.../hello/dist/index.js:2414:22)
+    at async file:///.../hello/dist/index.js:2421:28 {
+  cause: Error: not implemented... yet...```
 ```
 
 ```js
@@ -105,6 +101,44 @@ undefined
     },
 ```
 
+```
+Welcome to Node.js v20.10.0.
+Type ".help" for more information.
+> const { hello } = require('./dist/index.cjs');
+undefined
+> hello();
+Hello world!
+undefined
+```
+
+```
+Welcome to Node.js v20.10.0.
+Type ".help" for more information.
+> const { hello } = require('./dist/index.cjs'); hello();
+Promise {
+  <pending>,
+  [Symbol(async_id_symbol)]: 290,
+  [Symbol(trigger_async_id_symbol)]: 288
+}
+> Hello world!
+```
+
+```
+Welcome to Node.js v20.10.0.
+Type ".help" for more information.
+> const { hello } = require('./dist/index.cjs'); await hello();
+Hello world!
+undefined
+```
+
+```
+Welcome to Node.js v20.10.0.
+Type ".help" for more information.
+> const { hello, __zigar } = require('./dist/index.cjs'); await __zigar.init(); hello();
+Hello world!
+undefined
+```
+
 ## Creating UMD library
 
 ```js
@@ -122,4 +156,19 @@ undefined
       format: 'umd',  // <---
       name: 'Hello',  // <---
     },
+```
+
+```html
+<!DOCTYPE html>
+<html> 
+  <head>
+    <script src="dist/index.umd.cjs"></script>
+    <script>
+      window.onclick = () => Hello.hello();
+    </script>
+  </head>
+  <body>
+    <h1>Click me!</h1>
+  </body>
+</html>
 ```
