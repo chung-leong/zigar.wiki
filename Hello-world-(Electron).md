@@ -79,7 +79,7 @@ Hello world!
 
 That confirms our simple app is working.
 
-## Configure app for deployment
+## Configuring app for deployment
 
 When you use `require` on a Zig file, node-zigar will place the resultant library file at a temporary 
 location. At the root level of the app you will notice a `zigar-cache` sub-directory with the 
@@ -97,7 +97,7 @@ following structure:
 
 `hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for 
 different platforms. `node-zigar-addon` is the Node.js native addon used to load node-zigar 
-modules. It too comes in platformed-specific versions.
+modules. It too comes in platform-specific versions.
 
 The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the 
 `Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using 

@@ -138,7 +138,7 @@ We then modify `onOpenClick` so it performs the intended function:
 The Zig function `sha1` returns `[]const u8`, a type that can be a text string but isn't treated 
 automatically as such. To get the text we access its `string` property.
 
-## Configure app for deployment
+## Configuring app for deployment
 
 We're going to follow the same steps as described in the 
 [hello world tutorial](Hello-world-(Electron)). First, we'll alter the require statement so
