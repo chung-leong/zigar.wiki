@@ -1,5 +1,5 @@
 
-## Creating test project 
+## Creating project 
 
 ```sh
 mkdir hello
@@ -8,11 +8,11 @@ npm init -y
 ```
 
 ```sh
-mkdir zig
+npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
 ```
 
 ```sh
-npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
+mkdir zig
 ```
 
 ```zig

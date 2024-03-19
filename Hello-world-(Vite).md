@@ -13,18 +13,11 @@ Ok to proceed? (y) y
 
 ```sh
 cd hello
-npm install --save-dev rollup-plugin-zigar
+npm install
 ```
 
-```js
-import react from '@vitejs/plugin-react-swc';
-import zigar from 'rollup-plugin-zigar';  // <---
-import { defineConfig } from 'vite';
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [ react(), zigar() ],  // <---
-})
+```sh
+npm install --save-dev rollup-plugin-zigar
 ```
 
 ```sh
@@ -40,8 +33,19 @@ pub fn hello() void {
 ```
 
 ```js
+import react from '@vitejs/plugin-react-swc';
+import zigar from 'rollup-plugin-zigar';  // <---
+import { defineConfig } from 'vite';
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [ react(), zigar() ],  // <---
+})
+```
+
+```js
 import { useState } from 'react'
-import { hello } from '../zig/hello.zig'; // <---
+import { hello } from '../zig/hello.zig' // <---
 import './App.css'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
