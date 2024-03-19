@@ -1,0 +1,141 @@
+```
+mkdir hello
+cd hello
+npm init -y
+```
+
+```
+npm install react react-dom
+```
+
+```
+npm install --save-dev @babel/core @babel/preset-env @babel/preset-react\
+    babel-loader css-loader style-loader html-webpack-plugin webpack\
+    webpack-cli webpack-dev-server http-server
+```
+
+```
+npm install --save-dev zig-loader
+```
+
+```
+mkdir src zig
+```
+
+```zig
+const std = @import("std");
+
+pub fn hello() void {
+    std.debug.print("Hello world!", .{});
+}
+```
+
+`App.js`:
+
+```js
+import { hello } from '../zig/hello.zig';
+
+function App() {
+  return (
+    <div className="App">
+      <button onClick={() => hello()}>
+        Say hello
+      </button>
+    </div>
+  );
+}
+
+export default App
+```
+
+`index.js`:
+
+```js
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App.js'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)
+```
+
+`index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebPack + React + Zigar</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+```
+
+We then create `webpack.config.js`:
+
+```js
+const path = require('path');
+const htmlWebpackPlugin = require('html-webpack-plugin');
+
+module.exports = {
+  entry: './src/index.js',
+  output: {
+    path: path.join(__dirname, '/dist'),
+    filename: 'bundle.js',
+  },
+  plugins: [
+    new htmlWebpackPlugin({
+      template: 'src/index.html',
+    }),
+  ],
+  devServer: {
+    port: 3030,
+  },
+  module: {
+    rules: [
+      {
+        test: /\.js?$/,
+        exclude: /node_modules/,
+        use: 'babel-loader',
+      },
+      {
+        test: /\.css$/,
+        use: [ 'style-loader', 'css-loader' ],
+      },
+      {
+        test: /\.zig$/,
+        exclude: /node_modules/,
+        use: 'zigar-loader',
+      },
+    ],
+  },
+};
+```
+
+And `.babelrc` for Babel:
+
+```json
+{
+  "presets": [
+    "@babel/preset-env",
+    [ "@babel/preset-react", { "runtime": "automatic" } ]
+  ]
+}
+```
+
+In `package.json` we add two commands:
+
+```json
+  "scripts": {
+    "dev": "webpack serve --mode development",
+    "build": "webpack --mode production",
+    "preview": "http-server ./dist"
+  },
+```
