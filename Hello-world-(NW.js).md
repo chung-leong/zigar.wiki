@@ -1,4 +1,10 @@
+In this example we're going to create a very simple app that outputs "Hello world!" to the 
+console through Zig. It demonstrates the basics of working with node-zigar and the steps for 
+deploying an app for multiple platforms.
+
 ## Creating the app
+
+We begin by creating starting a Node project. Open a terminal window and run the following command:
 
 ``sh
 mkdir hello
@@ -6,13 +12,19 @@ cd hello
 npm init -y
 ```
 
+Next, we install node-zigar:
+
 ```sh
 npm install node-zigar
 ```
 
+Create directories for storing web contents (.js, .html, .etc) and Zig source code:
+
 ```sh
 mkdir src zig
 ```
+
+In the `zig` directory, add `hello.zig`: 
 
 ```zig
 const std = @import("std");
@@ -22,6 +34,8 @@ pub fn hello() void {
 }
 ```
 
+Then `index.js` in `src`:
+
 ```js
 require('node-zigar/cjs');
 const { hello } = require('./zig/hello.zig');
@@ -30,6 +44,8 @@ hello();
 
 nw.Window.open('./src/index.html', { width: 800, height: 600 });
 ```
+
+And `index.html`: 
 
 ```html
 <!DOCTYPE html>
@@ -43,10 +59,28 @@ nw.Window.open('./src/index.html', { width: 800, height: 600 });
 </html>
 ```
 
+In `package.json`, adjust the path to `main` script:
+
 ```json
   "main": "src/index.js",
 ```
 
+At this point the app is ready to be tested. If you haven't done so already, download the SDK 
+version of NW.js from [its homepage](https://nwjs.io/) and decompress the package into a 
+directory. In the terminal, run the following command:
+
+```sh
+[directory]/nw .
+```
+
+You should see our message among various debug messages:
+
+```
+[40512:40512:0322/200448.763374:ERROR:policy_logger.cc(156)] :components/enterprise/browser/controller/chrome_browser_cloud_management_controller.cc(161) Cloud management controller initialization aborted as CBCM is not enabled. Please use the `--enable-chrome-browser-cloud-management` command line flag to enable it if you are not using the official Google Chrome build.
+[0322/200448.828318:ERROR:elf_dynamic_array_reader.h(64)] tag not found
+[0322/200448.829505:ERROR:elf_dynamic_array_reader.h(64)] tag not found
+Hello world!
+```
 
 ## Configuring app for deployment
 
@@ -152,4 +186,21 @@ Building node-zigar-addon:
   darwin.arm64.node
 ```
 
-When the script completes, start the app again to confirm that it's correctly configured.
+When the script finishes, start the app again to confirm that it's correctly configured.
+
+NW.js does not have an official packager. The unofficial ones, meanwhile, are not well maintained.
+You'll need to create packages manually using
+[these instructions](https://docs.nwjs.io/en/latest/For%20Users/Package%20and%20Distribute/). 
+
+It's not a difficult task. Simply download the packages for the platforms you intend to support 
+from [the download page](https://nwjs.io/downloads/), decompress them, then place copies of the app
+at the appropriate locations. You will need to copy the following:
+
+```
+📁 lib
+📁 node_modules
+📁 src
+📄 package.json
+```
+
+You must omit `node-zigar.config.json` to prevent node-zigar from attempting recompilation.
