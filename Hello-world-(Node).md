@@ -8,11 +8,11 @@ npm init -y
 ```
 
 ```sh
-mkdir src zig
+npm install node-zigar
 ```
 
 ```sh
-npm install node-zigar
+mkdir src zig
 ```
 
 ```zig
