@@ -1,6 +1,6 @@
 In this example we're going to create a very simple app that outputs "Hello world!" to the 
 console through Zig. It demonstrates the basics of working with node-zigar and the steps for 
-deploying an app for multiple platforms.
+deploying an app on multiple platforms.
 
 ## Creating the app
 

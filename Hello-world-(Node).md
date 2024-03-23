@@ -1,5 +1,10 @@
+In this example we're going to use a create a very simple server-side app that outputs
+"Hello world!" to the console through Zig. It demonstrates the basics of working with 
+node-zigar and the steps for deploying an app in different server environments.
 
-## Creating test project 
+## Creating the app
+
+We'll first initialize the project. Open a terminal window and run the following commands:
 
 ```sh
 mkdir hello
@@ -7,13 +12,19 @@ cd hello
 npm init -y
 ```
 
+Next, we install node-zigar:
+
 ```sh
 npm install node-zigar
 ```
 
+Then we create one directory for JavaScript files and another for Zig files:
+
 ```sh
 mkdir src zig
 ```
+
+In a text editor, we create `hello.zig`:
 
 ```zig
 const std = @import("std");
@@ -23,11 +34,15 @@ pub fn hello() void {
 }
 ```
 
+Followed by `index.js`:
+
 ```js
 import { hello } from '../zig/hello.zig';
 
 hello();
 ```
+
+In `package.json`, we activate ESM and add a script entry for running our app:
 
 ```json
   "type": "module",
@@ -36,21 +51,31 @@ hello();
   },
 ```
 
+Then we run it:
+
 ```sh
 npm run start
 ```
+
+Nothing will happen for sometime as the Zig compiler compiles the Zig file into native code. 
+The native addon used by node-zigar is also compiled at this point. After 30 seconds or so,
+the following should appear in the terminal:
 
 ```
 Hello world!
 ```
 
-## Using CommonJS version
+## Using the CommonJS version
+
+In your text editor, create the new file `index.cjs`:
 
 ```js
 require('node-zigar/cjs');
 const { hello } = require('../zig/hello.zig');
 hello();
 ```
+
+Add an script entry for running it:
 
 ```json
   "scripts": {
@@ -59,15 +84,24 @@ hello();
   },
 ```
 
+And run it:
+
 ```sh
 npm run start:cjs
 ```
+
+The CommonJS version of node-zigar has the advantage of not requiring the use of 
+command-line flags. For this reason, you might choose to use it even in a ESM project.
+
+Create another file called `index.async.js`:
 
 ```js
 const { createRequire } = await import('node-zigar/cjs');
 const { hello } = createRequire(import.meta.url)('../zig/hello.zig');
 hello();
 ```
+
+Add another script entry:
 
 ```json
   "scripts": {
@@ -76,6 +110,8 @@ hello();
     "start:async": "node src/index.async.js"
   },
 ```
+
+And run it:
 
 ```sh
 npm run start:async
@@ -179,3 +215,11 @@ Building node-zigar-addon:
 ```
 
 Run `npm run start` again to confirm that the configuration is correct.
+
+Inclusion of `linux-musl` in the configuration above enables our app to work in a Linux 
+environment where glibc is absent like Alpine. If you have Docker installed, you can verify that
+it indeed work with the following command:
+
+```sh
+docker run --rm -v ./:/test -w /test node:alpine npm run start
+```
