@@ -1,5 +1,5 @@
-In this example we're going to create an app that calculates the SHA-1 digests of files.
-With the help of Zig, naturally.
+In this example we're going to create an app that calculates the SHA-1 digests of files, 
+using a built-in function of Zig's standard library.
 
 ## Creating the app
 

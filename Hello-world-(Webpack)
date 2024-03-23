@@ -22,7 +22,7 @@ npm install --save-dev react react-dom\
 Then we install zig-loader:
 
 ```
-npm install --save-dev zig-loader
+npm install --save-dev zigar-loader
 ```
 
 We create one directory for JavaScript files and another for Zig files:
@@ -41,7 +41,7 @@ pub fn hello() void {
 }
 ```
 
-We create `App.js` in `src`:
+We create `App.jsx` in `src`:
 
 ```js
 import { hello } from '../zig/hello.zig';
@@ -64,7 +64,7 @@ Then `index.js`:
 ```js
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.js'
+import App from './App.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -112,7 +112,7 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.js?$/,
+        test: /\.jsx?$/,
         exclude: /node_modules/,
         use: 'babel-loader',
       },
