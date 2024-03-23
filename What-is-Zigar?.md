@@ -1,10 +1,9 @@
 What is Zigar?
 --------------
 
-Zigar is a toolkit for running Zig code written in JavaScript environment. It let you use Zig in 
-web apps, in server-side apps, and desktop apps (through Electron or NW.js). It consists of a 
-runtime for accessing Zig data structures, adapters that perform call marshalling, and a module 
-managing the compilation process.
+Zigar is a toolkit for running Zig code written in JavaScript environment. It lets you use Zig in
+web apps, server-side apps, and desktop apps. It consists of a runtime for accessing Zig data 
+structures, adapters that perform call marshalling, and a module managing the compilation process.
 
 Hello world using Zigar:
 ```zig
@@ -21,4 +20,4 @@ hello();
 ```
 
 --- 
-[What can Zigar Do?](What-can-Zigar-do%3F)
+[What can I do with Zigar?](What-can-I-do-with-Zigar%3F)
