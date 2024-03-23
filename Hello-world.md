@@ -18,4 +18,5 @@ Choose the platform you're interested in:
 * [Rollup](Hello-world-(Rollup))
 * [Webpack](Hello-world-(webpack))
 
+---
 [SHA1 digest example](SHA1-digest)

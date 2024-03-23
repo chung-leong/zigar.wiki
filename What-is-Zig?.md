@@ -12,4 +12,5 @@ pub fn main() void {
 } 
 ```
 
+---
 [What is Zigar?](What-is-Zigar%3F)
