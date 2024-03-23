@@ -1,26 +1,37 @@
+In this example we're going to create a very simple web app that outputs "Hello world!" to the 
+console through Zig. It demonstrates the basics of working with zigar-loader.
+
+## Create the app
+
+First, we'll create our Node project. In a terminal window, run the following commands:
+
 ```
 mkdir hello
 cd hello
 npm init -y
 ```
 
-```
-npm install react react-dom
-```
+Next, we'll install React, Webpack, and Babel:
 
 ```
-npm install --save-dev @babel/core @babel/preset-env @babel/preset-react\
-    babel-loader css-loader style-loader html-webpack-plugin webpack\
-    webpack-cli webpack-dev-server http-server
+npm install --save-dev react react-dom\
+    webpack webpack-cli webpack-dev-server css-loader style-loader html-webpack-plugin\
+    @babel/core @babel/preset-env @babel/preset-react babel-loader http-server
 ```
+
+Then we install zig-loader:
 
 ```
 npm install --save-dev zig-loader
 ```
 
+We create one directory for JavaScript files and another for Zig files:
+
 ```
 mkdir src zig
 ```
+
+And place `hello.zig` in the latter:
 
 ```zig
 const std = @import("std");
@@ -30,7 +41,7 @@ pub fn hello() void {
 }
 ```
 
-`App.js`:
+We create `App.js` in `src`:
 
 ```js
 import { hello } from '../zig/hello.zig';
@@ -48,7 +59,7 @@ function App() {
 export default App
 ```
 
-`index.js`:
+Then `index.js`:
 
 ```js
 import React from 'react'
@@ -62,7 +73,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 )
 ```
 
-`index.html`:
+And finally `index.html`:
 
 ```html
 <!doctype html>
@@ -130,7 +141,7 @@ And `.babelrc` for Babel:
 }
 ```
 
-In `package.json` we add two commands:
+In `package.json` we add three commands:
 
 ```json
   "scripts": {
@@ -139,3 +150,30 @@ In `package.json` we add two commands:
     "preview": "http-server ./dist"
   },
 ```
+
+Run the `dev` command and open the link provided by webpack-dev-server:
+
+```sh
+npm run dev
+```
+
+Press **Ctrl-Alt-I** to open Chrome's development console. Click the button and verify that it
+causes a test message to appear. Close the browser and shut down webpack-dev-server when you're
+done.
+
+## Creating production build
+
+Run the `build` command to build the app:
+
+```sh
+npm run build
+```
+
+Run the `preview` command and open the link provided:
+
+```sh
+npm run preview
+```
+
+Verify that the production build behaves the same.
+

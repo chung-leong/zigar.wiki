@@ -57,7 +57,7 @@ Then we run it:
 npm run start
 ```
 
-Nothing will happen for sometime as the Zig compiler compiles the Zig file into native code. 
+Nothing will happen for some time as the Zig compiler compiles the Zig file into native code. 
 The native addon used by node-zigar is also compiled at this point. After 30 seconds or so,
 the following should appear in the terminal:
 
@@ -90,8 +90,8 @@ And run it:
 npm run start:cjs
 ```
 
-The CommonJS version of node-zigar has the advantage of not requiring the use of 
-command-line flags. For this reason, you might choose to use it even in a ESM project.
+The CommonJS version of node-zigar has the advantage of not needing command-line flags. For this 
+reason, you might choose to use it even in a ESM project.
 
 Create another file called `index.async.js`:
 
@@ -218,8 +218,11 @@ Run `npm run start` again to confirm that the configuration is correct.
 
 Inclusion of `linux-musl` in the configuration above enables our app to work in a Linux 
 environment where glibc is absent like Alpine. If you have Docker installed, you can verify that
-it indeed work with the following command:
+it does indeed work with the following command:
 
 ```sh
 docker run --rm -v ./:/test -w /test node:alpine npm run start
 ```
+
+When you upload the app to a server, omit files in the `zig` directory and `node-zigar.config.json`
+so that node-zigar will never attempt recompilation.
