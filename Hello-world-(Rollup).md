@@ -1,5 +1,9 @@
+In this example we're going to export a simple function written in Zig into a JavaScript library.
+It demonstrates the basics of using rollup-plugin-zigar.
 
 ## Creating project 
+
+We'll first initialize the project. Open a terminal window and run the following commands:
 
 ```sh
 mkdir hello
@@ -7,13 +11,19 @@ cd hello
 npm init -y
 ```
 
+Next, we'll install the necessary npm modules, including rollup-plugin-zigar:
+
 ```sh
 npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
 ```
 
+Then we create a directory for zig files:
+
 ```sh
 mkdir zig
 ```
+
+And add `hello.zig`:
 
 ```zig
 const std = @import("std");
@@ -22,6 +32,8 @@ pub fn hello() void {
     std.debug.print("Hello world!", .{});
 }
 ```
+
+We populate `rollup.config.js` with the following:
 
 ```js
 import nodeResolve from '@rollup/plugin-node-resolve';
@@ -44,11 +56,25 @@ export default [
 ];
 ```
 
+And proceed to create the library:
+
+```
+npx rollup -c rollup.config.js
+```
+
+Compilation will takes some a while the first time. When it finishes, we starts Node in 
+interactive mode and try to use our function:
+
+```sh
+node
+```
 ```
 Welcome to Node.js v20.10.0.
 Type ".help" for more information.
 > const { hello } = await import('./dist/index.js');
 ```
+
+Before we managed to call it we'd run into an error:
 
 ```
 Uncaught TypeError: fetch failed
@@ -58,6 +84,11 @@ Uncaught TypeError: fetch failed
   cause: Error: not implemented... yet...```
 ```
 
+By default, rollup-plugin-zigar tries to load WASM using [the fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API).
+Since `fetch` is incapable of fetching local files (or is absent altogether) in Node, that does not work. To fix this, we can 
+either tell rollup-plugin-zigar to use [`readFile`](https://nodejs.org/docs/latest-v20.x/api/fs.html#fspromisesreadfilepath-options)
+whenever Node is detected:
+
 ```js
   Zigar({ 
     optimize: 'ReleaseSmall', 
@@ -65,12 +96,17 @@ Uncaught TypeError: fetch failed
   }),
 ```
 
+Or we can embed the WASM bytecodes in our JavaScript file (as Base64 text) so there is no
+loading at all:
+
 ```js
   Zigar({ 
     optimize: 'ReleaseSmall', 
     embedWASM: true,  // <---
   }),
 ```
+
+After making either change the generated code will work in Node:
 
 ```
 Welcome to Node.js v20.10.0.
@@ -84,6 +120,9 @@ undefined
 ```
 
 ## Creating CommonJS library
+
+With the help of copy-and-paste, add a new entry to our configuration so that a CommonJS file gets
+created also:
 
 ```js
     input,
@@ -101,6 +140,10 @@ undefined
     },
 ```
 
+Because top-level await is only supported by ESM, we must disable the feature here. 
+
+Our function should work the same when we import it using `require`:
+
 ```
 Welcome to Node.js v20.10.0.
 Type ".help" for more information.
@@ -110,6 +153,10 @@ undefined
 Hello world!
 undefined
 ```
+
+Without top-level await, however, the function can be asynchronous for a brief moment as the 
+computer compile the WASM bytecodes. You can see this if you combine the two lines of code 
+above into a single a line:
 
 ```
 Welcome to Node.js v20.10.0.
@@ -123,6 +170,9 @@ Promise {
 > Hello world!
 ```
 
+You can deal with this unavoidable shortcoming in two ways. Either always use `await` when calling
+functions imported in this manner:
+
 ```
 Welcome to Node.js v20.10.0.
 Type ".help" for more information.
@@ -130,6 +180,9 @@ Type ".help" for more information.
 Hello world!
 undefined
 ```
+
+Or perform `await` on the `init` function of the special control object `__zigar` somewhere in 
+your code prior to anything happening:
 
 ```
 Welcome to Node.js v20.10.0.
@@ -140,6 +193,9 @@ undefined
 ```
 
 ## Creating UMD library
+
+To create a UMD-compatible JavaScript file, which can be loaded using a `<script>` tag, 
+copy-and-paste the settings from the previous section and add an additional entry:
 
 ```js
     input,
@@ -157,6 +213,8 @@ undefined
       name: 'Hello',  // <---
     },
 ```
+
+After building the library once more, you can test it using the following HTML code:
 
 ```html
 <!DOCTYPE html>
