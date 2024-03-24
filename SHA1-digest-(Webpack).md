@@ -16,7 +16,7 @@ npm install --save-dev react react-dom\
 mkdir src zig
 ```
 
-We create `sha1.zig`:
+Create `sha1.zig`:
 
 ```zig
 const std = @import("std");

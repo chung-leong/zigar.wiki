@@ -4,7 +4,7 @@ deploying an app on multiple platforms.
 
 ## Creating the app
 
-We begin by creating starting a Node project. Open a terminal window and run the following command:
+We begin by starting a Node project. Open a terminal window and run the following command:
 
 ``sh
 mkdir hello
@@ -82,7 +82,7 @@ You should see our message among various debug messages:
 Hello world!
 ```
 
-## Configuring app for deployment
+## Configuring the app for deployment
 
 When you use `require` on a Zig file, node-zigar will place the resultant library file at a temporary 
 location. At the root level of the app you will notice a `zigar-cache` sub-directory with the 

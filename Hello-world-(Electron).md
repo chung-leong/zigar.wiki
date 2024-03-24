@@ -80,7 +80,7 @@ Hello world!
 
 That confirms our simple app is working.
 
-## Configuring app for deployment
+## Configuring the app for deployment
 
 When you use `require` on a Zig file, node-zigar will place the resultant library file at a temporary 
 location. At the root level of the app you will notice a `zigar-cache` sub-directory with the 
