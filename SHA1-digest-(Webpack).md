@@ -87,7 +87,8 @@ And finally `index.html`:
 </html>
 ```
 
-We then create `webpack.config.js`, identical to the one used in [the previous example](Hello-world-(Webpack)):
+We then create `webpack.config.js`, identical to the one used in 
+[the previous example](Hello-world-(Webpack)):
 
 ```js
 const path = require('path');
@@ -149,15 +150,21 @@ In `package.json` we have the same three commands as previously:
   },
 ```
 
+We use the first to verify that our app works:
+
 ```sh
 npm run dev
 ```
 
-
 ## Creating production build
 
+Just run the following commands:
 
 ```sh
 npm run build
 npm run preview
 ```
+
+You should notice that the app runs faster now than in dev mode. zigar-loader by default sets 
+`optimize` to `ReleaseSmall` when building for production. That removes overhead from Zig's
+runtime safety system. 
