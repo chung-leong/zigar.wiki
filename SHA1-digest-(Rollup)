@@ -1,4 +1,8 @@
+In this example we're going to export a function for calculating SHA-1 digests.
+
 ## Creating project 
+
+We first initialize the Node project and install the necessary modules:
 
 ```sh
 mkdir sha1
@@ -7,6 +11,8 @@ npm init -y
 npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
 mkdir zig
 ```
+
+Next we create `sha1.zig`:
 
 ```zig
 const std = @import("std");
@@ -17,6 +23,8 @@ pub fn sha1(bytes: []const u8) [std.crypto.hash.Sha1.digest_length * 2]u8 {
     return std.fmt.bytesToHex(digest, .lower);
 }
 ```
+
+Then `rollup.config.js`:
 
 ```js
 import nodeResolve from '@rollup/plugin-node-resolve';
@@ -42,6 +50,8 @@ export default [
 ];
 ```
 
+Make adjustments to `package.json`:
+
 ```json
   "type": "module",
   "scripts": {
@@ -49,10 +59,13 @@ export default [
   },
 ```
 
+We're ready to build:
 
 ```sh
 npm run build
 ```
+
+Time for some testing in Node:
 
 ```
 Welcome to Node.js v20.10.0.
@@ -63,7 +76,11 @@ undefined
 '2aae6c35c94fcfb415dbe95f408b9ce91ee846ed'
 ```
 
+We get the same digest when we calculate it using sha1sum:
+
+```sh
+echo -n "hello world" | sha1sum
 ```
-> sha1(new ArrayBuffer(0)).string;
-'da39a3ee5e6b4b0d3255bfef95601890afd80709'
+```
+2aae6c35c94fcfb415dbe95f408b9ce91ee846ed  -
 ```
