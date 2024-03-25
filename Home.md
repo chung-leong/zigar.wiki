@@ -41,3 +41,4 @@
   * [Zig data structures in JavaScript](Zig-data-structures-in-javascript)
   * [Fixed memory vs. relocatable memory](Fixed-memory-vs.-relocatable-memory)
   * [Control object __zigar](Control-object-__zigar)
+  * [Limitations in Electron](Limitations-in-Electron)
