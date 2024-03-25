@@ -117,7 +117,7 @@ And run it:
 npm run start:async
 ```
 
-## Configuring project for deployment
+## Configuring the app for deployment
 
 When you use `import` or `require` on a Zig file, node-zigar will place the resultant library 
 file at a temporary location. At the root level of the app you will notice a `zigar-cache` 

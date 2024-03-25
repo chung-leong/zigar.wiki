@@ -1,4 +1,4 @@
-In this example we're going to create an app that calculates the SHA-1 digests of files, 
+In this example we're going to create an app that calculates SHA-1 digests of files, 
 using a built-in function of Zig's standard library.
 
 ## Creating the app
@@ -23,7 +23,7 @@ npm install --save-dev rollup-plugin-zigar
 mkdir zig
 ```
 
-Create `sha1.zig`:
+Then we add `sha1.zig`:
 
 ```zig
 const std = @import("std");

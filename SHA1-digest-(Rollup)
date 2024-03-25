@@ -1,6 +1,6 @@
 In this example we're going to export a function for calculating SHA-1 digests.
 
-## Creating project 
+## Creating the project 
 
 We first initialize the Node project and install the necessary modules:
 
@@ -76,7 +76,7 @@ undefined
 '2aae6c35c94fcfb415dbe95f408b9ce91ee846ed'
 ```
 
-We get the same digest when we calculate it using sha1sum:
+We would get the same digest if we calculate it using sha1sum:
 
 ```sh
 echo -n "hello world" | sha1sum
