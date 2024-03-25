@@ -9,7 +9,7 @@ pub fn hello() void {
 }
 ```
 
-Choose the platform you're interested in:
+Choose the ecosystem you're interested in:
 
 * [Node](Hello-world-(Node))
 * [Electron](Hello-world-(Electron))

@@ -11,7 +11,7 @@ pub fn sha1(bytes: []const u8) [std.crypto.hash.Sha1.digest_length * 2]u8 {
 }
 ```
 
-Choose the platform you're interested in:
+Choose the ecosystem you're interested in:
 
 * [Node](SHA1-digest-(Node))
 * [Electron](SHA1-digest-(Electron))
