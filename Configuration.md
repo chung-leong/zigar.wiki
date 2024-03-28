@@ -59,11 +59,11 @@ Options are passed to the plugin's constructor. Example:
 You can attach options to the path in `require` or `import` statements. Example:
 
 ```js
-import { sha1 } from '../zig/sha1.zig?optimize=ReleaseFast&embed-wasm=1';
+import { sha1 } from '../zig/sha1.zig?optimize=release-fast&embed-wasm=1';
 ```
 
-Options specified in this manner take precedence. Names in kebab-case and snake_case
-are recognized. 
+Options specified in this manner take precedence. Names in kebab-case and snake_case, in addition
+to camelCase ones, are recognized. 
 
 ## Options for node-zigar, zigar-loader, and rollup-plugin-zigar
 

@@ -1,10 +1,10 @@
 An error union holds either a value or an error. In normal usage you'll not encounter standalone error-union objectw. Upon access they would be resolved automatically, either producing their assigned values or causing errors to be thrown. 
 
 ```zig
-const MathError = error{NegativeNumber};
+const MathError = error{negative_number};
 pub fn getSquareRoot(number: f64) MathError!f64 {
     if (number < 0) {
-        return MathError.NegativeNumber;
+        return MathError.negative_number;
     }
     return @sqrt(number);
 }
@@ -31,12 +31,12 @@ It's possible to have an array of error unions, each representing the outcome of
 ```zig
 const std = @import("std");
 
-const MathError = error{NegativeNumber};
+const MathError = error{negative_number};
 
 pub fn getSquareRoots(allocator: std.mem.Allocator, numbers: []const f64) ![]MathError!f64 {
     const results = try allocator.alloc(MathError!f64, numbers.len);
     for (numbers, results) |number, *result_ptr| {
-        result_ptr.* = if (number >= 0) @sqrt(number) else MathError.NegativeNumber;
+        result_ptr.* = if (number >= 0) @sqrt(number) else MathError.negative_number;
     }
     return results;
 }
