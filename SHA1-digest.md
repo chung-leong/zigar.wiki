@@ -19,3 +19,6 @@ Choose the ecosystem you're interested in:
 * [Vite](SHA1-digest-(Vite))
 * [Rollup](SHA1-digest-(Rollup))
 * [Webpack](SHA1-digest-(webpack))
+
+---
+[Image filter example](Image-filter)
