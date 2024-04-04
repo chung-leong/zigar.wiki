@@ -562,7 +562,7 @@ pub fn KernelParameters(comptime Kernel: type) type {
 The above code was translated from a 
 [Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk) 
 using [pb2zig](https://github.com/chung-leong/pb2zig#readme). 
-Consult the [intro page]() for an explanation of how it works.
+Consult the [intro page](Image-filter) for an explanation of how it works.
 
 After creating the Zig file, insert the following lines into the image route handler, right after 
 the call to `inputImage.raw().toBuffer()`: 
