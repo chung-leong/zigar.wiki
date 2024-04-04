@@ -1,6 +1,6 @@
-In this example we're going to build a server-side app that apply a filter on an image. We'll 
-create two versions: one that processes the image in the UI thread and another which offloads the 
-task to web workers.
+In this example we're going to build a web app that apply a filter on an image. We'll create two 
+versions: one that processes the image in the UI thread and another which offloads the task to web 
+workers.
 
 ## Creating the app
 
@@ -20,7 +20,7 @@ Ok to proceed? (y) y
 cd filter
 npm install
 npm install --save-dev rollup-plugin-zigar
-mkdir zig
+mkdir zig img
 ```
 
 Add the plugin in `vite.config.js`:
@@ -145,7 +145,7 @@ And `App.css`:
 }
 ```
 
-Replace the code in `App.js` with the following:
+Replace the code in `App.jsx` with the following:
 ```
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SampleImage from '../img/sample.png';
@@ -234,7 +234,6 @@ Basically, we have two
 [HTML canvases](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) in our app. We
 load the initial image with the first `useEffect` hook, placing the resulting bitmap into the 
 state variable `bitmap`:
-
 ```js
   useEffect(() => {
     // load initial sample image
@@ -251,7 +250,6 @@ state variable `bitmap`:
 The async iife is necessary here, as we cannot `useEffect` would be unhappy receiving a promise.
 
 The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:  
-
 ```js
   useEffect(() => {
     // update bitmap after user has selected a different one
@@ -268,7 +266,6 @@ The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap o
 The third `useEffect` hook then obtains an 
 [`ImageData`](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object from the first 
 canvas and draws it on the second canvas:
-
 ```js
   useEffect(() => {
     // update the result when the bitmap or intensity parameter changes
@@ -286,7 +283,11 @@ canvas and draws it on the second canvas:
   }, [ bitmap, intensity ]);
 ```
 
-With these changes made, we can start Vite in dev mode:
+Finally, download the following image into `img` as `sample.png` (or choose an image of your own):
+
+![Sample image](https://raw.githubusercontent.com/chung-leong/zigar/main/node-zigar/demos/node/filter/img/sample.png)
+
+With everything in place, we can start Vite in dev mode:
 ```sh
 npm run dev
 ```
@@ -761,7 +762,7 @@ The above code was translated from a
 using [pb2zig](https://github.com/chung-leong/pb2zig#readme). 
 Consult the [intro page](Image-filter) for an explanation of how it works.
 
-At the top of `App.js`, insert the following import statement:
+At the top of `App.jsx`, insert the following import statement:
 ```js
 import { createOutput } from '../zig/sepia.zig';
 ```
@@ -847,7 +848,6 @@ pub const Output = struct {
 
 The `typedArray` property of `output.data.dst` gives us a `Uint8Array`. `ImageData` wants a 
 `Uint8ClampedArray` so we need to convert it before passing it to the constructor:
-
 ```js
   const ta = output.dst.data.typedArray;
   const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
@@ -855,7 +855,6 @@ The `typedArray` property of `output.data.dst` gives us a `Uint8Array`. `ImageDa
 ```
 
 Now it's just a matter of inserting a call into our `useEffect` hook:
-
 ```js
   useEffect(() => {
     // update the result when the bitmap or intensity parameter changes
@@ -892,7 +891,6 @@ UI, we want to offload the work to
 
 To begin, create `worker.js` and move `createImageData()` into it, along with the import statement 
 for our Zig filter:
-
 ```js
 import { createOutput } from '../zig/sepia.zig';
 
@@ -935,7 +933,7 @@ the UI thread. The
 [`transfer` option of `postMessage()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#transfer) 
 is used to avoid unnecessary copying of memory. 
 
-In `App.js` we add the following code:
+In `App.jsx` we add the following code:
 ```js
 async function createImageData(width, height, source, params) {
   const args = [ width, height, source, params ];
@@ -1058,7 +1056,6 @@ As noted in the [Vite documentation](https://vitejs.dev/config/worker-options#wo
 code unprocessed, interpreted erroreously as JavaScript.
 
 To fix that, open `vite.config.js` and move the Zigar plugin into a new `worker` section:
-
 ```js
 // https://vitejs.dev/config/
 export default defineConfig({
