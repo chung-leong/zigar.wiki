@@ -957,3 +957,173 @@ Now our app does what it's supoosed to:
 
 ![With filter](images/webpack-filter-after.png)
 
+## Offloading computational work to web workers
+
+If you open a large image in the app, you might notice the slider becoming "sticky". This is due 
+to the image filter blocking the UI thread for extended amount of time. To avoid an unrepensive 
+UI, we want to offload the work to 
+[web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
+
+To begin, create `worker.js` and move `createImageData()` into it, along with the import statement 
+for our Zig filter:
+```js
+import { createOutput } from '../zig/sepia.zig';
+
+async function createImageData(width, height, source, params) {
+  const input = { src: source };
+  const output = await createOutput(width, height, input, params);
+  const ta = output.dst.data.typedArray;
+  const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
+  return new ImageData(clampedArray, width, height);
+}
+```
+
+Then add the following communicative plumbing:
+```js
+onmessage = async (evt) => {
+  const [ name, jobId, ...args ] = evt.data;
+  try {
+    const [ result, transfer ] = await runFunction(name, args);
+    postMessage([ name, jobId, result ], { transfer });
+  } catch {
+    postMessage([ 'error', jobId, err ]);
+  }
+};
+
+async function runFunction(name, args) {
+  switch (name) {
+    case 'createImageData':
+      const output = await createImageData(...args);
+      const transfer = [ output.data.buffer ];
+      return [ output, transfer ];
+    default:
+      throw new Error(`Unknown function: ${name}`);
+  }
+}
+
+postMessage('ready');
+```
+
+When our worker receives a message, it calls `createImageData()` and send a message back with the 
+result. The message contains a job id, which allows us to find the right promise to resolve in 
+the UI thread. The 
+[`transfer` option of `postMessage()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#transfer) 
+is used to avoid unnecessary copying of memory. 
+
+In `App.jsx` we add the following code:
+```js
+async function createImageData(width, height, source, params) {
+  const args = [ width, height, source, params ];
+  const transfer = [ source.data.buffer ];
+  return startJob('createImageData', args, transfer);
+}
+
+function purgeQueue() {
+  pendingRequests.splice(0);
+}
+
+let keepAlive = true;
+let maxCount = navigator.hardwareConcurrency;
+
+const activeWorkers = [];
+const idleWorkers = [];
+const pendingRequests = [];
+const jobs = [];
+
+let nextJobId = 1;
+
+async function acquireWorker() {
+  let worker = idleWorkers.shift();
+  if (!worker) {
+    if (maxCount < 1) {
+      throw new Error(`Unable to start worker because maxCount is ${maxCount}`);
+    }
+    if (activeWorkers.length < maxCount) {
+      // start a new one
+      worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+      // wait for start-up message from worker
+      await new Promise((resolve, reject) => {
+        worker.onmessage = resolve;
+        worker.onerror = reject;
+      });     
+      worker.onmessage = handleMessage;
+      worker.onerror = (evt) => console.error(evt);
+    } else {
+      // wait for the next worker to become available again
+      return new Promise(resolve => pendingRequests.push(resolve));
+    }
+  }
+  activeWorkers.push(worker);
+  return worker;
+}
+
+async function startJob(name, args = [], transfer = []) {
+  const worker = await acquireWorker();
+  const job = {
+    id: nextJobId++,
+    promise: null,
+    resolve: null,
+    reject: null,
+    worker,
+  };
+  job.promise = new Promise((resolve, reject) => {
+    job.resolve = resolve;
+    job.reject = reject;
+  });
+  jobs.push(job);
+  worker.onmessageerror = () => reject(new Error('Message error'));
+  worker.postMessage([ name, job.id, ...args], { transfer });
+  return job.promise;
+}
+
+function handleMessage(evt) {
+  const [ name, jobId, result ] = evt.data;
+  const jobIndex = jobs.findIndex(j => j.id === jobId);
+  const job = jobs[jobIndex];
+  jobs.splice(jobIndex, 1);
+  const { worker, resolve, reject } = job;
+  if (name !== 'error') {
+    resolve(result);
+  } else {
+    reject(result);
+  }
+  // work on pending request if any
+  const next = pendingRequests.shift();
+  if (next) {
+    next(worker);
+  } else {
+    const workerIndex = activeWorkers.indexOf(worker);
+    if (workerIndex !== -1) {
+      activeWorkers.splice(workerIndex, 1);
+    }
+    if (keepAlive && idleWorkers.length < maxCount) {
+      idleWorkers.push(worker);
+    }
+  }
+}
+```
+
+The code above implements a rudimentary job queue. The new version of `createImageData()` submits 
+a job and waits for it to be completed. In `startJob()`, you can see at the bottom that the 
+`transfer` option is used here as well to transfer ownership of the `ImageData`'s backing buffer to
+the worker:
+```js
+  worker.postMessage([ name, job.id, ...args], { transfer });
+  return job.promise;
+}
+```
+
+Start up the app in dev mode again. The setting slider should now move more smoothly.
+
+## Creating production build
+
+Just run the following commands:
+
+```sh
+npm run build
+npm run preview
+```
+
+Without the overhead of Zig runtime safety, the app should be much snappier. It should be noted 
+that nothing stops you from adding `optimize: 'ReleaseSmall'` to the plugin options so you would 
+get full performance from WASM code even during development. 

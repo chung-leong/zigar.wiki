@@ -925,6 +925,8 @@ async function runFunction(name, args) {
       throw new Error(`Unknown function: ${name}`);
   }
 }
+
+postMessage('ready');
 ```
 
 When our worker receives a message, it calls `createImageData()` and send a message back with the 
@@ -964,6 +966,11 @@ async function acquireWorker() {
     if (activeWorkers.length < maxCount) {
       // start a new one
       worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+      // wait for start-up message from worker
+      await new Promise((resolve, reject) => {
+        worker.onmessage = resolve;
+        worker.onerror = reject;
+      });     
       worker.onmessage = handleMessage;
       worker.onerror = (evt) => console.error(evt);
     } else {
@@ -1031,6 +1038,8 @@ the worker:
 }
 ```
 
+Start up the app in dev mode again. The setting slider should now move more smoothly.
+
 ## Creating production build
 
 You will run into an error when you try to create a production build in the usual manner:
@@ -1055,11 +1064,11 @@ As noted in the [Vite documentation](https://vitejs.dev/config/worker-options#wo
 "config.plugins only applies to workers in dev". Our existing config therefore would leave our Zig 
 code unprocessed, interpreted erroreously as JavaScript.
 
-To fix that, open `vite.config.js` and move the Zigar plugin into a new `worker` section:
+To fix that, open `vite.config.js` and add a new `worker` section:
 ```js
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), zigar({ topLevelAwait: false })],
   worker: {
     format: 'esm',
     plugins: () => [zigar({ topLevelAwait: false })],
