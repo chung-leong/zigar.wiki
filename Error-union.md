@@ -1,4 +1,6 @@
-An error union holds either a value or an error. In normal usage you'll not encounter standalone error-union objectw. Upon access they would be resolved automatically, either producing their assigned values or causing errors to be thrown. 
+An **error union** holds either a value or an error. In normal usage you'll not encounter 
+standalone error-union objects. Upon access they would be resolved automatically, either producing
+their assigned values or causing errors to be thrown. 
 
 ```zig
 const MathError = error{negative_number};
@@ -24,9 +26,10 @@ sqrt(36) = 6
 Negative number
 ```
 
-## In arrays
+## Error-union arrays
 
-It's possible to have an array of error unions, each representing the outcome of an individual operation.
+It's possible to have an array of error unions, each representing the outcome of an individual 
+operation.
 
 ```zig
 const std = @import("std");
@@ -61,9 +64,14 @@ sqrt(2) = 1.4142135623730951
 sqrt(3) = 1.7320508075688772
 Negative number
 ```
-The return type of `getSquareRoots()` might look a little odd, with its two exclamation marks. It is an error union of an array of error unions. The outer error union captures potential out-of-memory error during allocation of the result array. The array itself captures errors of the individual square-rooting operations. When we loop through the results, we are able to process the first three numbers. The fourth number causes an exception, terminating the loop.
+The return type of `getSquareRoots()` might look a little odd, with its two exclamation marks. 
+It is an error union of an array of error unions. The outer error union captures potential 
+out-of-memory error during allocation of the result array. The array itself captures errors of the
+individual square-rooting operations. When we loop through the results, we are able to process the
+first three numbers. The fourth number causes an exception, terminating the loop.
 
-You can ask the iterator to return any error instead of throwing by passing `{ error: 'return' }` to `entries()`.
+You can ask the iterator to return any error instead of throwing by passing 
+`{ error: 'return' }` to `entries()`.
 
 ```js
 import { getSquareRoots } from './error-union-example-2.zig';
@@ -83,9 +91,10 @@ sqrt(-4) = Error: Negative number
 sqrt(5) = 2.23606797749979
 ```
 
-## In JSON
+## JSON representation
 
-[JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) converts errors stored within error unions to objects of the form `{ error: [ERROR MESSAGE] }`.
+[JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) 
+converts errors stored within error unions to objects of the form `{ error: [ERROR MESSAGE] }`.
 
 ```zig
 pub const AuthenticationError = error{

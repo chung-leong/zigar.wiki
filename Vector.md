@@ -1,4 +1,6 @@
-Vector is a special kind of arrays compatible with SIMD instructions of modern CPUs. They meet higher memory alignment requirements. For example, `@Vector(4, f32)` aligns to 16 bytes (128-bit), whereas `[4]f32` only aligns to 4 bytes.
+A **vector** in Zig is a special kind of arrays compatible with SIMD instructions of modern CPUs. 
+They meet higher memory alignment requirements. For example, `@Vector(4, f32)` aligns to 16 bytes 
+(128-bit), whereas `[4]f32` only aligns to 4 bytes.
 
 ```zig
 pub const Vector = @Vector(3, f32);

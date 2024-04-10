@@ -1,4 +1,9 @@
-A struct defined in Zig can be instantiated like regular objects in JavaScript. The constructor expects an object containing initial values for each of its fields. Initializers can be omitted for those with default values.
+In the Zig language, a **struct** is a composite data type that hold multiple variables
+(referred to as "fields"). It's analogous to 
+[object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object)
+in JavaScript. When a Zig struct is exported, it can be instantiated in JavaScript through its 
+constructor. The constructor would expect an object containing initial values for its fields. 
+Initializers can be omitted for fields with default values.
 
 ```zig
 pub const User = struct {
@@ -31,7 +36,7 @@ null
 -1n
 ```
 
-Analogous to the syntax of Zig, you can assign an object literal to a struct field and pass an object literal to a function expecting a struct as argument. 
+Analogous to the syntax of Zig, you can assign an object literal to a struct field: 
 
 ```zig
 const std = @import("std");
@@ -50,7 +55,7 @@ pub const User = struct {
     popularity: i64 = -1,
     address: ?Address,
 
-    pub fn print(self: @This()) void {
+    pub fn print(self: User) void {
         std.debug.print("Name: {s}\n", .{self.name});
         std.debug.print("E-mail: {s}\n", .{self.email});
         if (self.age) |age| {
@@ -63,7 +68,6 @@ pub const User = struct {
             std.debug.print("State: {s}\n", .{address.state});
             std.debug.print("ZIP code: {d}\n", .{address.zipCode});
         }
-        std.debug.print("---\n", .{});
     }
 };
 ```
@@ -84,8 +88,23 @@ user.address = {
     zipCode: '10001',
 };
 user.print();
+```
+```
+Name: Bigus Dickus
+E-mail: madeupname12@rome.gov.it
+Age: 32
+Popularity: -1
+Street: 1 Colosseum Sq.
+City: Rome
+State: NY
+ZIP code: 10001
+```
 
-// calling method like regular function
+You can also pass an object literal to a function expecting a struct as argument:
+
+```js
+import { User } from './struct-example-2.zig';
+
 User.print({
     id: 1234n,
     name: "Bigus Dickus",
@@ -99,27 +118,16 @@ User.print({
     },
 });
 ```
-```
-Name: Bigus Dickus
-E-mail: madeupname12@rome.gov.it
-Age: 32
-Popularity: -1
-Street: 1 Colosseum Sq.
-City: Rome
-State: NY
-ZIP code: 10001
----
-Name: Bigus Dickus
-E-mail: madeupname12@rome.gov.it
-Age: 32
-Popularity: -1
-Street: 1 Colosseum Sq.
-City: Rome
-State: NY
-ZIP code: 10001
----
-```
-Struct fields are non-enumerable. Passing a struct to [Object.keys()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) or [Object.entries()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) would produce an empty array. If you need to loop through a struct's fields programmatically, use its iterator, which returns key-value pairs in a fashion similar to that of [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/@@iterator).
+
+## Iterating through struct fields
+
+Struct fields are non-enumerable. Passing a struct to 
+[Object.keys()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) 
+or 
+[Object.entries()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) 
+would produce an empty array. If you need to loop through a struct's fields programmatically, use 
+its iterator. It returns key-value pairs in a fashion similar to that of 
+[Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/@@iterator).
 
 ```zig
 const ResponseType = enum { normal, partial, bad };

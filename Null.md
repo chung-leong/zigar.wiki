@@ -1,4 +1,5 @@
-The literal `null` in Zig is represented as `null` in JavaScript. You will only encounter it if you explicitly export `null`.
+The literal **null** in Zig is represented as `null` in JavaScript. You will only encounter it if 
+you explicitly export `null`.
 
 ```zig
 pub const Null = null;

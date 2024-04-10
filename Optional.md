@@ -1,4 +1,6 @@
-Optional is a Zig data structure for holding values that are sometimes absent. When using Zigar, you generally won't encounter standalone optional objects. Upon access they're automatically resolved to their assigned values or `null`.
+In Zig, **optional** is a data type for holding values that are sometimes absent. When using Zigar,
+you generally won't encounter standalone optional objects. Upon access they're automatically 
+resolved to their assigned values or `null`.
 
 ```zig
 pub fn findIndex(haystack: []const u8, needle: [1]u8) ?usize {

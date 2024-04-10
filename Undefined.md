@@ -1,4 +1,5 @@
-The literal `undefined` in Zig is represented as `undefined` in JavaScript. You will only encounter it if you explicitly export `undefined`.
+The literal **undefined** in Zig is represented as `undefined` in JavaScript. You will only 
+encounter it if you explicitly export `undefined`.
 
 ```zig
 pub const Undefined = undefined;
