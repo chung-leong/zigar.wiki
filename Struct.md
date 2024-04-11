@@ -160,3 +160,144 @@ size = 512
 code = 200
 bytes = [object [8]u8]
 ```
+
+## Extern struct
+
+An **extern struct** differs from a regular struct in that it has a well-defined memory layout. 
+Individual fields are placed where programs written in the 
+[C language](https://en.wikipedia.org/wiki/C_(programming_language)) expect them to be. Consider
+the following code:
+```zig
+pub const ExternStruct = extern struct {
+    small_int: i16,
+    big_int: i64,
+};
+
+pub const RegularStruct = struct {
+    small_int: i16,
+    big_int: i64,
+};
+
+pub const ext_struct: ExternStruct = .{ .small_int = 123, .big_int = 456 };
+pub const reg_struct: RegularStruct = .{ .small_int = 123, .big_int = 456 };
+```
+```js
+import { ext_struct, reg_struct } from './extern-struct-example-1.zig';
+
+console.log('Extern:');
+console.log(ext_struct.dataView.getInt16(0, true));
+console.log(ext_struct.dataView.getBigInt64(8, true));
+console.log('Regular (wrong):');
+console.log(reg_struct.dataView.getInt16(0, true));
+console.log(reg_struct.dataView.getBigInt64(8, true));
+console.log('Regular (correct):');
+console.log(reg_struct.dataView.getInt16(8, true));
+console.log(reg_struct.dataView.getBigInt64(0, true));
+```
+```
+Extern:
+123
+456n
+Regular (wrong):
+456
+123n
+Regular (correct):
+123
+456n
+```
+
+The Zig compiler places `small_int` of `ExternStruct` at offset 0 because that's how a C compiler
+would do it. `big_int` get placed at offset 8 because `i64` has an alignment of 8 and 8 is the 
+nearest position. 
+
+For `RegularStruct`, the Zig compiler follows its own approach, which is to place fields requiring
+larger alignment furhter up front. `big_int` therefore ends up at offset 0 while `small_int` gets
+offset 8. 
+
+Extern struct is generally what you need when dealing with binary data stored in a file. 
+
+## Packed struct
+
+A **packed struct** is commonly used when a struct contains mostly boolean variables: 
+```zig
+pub const PackedStruct = packed struct {
+    state_a: bool = false,
+    state_b: bool = true,
+    state_c: bool = false,
+    state_d: bool = false,
+    state_e: bool = false,
+    state_f: bool = false,
+    state_g: bool = false,
+};
+
+pub const RegularStruct = struct {
+    state_a: bool = false,
+    state_b: bool = true,
+    state_c: bool = false,
+    state_d: bool = false,
+    state_e: bool = false,
+    state_f: bool = false,
+    state_g: bool = false,
+};
+
+pub const pac_struct: PackedStruct = .{};
+pub const reg_struct: RegularStruct = .{};
+```
+```js
+import { pac_struct, reg_struct } from './packed-struct-example-1.zig';
+
+console.log(pac_struct.valueOf());
+console.log(reg_struct.valueOf());
+console.log(pac_struct.dataView.byteLength);
+console.log(reg_struct.dataView.byteLength);
+```
+```
+{
+  state_a: false,
+  state_b: true,
+  state_c: false,
+  state_d: false,
+  state_e: false,
+  state_f: false,
+  state_g: false
+}
+{
+  state_a: false,
+  state_b: true,
+  state_c: false,
+  state_d: false,
+  state_e: false,
+  state_f: false,
+  state_g: false
+}
+1
+7
+```
+
+A `bool` only really need a single bit in order to represent true/false. A full byte is typically
+used however. This is why `reg_struct.dataView.byteLength` gives us 7. Meanwhile, `pac_struct` is
+able to keep the same information in just a single byte. 
+
+Zigar is designed to handle packed structs holding booleans and very small integers. It can do so
+in an efficient manner. It's able to handle less efficiently more pathological cases too:
+```zig
+pub const WeirdStruct = packed struct {
+    state: bool = false,
+    number: u128 = 123456789000000,
+};
+
+pub const weird_struct: WeirdStruct = .{};
+```
+```js
+import { weird_struct } from './packed-struct-example-2.zig';
+
+console.log(weird_struct.valueOf());
+```
+```
+{ state: false, number: 123456789000000n }
+```
+
+The code above places a 128-bit integer a single bit from the beginning of the struct. No one in 
+his right mind would use such an arrangement. But as you can see, Zigar is still giving you the 
+expected result. The scenario that Zigar isn't capable of handling is where you place a complex 
+type like [struct](Struct) or [optional](Optional) into a packed union.
