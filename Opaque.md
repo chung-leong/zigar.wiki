@@ -1,6 +1,5 @@
-An **opaque** is a notional type in the Zig language. It's used to create pointers that point to 
-"mystery" data, whose meaning is only known to the code that created them.
-
+An **opaque** is a notional type in the Zig language. It's used to create a pointer that points to
+"mystery" data, whose meaning is only known to the code that created it:
 ```zig
 const std = @import("std");
 
@@ -33,14 +32,16 @@ showContext(ctx);
 {}
 opaque-example-1.Context{ .number1 = 10, .number2 = 20, .number3 = 30 }
 ```
+Casting to an opaque pointer is a way of hiding implementation details.
 
 ## Potential pitfall
 
 The example above uses an allocator provided by Zigar, which obtains memory from the JavaScript
-engine. This memory is garbage-collected. It also gets moved around (when a buffer graduates from
-V8's young-generation heap to its old-generation heap, for instance). You cannot place pointers to 
-this relocatable memory into a struct then hide its implementation behind an opaque pointer. Zigar 
-must be aware of their existance in order to update them. 
+engine. This memory is garbage-collected. It also gets moved around (for instance, when a buffer
+graduates from V8's [young-generation heap](https://v8.dev/blog/orinoco-parallel-scavenger) to its
+old-generation heap). You cannot place pointers to this relocatable memory into a struct then hide
+its implementation behind an opaque pointer. Zigar must know of their existance in order to update
+them. 
 
 The following code demonstrates the problem:
 ```zig
