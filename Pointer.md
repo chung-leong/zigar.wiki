@@ -141,7 +141,10 @@ console.log(module.int_ptr == 123);
 true
 ```
 
-## Pointer function arguments
+## Pointer arguments
+
+The following example demonstrates how to provide a structure containing pointers to a function.
+The structure in question is a simplified directory tree:
 
 ```zig
 const std = @import("std");
@@ -188,6 +191,9 @@ pub fn printDirectoryTree(dir: *const Directory) void {
 ```js
 import { printDirectoryTree } from './pointer-example-3.zig';
 
+const catImgData = new ArrayBuffer(8000);
+const dogImgData = new ArrayBuffer(16000);
+
 printDirectoryTree({
     name: 'root',
     entries: [
@@ -196,8 +202,8 @@ printDirectoryTree({
             dir: { 
                 name: 'images',
                 entries: [
-                    { file: { name: 'cat.jpg', data: new ArrayBuffer(8000) } },
-                    { file: { name: 'lobster.jpg', data: new ArrayBuffer(16000) } },
+                    { file: { name: 'cat.jpg', data: catImgData } },
+                    { file: { name: 'dog.jpg', data: dogImgData } },
                 ]
             }
         },
@@ -224,4 +230,132 @@ root/
     empty/
 ```
 
+As you can see in the JavaScript code above, you don't need to worry about creating the point 
+targets at all. Zigar handle this for you. First it autovivificate a `Directory` struct expected by 
+`printDirectoryTree`, then it autovivificates a slice of `DirectoryEntry` with three items. 
+These items are in term autovivificated, first a `File` struct, then two `Directory` structs. For
+each of these a slice of `u8` is autovivificated using the name given.
+
+Basically, you can treat a pointer to a struct (or any type) as though it's a struct. Just supply
+the correct initializers. 
+
 ## Auto-casting
+
+In the previous section's example, both a string and an `ArrayBuffer` were used as `data` for a 
+`File` struct:
+
+```js
+                    { file: { name: 'index.js', data: 'while (true) alert("You suck!")' } },
+```
+```js
+const catImgData = new ArrayBuffer(8000);
+/* ... */
+                    { file: { name: 'cat.jpg', data: catImgData } },
+```
+
+In the first case, auto-vification was trigged. In the second case, something else happened 
+instead: auto-casting. The bytes in `catImgData` were interpreted as a slice of `u8`. No copying 
+occurred. The `[]const data` pointer ended up pointing directly to `catImgData`. Had the function 
+made changes through this pointer, they would show up in `catImgData`.
+
+Let us look at a different example where we have a non-const pointer argument:
+```zig
+pub fn setI8(array: []i8, value: i8) void {
+    for (array) |*element_ptr| {
+        element_ptr.* = value;
+    }
+}
+```
+```js
+import { setI8 } from './pointer-example-4.zig';
+
+const buffer = new ArrayBuffer(5);
+setI8(buffer, 8);
+console.log(buffer);
+```
+```
+ArrayBuffer { [Uint8Contents]: <08 08 08 08 08>, byteLength: 5 }
+```
+
+As you can see, the function modifies the buffer. A `[]i8` pointer also accepts a typed array:
+
+```js
+import { findMeaning } from './pointer-example-4.zig';
+
+const array = new Int8Array(1);
+setI8(array, 42);
+console.log(array);
+```
+```
+Int8Array(5) [ 42, 42, 42, 42, 42 ]
+```
+
+The chart below shows which pointer type is compatible with which JavaScript objects:
+
+| Zig pointer type | JavaScript object types                                      |
+|------------------|--------------------------------------------------------------|
+| `[]u8`           | `Uint8Array`, `Uint8ClampedArray`, `DataView`, `ArrayBuffer` |
+| `[]i8`           | `Int8Array`, `DataView`, `ArrayBuffer`,                      |
+| `[]u16`          | `Unt16Array`, `DataView`                                     |
+| `[]i16`          | `Int16Array`, `DataView`                                     |
+| `[]u32`          | `Uint32Array`, `DataView`                                    |
+| `[]i32`          | `Int32Array`, `DataView`                                     |
+| `[]u64`          | `BigUint64Array`, `DataView`                                 |
+| `[]i64`          | `BigInt64Array`, `DataView`                                  |
+| `[]f32`          | `Float32Array`, `DataView`                                   |
+| `[]f64`          | `Float64Array`, `DataView`                                   |
+
+These mappings are also applicable to single pointers (e.g. `*i32`) and slice pointers to arrays
+and vectors (e.g. `[][4]i32`, `[]@Vector(4, f32)`).
+
+If you pass an incompatible array, auto-vivification would occur. A object with its own memory gets
+created and its content filled with values from the given array. It is then passed to the function,
+gets modified, and is tossed out immediately. As that's unlikely the desired behavior, Zigar will 
+issue a warning when that happens:
+```js
+import { setI8 } from './pointer-example-4.zig';
+
+const array = new Uint8Array(5);
+setI8(array, 42);
+console.log(array);
+```
+```
+Implicitly creating an Int8Array from an Uint8Array
+Uint8Array(5) [ 0, 0, 0, 0, 0 ]
+```
+
+## Explicit casting
+
+Pointers to structs require explicit casting:
+```zig 
+const std = @import("std");
+
+pub const Point = extern struct { x: f64, y: f64 };
+pub const Points = []const Point;
+
+pub fn printPoint(point: *const Point) void {
+    std.debug.print("({d}, {d})\n", .{ point.x, point.y });
+}
+
+pub fn printPoints(points: Points) void {
+    for (points) |*p| {
+        printPoint(p);
+    }
+}
+```
+```js
+import { Point, Points, printPoint, printPoints } from './pointer-example-5.zig';
+
+const array = new Float64Array([ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]);
+printPoints(Points(array.buffer));
+const view = new DataView(array.buffer, 16, 16);
+printPoint(Point(view));
+```
+```
+(1, 2)
+(3, 4)
+(5, 6)
+(7, 8)
+(9, 10)
+(3, 4)
+```
