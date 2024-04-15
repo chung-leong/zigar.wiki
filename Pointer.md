@@ -359,3 +359,29 @@ printPoint(Point(view));
 (9, 10)
 (3, 4)
 ```
+
+## Many-item and C pointers
+
+Data structures pointed to by [C pointers](https://ziglang.org/documentation/master/#C-Pointers) 
+and [many-item pointers](https://ziglang.org/documentation/master/#toc-Pointers) lacking 
+[sentinel values](https://ziglang.org/documentation/master/#Sentinel-Terminated-Pointers) are not 
+accessible in JavaScript. Zigar simply has no way of determining the correct memory range. For 
+this reason these pointers are treated as zero-length slices:
+```zig
+var numbers = [_]u32{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 88 };
+pub var ptr1: [*]u32 = &numbers;
+pub var ptr2: [*c]u32 = &numbers;
+pub var ptr3: [*:88]u32 = @ptrCast(&numbers);
+```
+```js
+import module from './pointer-example-6.zig';
+
+console.log(module.ptr1.length);
+console.log(module.ptr2.length);
+console.log(module.ptr3.length);
+```
+```
+0
+0
+10
+```
