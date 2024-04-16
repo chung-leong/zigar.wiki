@@ -1,7 +1,6 @@
 An **error union** holds either a value or an error. In normal usage you'll not encounter 
 standalone error-union objects. Upon access they would be resolved automatically, either producing
-their assigned values or causing errors to be thrown. 
-
+their assigned values or causing errors to be thrown:
 ```zig
 const MathError = error{negative_number};
 pub fn getSquareRoot(number: f64) MathError!f64 {
@@ -29,8 +28,7 @@ Negative number
 ## Error-union arrays
 
 It's possible to have an array of error unions, each representing the outcome of an individual 
-operation.
-
+operation:
 ```zig
 const std = @import("std");
 
@@ -70,7 +68,7 @@ out-of-memory error during allocation of the result array. The array itself capt
 individual square-rooting operations. When we loop through the results, we are able to process the
 first three numbers. The fourth number causes an exception, terminating the loop.
 
-You can ask the iterator to return any error instead of throwing by passing 
+You can ask the iterator to return an error instead of throwing by passing 
 `{ error: 'return' }` to `entries()`.
 
 ```js
@@ -94,8 +92,7 @@ sqrt(5) = 2.23606797749979
 ## JSON representation
 
 [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) 
-converts errors stored within error unions to objects of the form `{ error: [ERROR MESSAGE] }`.
-
+converts errors stored within error unions to objects of the form `{ error: [ERROR MESSAGE] }`:
 ```zig
 pub const AuthenticationError = error{
     UnknownUserNameOrPassword,
@@ -136,3 +133,5 @@ console.log(json);
   }
 }
 ```
+---
+[Error set](Error-set)
