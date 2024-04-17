@@ -1,3 +1,4 @@
+* [Language references](Language-references)
 * [Modules](Modules)
 * [Variables](Variables)
 * [Functions](Functions)
@@ -23,5 +24,6 @@
   * [Undefined](Undefined)
   * [Null](Null)
   * [No return](No-return)
-* [Typecasting](Typecasting)
+* [Comptime-fields](Comptime-fields)
 * [Special properties](Special-properties)
+* [Special exports: __zigar](Special-exports-__zigar)

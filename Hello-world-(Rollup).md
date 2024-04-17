@@ -181,8 +181,9 @@ Hello world!
 undefined
 ```
 
-Or perform `await` on the `init` function of the special control object `__zigar` somewhere in 
-your code prior to anything happening:
+Or perform `await` on the `init` function from the 
+[special exports](Special-exports-__zigar) `__zigar` somewhere in your code prior to anything 
+happening:
 
 ```
 Welcome to Node.js v20.10.0.
