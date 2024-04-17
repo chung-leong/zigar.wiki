@@ -23,7 +23,7 @@ Zigar would go through the following steps:
 10. If an error occurs, write the compiler output to `/tmp/zigar-build/project_x-3127ddfd/log`
 11. Remove `/tmp/zigar-build/project_x-3127ddfd` if [`clean`](Configuration#clean) is `true`
 
-The build directory will look like this afterward:
+The build directory would look like this afterward:
 ```
 📄 build-cfg.zig
 📄 build.zig
@@ -31,7 +31,7 @@ The build directory will look like this afterward:
 📁 zig-cache
 ```
 
-`build-cfg.zig` will contain the following:
+`build-cfg.zig` would contain the following:
 ```zig
 pub const module_name = "hello";
 pub const module_path = "/home/eric/project_x/zig/hello.zig";

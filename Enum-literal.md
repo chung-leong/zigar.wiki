@@ -36,7 +36,7 @@ pub const DataSection = struct {
 import { DataSection } from './enum-literal-example-2.zig';
 
 const section = new DataSection({ offset: 16n, len: 256n });
-console.log(section);
+console.log(section.valueOf());
 ```
 ```
 { type: 'data', offset: 16n, len: 256n }
@@ -55,3 +55,5 @@ console.log(version);
 ```
 11.2.2
 ```
+---
+[Comptime fields](Comptime-fields)
