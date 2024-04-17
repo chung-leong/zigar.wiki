@@ -92,14 +92,14 @@ to camelCase ones, are recognized.
 
 The optimization level used to compile the code.
 
-#### Possible values:
+**Possible values:**
 
 * `Debug`
 * `ReleaseSafe`
 * `ReleaseSmall`
 * `ReleaseFast`
 
-#### Default: 
+**Default:** 
 
 `ReleaseSmall` when building for production, `Debug` otherwise
 
@@ -109,7 +109,7 @@ When enabled, the module's public functions will not be exported. This option is
 situation where the same Zig code is used both on the server and the client side, with one 
 side needing only the definitions of structures.
 
-#### Default: 
+**Default:** 
 
 `false`
 
@@ -118,7 +118,7 @@ side needing only the definitions of structures.
 When enabled, the module's public variables will not be exported. This does not affects the 
 availability of constants.
 
-#### Default: 
+**Default:** 
 
 `true` for Electron, `false` otherwise
 
@@ -126,7 +126,7 @@ availability of constants.
 
 The command used to create the shared library.
 
-#### Default: 
+**Default:** 
 
 `zig build -Doptimize=${...} -Dtarget=${...} -Dcpu=${...}`
 
@@ -135,7 +135,7 @@ The command used to create the shared library.
 The directory where compiled shared libraries are placed. The cache directory is used when you 
 provide a path to a Zig file to `require()` or `import()`.
 
-#### Default 
+**Default:** 
 
 `${process.cwd()}/zigar-cache`
 
@@ -143,7 +143,7 @@ provide a path to a Zig file to `require()` or `import()`.
 
 The root directory where temporary build directories are placed.
 
-#### Default:
+**Default:**
 
 `${os.tmpdir()}/zigar-build`
 
@@ -153,7 +153,7 @@ When enabled, the temporary build directory will be removed once the library has
 directory contains cached data used by the Zig compiler. Without it recompilation would take 
 significantly longer.
 
-#### Default: 
+**Default:** 
 
 `false`
 
@@ -185,7 +185,7 @@ Example:
   ]
 ```
 
-#### Possible platforms:
+**Possible platforms:**
 
 * `aix`
 * `darwin`
@@ -196,7 +196,7 @@ Example:
 * `sunos`
 * `win32`
 
-#### Possible archectures:
+**Possible archectures:**
 
 * `arm`
 * `arm64`
@@ -215,7 +215,7 @@ Example:
 
 When enabled, top-level await will be used to wait for compilation of WASM code.
 
-#### Default:
+**Default:**
 
 `true`
 
@@ -224,7 +224,7 @@ When enabled, top-level await will be used to wait for compilation of WASM code.
 When enabled, the WASM binary will be embedded as a base64 string in the JavaScript code instead 
 of being kept in a separate file.
 
-#### Default:
+**Default:**
 
 `false`
 
@@ -232,7 +232,7 @@ of being kept in a separate file.
 
 When enabled, extraneous code and debugging information will be removed from the WASM binary.
 
-#### Default:
+**Default:**
 
 `true` unless `optimize` is `Debug`
 
@@ -241,7 +241,7 @@ When enabled, extraneous code and debugging information will be removed from the
 When enabled, names of functions will be kept even when `stripWASM` is `true`, making it easier to
 follow the stack trace from a crash.
 
-#### Default: 
+**Default:** 
 
 `false`
 
@@ -250,6 +250,6 @@ follow the stack trace from a crash.
 When enabled, Node's `readFile()` will be used to Load the WASM file when the code is used in 
 Node.js. `fetch()` will still be used in the browser.
 
-#### Default: 
+**Default:** 
 
 `false`
