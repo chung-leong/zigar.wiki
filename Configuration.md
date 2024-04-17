@@ -147,7 +147,7 @@ The root directory where temporary build directories are placed.
 
 `${os.tmpdir()}/zigar-build`
 
-### clean
+## clean
 
 When enabled, the temporary build directory will be removed once the library has been built. This
 directory contains cached data used by the Zig compiler. Without it recompilation would take 
