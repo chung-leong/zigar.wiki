@@ -1,4 +1,4 @@
-## From JavaScript to Zig (native code)
+## From JavaScript to Zig
 
 JavaScript uses 
 [garbage collection](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management#garbage_collection)
@@ -61,7 +61,45 @@ try {
 Unable to simultaneously align memory to 4-byte and 2-byte boundary
 ```
 
-## From Zig to JavaScript (native vode)
+## From Zig to JavaScript
 
-After a function call, Zigar would check examine pointers contained in the return value as well as
-non-const pointers in the arguments.  
+After a function call, Zigar would examine pointers contained in the return value as well as all
+non-const pointers passed as arguments. When it sees a new address, it would look for it among 
+the memory blocks given to the function and those created through the allocator (if there is one).
+If the search yields nothing, then the assumption is that the address is outside of JavaScript's 
+memory space, either pointing to a Zig variable or a block allocated off the heap using one of 
+Zig's allocator or `malloc()`. An external buffer would be created in this case. Example:
+
+```zig
+const std = @import("std");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var allocator = gpa.allocator();
+
+pub fn floatToString(num: f64) ![]const u8 {
+    return std.fmt.allocPrint(allocator, "{d}", .{num});
+}
+
+pub fn freeString(str: []const u8) void {
+    allocator.free(str);
+}
+```
+```js
+import { floatToString, freeString } from './data-transfer-example-2.zig';
+
+const array = floatToString(Math.PI);
+console.log(array.string);
+freeString(array);
+console.log(array.string);
+```
+```
+3.141592653589793
+Segmentation fault (core dumped)
+```
+
+Memory allocated outside of JavaScript must be freed manually. When that occurs, the external 
+buffer with the now invalid pointer would continue to exist. If you try to access its data, a 
+segfault is the most likely outcome.
+
+## Data transfer when running as WebAssembly
+
