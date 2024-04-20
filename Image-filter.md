@@ -7,5 +7,3 @@ Choose the ecosystem you're interested in:
 * [Rollup](Image-filter-(Rollup))
 * [Webpack](Image-filter-(webpack))
 
----
-[Lua interpreter example](Lua-interpreter)
