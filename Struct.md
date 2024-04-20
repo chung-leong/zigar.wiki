@@ -301,3 +301,28 @@ The code above places a 128-bit integer a single bit from the beginning of the s
 his right mind would use such an arrangement. But as you can see, Zigar is still giving you the 
 expected result. The scenario that Zigar isn't capable of handling is where you place a complex 
 type like [struct](Struct) or [optional](Optional) into a packed union.
+
+## Anonymous struct
+
+An **anonymous struct** is a literal struct without a specific type:
+```zig
+pub const anonymous = .{
+    .hello = 123,
+    .world = 3.14,
+    .type = .unknown,
+};
+```
+```js
+import { anonymous } from './anonymous-struct-example-1.zig';
+
+console.log(anonymous.valueOf());
+```
+```
+{ hello: 123, world: 3.14, type: 'unknown' }
+```
+
+The fields of an anonymous struct are all [comptime fields](Comptime-fields). These can hold 
+comptime-only types such as [enum literal](Enum-literal) (as seen in example above).
+
+---
+[Tuple](Tuple)
