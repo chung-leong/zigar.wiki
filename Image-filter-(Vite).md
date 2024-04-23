@@ -846,7 +846,7 @@ pub const Output = struct {
 };
 ```
 
-The `typedArray` property of `output.data.dst` gives us a `Uint8Array`. `ImageData` wants a 
+The `typedArray` property of `output.dst.data` gives us a `Uint8Array`. `ImageData` wants a 
 `Uint8ClampedArray` so we need to convert it before passing it to the constructor:
 ```js
   const ta = output.dst.data.typedArray;
