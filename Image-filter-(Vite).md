@@ -31,120 +31,6 @@ export default defineConfig({
 })
 ```
 
-Replace the content of `index.css`:
-```css
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-```
-
-And `App.css`:
-```css
-#root {
-  flex: 1 1 100%;
-  width: 100%;
-}
-
-.App {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-}
-
-.App .nav {
-  position: fixed;
-  width: 100%;
-  color: #000000;
-  background-color: #999999;
-  font-weight: bold;
-  flex: 0 0 auto;
-  padding: 2px 2px 1px 2px;
-}
-
-.App .nav .button {
-  padding: 2px;
-  cursor: pointer;
-}
-
-.App .nav .button:hover {
-  color: #ffffff;
-  background-color: #000000;
-  padding: 2px 10px 2px 10px;
-}
-
-.App .contents {
-  display: flex;
-  width: 100%;
-  margin-top: 2em;
-}
-
-.App .contents .pane {
-  flex: 1 1 50%;
-  padding: 5px 5px 5px 5px;
-}
-
-.App .contents .pane CANVAS {
-  border: 1px dotted rgba(255, 255, 255, 0.10);
-  max-width: 100%;
-  max-height: 90vh;
-}
-
-.App .contents .pane .controls INPUT {
-  vertical-align: middle;
-  width: 50%;
-}
-
-@media screen and (max-width: 600px) {
-  .App .contents {
-    flex-direction: column;
-  }
-
-  .App .contents .pane {
-    padding: 1px 2px 1px 2px;
-  }  
-
-  .App .contents .pane .controls {
-    padding-left: 4px;
-  }  
-}
-
-.hidden {
-  position: absolute;
-  visibility: hidden;
-  z-index: -1;
-}
-
-.align-left {
-  text-align: left;
-}
-
-.align-right {
-  text-align: right;
-}
-```
-
 Replace the code in `App.jsx` with the following:
 ```
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -281,6 +167,120 @@ canvas and draws it on the second canvas:
       dstCTX.putImageData(srcImageData, 0, 0);
     }
   }, [ bitmap, intensity ]);
+```
+
+We need a new `index.css`:
+```css
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+```
+
+And `App.css`:
+```css
+#root {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.App {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.App .nav {
+  position: fixed;
+  width: 100%;
+  color: #000000;
+  background-color: #999999;
+  font-weight: bold;
+  flex: 0 0 auto;
+  padding: 2px 2px 1px 2px;
+}
+
+.App .nav .button {
+  padding: 2px;
+  cursor: pointer;
+}
+
+.App .nav .button:hover {
+  color: #ffffff;
+  background-color: #000000;
+  padding: 2px 10px 2px 10px;
+}
+
+.App .contents {
+  display: flex;
+  width: 100%;
+  margin-top: 2em;
+}
+
+.App .contents .pane {
+  flex: 1 1 50%;
+  padding: 5px 5px 5px 5px;
+}
+
+.App .contents .pane CANVAS {
+  border: 1px dotted rgba(255, 255, 255, 0.10);
+  max-width: 100%;
+  max-height: 90vh;
+}
+
+.App .contents .pane .controls INPUT {
+  vertical-align: middle;
+  width: 50%;
+}
+
+@media screen and (max-width: 600px) {
+  .App .contents {
+    flex-direction: column;
+  }
+
+  .App .contents .pane {
+    padding: 1px 2px 1px 2px;
+  }  
+
+  .App .contents .pane .controls {
+    padding-left: 4px;
+  }  
+}
+
+.hidden {
+  position: absolute;
+  visibility: hidden;
+  z-index: -1;
+}
+
+.align-left {
+  text-align: left;
+}
+
+.align-right {
+  text-align: right;
+}
 ```
 
 Finally, download the following image into `img` as `sample.png` (or choose an image of your own):
@@ -628,13 +628,13 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
 
         inline fn getPixelAt(self: @This(), coord: @Vector(2, f32)) FPixel {
             const left_top: @Vector(2, f32) = .{ 0, 0 };
-            const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width), @floatFromInt(self.height) };
-            if (@reduce(.And, coord >= left_top) and @reduce(.And, coord < bottom_right)) {
+            const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width - 1), @floatFromInt(self.height - 1) };
+            if (@reduce(.And, coord >= left_top) and @reduce(.And, coord <= bottom_right)) {
                 const ic: @Vector(2, u32) = switch (@hasDecl(std.math, "fabs")) {
                     // Zig 0.12.0
                     false => @intFromFloat(coord),
                     // Zig 0.11.0
-                    true => .{ @intFromFloat(coord[0]), @intFromFloat(coord[0]) },
+                    true => .{ @intFromFloat(coord[0]), @intFromFloat(coord[1]) },
                 };
                 return self.getPixel(ic[0], ic[1]);
             } else {
@@ -778,7 +778,7 @@ async function createImageData(width, height, source, params) {
 }
 ```
 
-`createOutput()` has the follow declaration:
+The Zig function `createOutput()` has the follow declaration:
 ```zig
 pub fn createOutput(
     allocator: std.mem.Allocator, 

@@ -66,7 +66,7 @@ Further down, we add the following code at end of the function `createWindow`:
   // Open the DevTools.
   // mainWindow.webContents.openDevTools();
 
-  const onOpenlick = async () => {
+  const onOpenClick = async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog({ properties: [ 'openFile' ]});
     if (!canceled) {
       const [ path ] = filePaths;
@@ -84,7 +84,7 @@ Further down, we add the following code at end of the function `createWindow`:
     {
       label: '&File',
       submenu: [
-        { label: '&Open', click: onOpenlick },
+        { label: '&Open', click: onOpenClick },
         { type: 'separator' },
         isMac ? { role: 'close' } : { role: 'quit' }
       ]
@@ -233,7 +233,7 @@ We're now ready to create the installation packages:
 
 ```sh
 npm run make -- --platform linux --arch x64,arm64
-npm run make -- --platform windows --arch x64,ia32,arm64
+npm run make -- --platform win32 --arch x64,ia32,arm64
 npm run make -- --platform darwin --arch x64,arm64
 ```
 
