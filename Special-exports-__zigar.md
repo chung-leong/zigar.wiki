@@ -35,7 +35,7 @@ Unload the module from memory. Imported functions would no longer work afterward
 is meant mainly for automated testing where a large number of modules would get loaded and used 
 only once.
 
-``js
+```js
 import { __zigar, hello } from './special-exports-example-1.zig';
 const { abandon } = __zigar;
 

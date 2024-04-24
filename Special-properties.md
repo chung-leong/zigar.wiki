@@ -4,7 +4,7 @@ Each Zig object has a set of special properties:
 * [base64](#base64)
 * [typedArray](#typedArray)
 * [string](#string)
-* [$](#dollar-sign)
+* [$](#-dollar-sign)
 
 ## dataView
 
