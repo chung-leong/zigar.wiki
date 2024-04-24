@@ -73,8 +73,12 @@ import { ascii, example1 } from './module-example-2.zig';
 example1.hello();
 console.log(ascii.allocUpperString('hello').string);
 ```
+```
+Hello world
+HELLO
+```
 
-The code above exports a module from Zig's standard library. For a variety of reason, this will 
+The code above exports a module from Zig's standard library. For a variety of reasons, this will 
 often not work. Many modules contain deprecated declarations, for instance. From the source code 
 of `std.math`:
 ```zig
@@ -86,5 +90,6 @@ pub const f128_true_min = @compileError("Deprecated: use `floatTrueMin(f128)` in
 ```
 
 Attempts to export them would end in a compiler error.
+
 ---
 [Variables](Variables) | [Functions](Functions)

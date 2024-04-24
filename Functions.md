@@ -1,9 +1,11 @@
 A function written in Zig can be made available for use in JavaScript provided that it does not:
 
-* Accept any comptime argument 
-* Accept `anytype` as argument
-* Accept a function pointer as argument
-* Return a data type that only exists in comptime
+* accept any comptime argument 
+* accept `anytype` as an argument
+* accept a function pointer as an argument
+* return a data type that only exists in comptime
+* return a function pointer
+* return [`noreturn`](No-return)
 
 Naturally, the function would need to be made public using the `pub` keyword.
 
@@ -36,8 +38,8 @@ is never a need to manually free up memory.
 
 ## Struct methods
 
-A function defined within a struct that accepts an instance of itself as its first argument can 
-be invoked in JavaScript in the manner of an 
+A function defined within a struct that accepts an instance of the struct itself as the first 
+argument can be invoked in JavaScript in the manner of an 
 [instance method](https://developer.mozilla.org/en-US/docs/Glossary/Method):
 ```zig
 pub const Rectangle = struct {
@@ -98,11 +100,11 @@ console.log(Rectangle.size({ left: 5, right: 10, width: 30, height: 15 }));
 450
 ```
 
-[Union](Union), [Enum](Enum), and [Opaque](Opaque) can have methods attached to them in the same 
-way.
+[Union](Union), [Enum](Enum), and [Opaque](Opaque) can also have methods attached to them.
 
 ## Function pointer
 
 Zigar currently does not support function pointers. 
+
 ---
 [Error union](Error-union)

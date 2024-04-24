@@ -178,8 +178,8 @@ pub const RegularStruct = struct {
     big_int: i64,
 };
 
-pub const ext_struct: ExternStruct = .{ .small_int = 123, .big_int = 456 };
-pub const reg_struct: RegularStruct = .{ .small_int = 123, .big_int = 456 };
+pub const ext_struct: ExternStruct = .{ .small_int = 123, .big_int = 4567890123 };
+pub const reg_struct: RegularStruct = .{ .small_int = 123, .big_int = 4567890123 };
 ```
 ```js
 import { ext_struct, reg_struct } from './extern-struct-example-1.zig';
@@ -190,20 +190,14 @@ console.log(ext_struct.dataView.getBigInt64(8, true));
 console.log('Regular (wrong):');
 console.log(reg_struct.dataView.getInt16(0, true));
 console.log(reg_struct.dataView.getBigInt64(8, true));
-console.log('Regular (correct):');
-console.log(reg_struct.dataView.getInt16(8, true));
-console.log(reg_struct.dataView.getBigInt64(0, true));
 ```
 ```
 Extern:
 123
-456n
+4567890123n
 Regular (wrong):
-456
+30923
 123n
-Regular (correct):
-123
-456n
 ```
 
 The Zig compiler places `small_int` of `ExternStruct` at offset 0 because that's how a C compiler
@@ -211,7 +205,7 @@ would do it. `big_int` get placed at offset 8 because `i64` has an alignment of 
 nearest position. 
 
 For `RegularStruct`, the Zig compiler follows its own approach, which is to place fields requiring
-larger alignment furhter up front. `big_int` therefore ends up at offset 0 while `small_int` gets
+larger alignment further up front. `big_int` therefore ends up at offset 0 while `small_int` gets
 offset 8. 
 
 Extern struct is generally what you need when dealing with binary data stored in a file. 
@@ -274,12 +268,12 @@ console.log(reg_struct.dataView.byteLength);
 7
 ```
 
-A `bool` only really need a single bit in order to represent true/false. A full byte is typically
+A `bool` only really needs a single bit in order to represent true/false. A full byte is typically
 used however. This is why `reg_struct.dataView.byteLength` gives us 7. Meanwhile, `pac_struct` is
 able to keep the same information in just a single byte. 
 
 Zigar is designed to handle packed structs holding booleans and very small integers. It can do so
-in an efficient manner. It's able to handle less efficiently more pathological cases too:
+in an efficient manner. It can handle pathological cases too:
 ```zig
 pub const WeirdStruct = packed struct {
     state: bool = false,
@@ -300,7 +294,8 @@ console.log(weird_struct.valueOf());
 The code above places a 128-bit integer a single bit from the beginning of the struct. No one in 
 his right mind would use such an arrangement. But as you can see, Zigar is still giving you the 
 expected result. The scenario that Zigar isn't capable of handling is where you place a complex 
-type like [struct](Struct) or [optional](Optional) into a packed union.
+type like [struct](Struct) or [optional](Optional) into a packed union at a non-byte-aligned 
+position.
 
 ## Anonymous struct
 

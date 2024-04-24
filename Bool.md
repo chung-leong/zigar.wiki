@@ -1,4 +1,5 @@
-`bool` in Zig corresponds exactly to `boolean` in JavaScript. It's used for storing variables that can be either true or false. 
+The **bool** type in Zig corresponds exactly to `boolean` in JavaScript. It's used for storing 
+variables that can be either true or false. 
 
 ```zig
 pub fn not(value: bool) bool {
@@ -18,7 +19,8 @@ true
 
 ## In packed struct
 
-A `bool` typically takes up 1 byte. Within a packed struct it uses only a single bit. This allows you to store a large number of states very efficiently.
+A `bool` typically takes up 1 byte. Within a [packed struct](Struct#packed-struct) it uses only a 
+single bit. This allows you to store a large number of states very efficiently.
 
 ```zig
 pub const UserPreferences = packed struct {

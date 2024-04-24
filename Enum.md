@@ -1,4 +1,5 @@
-Zig enums are represented as unique objects in JavaScript.
+In the Zig language, an **enum** is a set of named integers. They are represented as unique objects
+in JavaScript.
 
 ```zig
 const std = @import("std");
@@ -108,18 +109,21 @@ print();
 donut? true
 taco? true
 junk = enum-example-2.JunkFood.taco
-mystery food #101? true
 mystery food #100? false
+mystery food #101? true
 junk = enum-example-2.JunkFood(101)
 ```
+
 ## In packed struct
 
-Enums can appear inside packed structs. An enum with 4 items would take up 2 bits, while an enum with 8 items would take up 3.
+Enums can appear inside [packed structs](Struct#packed-struct) when they're declared with explicit
+integer types (new requirement in Zig 0.12.0). An enum with 4 items would need an `u2`, while an
+enum with 8 items would need `u3`.
 
 ```zig
-pub const Pet = enum { dog, cat, dragon, kangaroo };
-pub const Car = enum { Toyota, Ford, Volkswagen, Tesla, Saab, Fiat, Nissan, Kia };
-pub const Computer = enum { Apple, Dell, Lenovo, HP };
+pub const Pet = enum(u2) { dog, cat, dragon, kangaroo };
+pub const Car = enum(u3) { Toyota, Ford, Volkswagen, Tesla, Saab, Fiat, Nissan, Kia };
+pub const Computer = enum(u2) { Apple, Dell, Lenovo, HP };
 
 pub const Owner = packed struct {
     pet: Pet,

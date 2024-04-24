@@ -1,6 +1,6 @@
-A **vector** in Zig is a special kind of arrays compatible with SIMD instructions of modern CPUs. 
-They meet higher memory alignment requirements. For example, `@Vector(4, f32)` aligns to 16 bytes 
-(128-bit), whereas `[4]f32` only aligns to 4 bytes.
+A **vector** in Zig is a special kind of array compatible with SIMD instructions of modern CPUs. 
+It has a higher memory alignment requirement. For example, `@Vector(4, f32)` aligns to 16-byte 
+boundary (128-bit), whereas `[4]f32` only aligns to 4byte.
 
 ```zig
 pub const Vector = @Vector(3, f32);
@@ -31,4 +31,8 @@ dot product = -2.5
 cross product = [ 9,-4.5,-5 ]
 ```
 
-Zigar does not use proxy to implement the bracket operator for vector. Each element has its own getter/setter so access is fast. Vector objects do not have `get()` and `set()`.
+Zigar does not use proxy to implement the bracket operator for vectors. Each element has its own 
+getter/setter so access is fast. Vector objects do not have `get()` and `set()`.
+
+---
+[Array](Array)

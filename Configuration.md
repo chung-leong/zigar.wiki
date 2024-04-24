@@ -71,12 +71,12 @@ to camelCase ones, are recognized.
 * [`omitFunctions`](#omitfunctions)
 * [`omitVariables`](#omitvariables)
 * [`zigCmd`](#zigcmd)
-* [`cacheDir`](#cachedir)
 * [`buildDir`](#builddir)
 * [`clean`](#clean)
 
 ## Additional options for node-zigar
 
+* [`cacheDir`](#cachedir)
 * [`sourceFiles`](#sourcefiles)
 * [`targets`](#targets)
 
@@ -90,7 +90,7 @@ to camelCase ones, are recognized.
 
 ## optimize
 
-The optimization level used to compile the code.
+The optimization level used to compile Zig code.
 
 **Possible values:**
 
@@ -130,15 +130,6 @@ The command used to create the shared library.
 
 `zig build -Doptimize=${...} -Dtarget=${...} -Dcpu=${...}`
 
-## cacheDir
-
-The directory where compiled shared libraries are placed. The cache directory is used when you 
-provide a path to a Zig file to `require()` or `import()`.
-
-**Default:** 
-
-`${process.cwd()}/zigar-cache`
-
 ## buildDir
 
 The root directory where temporary build directories are placed.
@@ -156,6 +147,15 @@ significantly longer.
 **Default:** 
 
 `false`
+
+## cacheDir
+
+The directory where compiled shared libraries are placed. The cache directory is used when you 
+provide a .zig path to `require()` or `import()` (instead of a .zigar module path).
+
+**Default:** 
+
+`${process.cwd()}/zigar-cache`
 
 ## sourceFiles
 

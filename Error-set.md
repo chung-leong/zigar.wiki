@@ -1,4 +1,4 @@
-Error sets are used by Zig functions to indicate they've failed to perform an operation for one 
+**Error sets** are used by Zig functions to indicate they've failed to perform an operation for one 
 reason or another. They are like [enums](Enum), unique integers with assigned meanings. In 
 JavaScript, they are represented as unique 
 [`Error`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error)
@@ -34,9 +34,13 @@ try {
   console.log(err === FileOpenError.out_of_memory);
 }
 ```
+```
+Out of memory
+true
+```
 
 Errors with the same name are represented by the same error object. They can appear in multiple 
-error sets. The error objects are not instances of the error set class containing them 
+error sets. Error objects are not instances of the error set class containing them 
 (unlike enum items):
 
 ```js
@@ -145,7 +149,7 @@ undefined
 
 Calling 
 [`JSON.stringify()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
-on a Zig error object would yield a string formatted in a manner that's commonly used by web 
+on a Zig error object would yield a string formatted in a manner commonly used by web 
 applications:
 
 ```js
@@ -160,7 +164,7 @@ try {
 {"error":"File not found"}
 ```
 
-This stringm once parsed, can be casted back into an error object:
+This string, once parsed, can be casted back into an error object:
 
 ```js
 import { FileOpenError } from './error-set-example-1.zig';
@@ -176,7 +180,7 @@ ZigError: File not found
 
 ## anyerror
 
-`anyerror` is a special error set in Zig that contains all errors in a given executable. Exporting
+`anyerror` is a special error set in Zig that contains all errors in a given library. Exporting
 it would give you a mean to access all *public* errors:
 
 ```zig
@@ -213,7 +217,7 @@ Hung out with clifford banes
 ```
 
 Note that making `anyerror` public does not make all errors public. If you have a function that 
-explicitly returns an error union with `anyerror`, it possible that Zigar could receive a error 
+explicitly returns an error union with `anyerror`, it's possible that Zigar could receive a error 
 number that it knows nothing about:
 
 ```zig

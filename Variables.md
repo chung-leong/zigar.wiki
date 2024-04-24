@@ -31,7 +31,7 @@ Zig variables are stored in a separate memory space. On platforms that do not pe
 of external buffers (namely Electron), variables are not accessible.
 
 A pointer that exist in this memory space can only point to objects living in the same space. It
-cannot point to an object in JavaScript memory whose address can change over time. An error would 
+cannot point to an object in JavaScript memory, whose address can change over time. An error would 
 occur if you attempt to assign such an object to a pointer variable in a module:
 ```zig
 const std = @import("std");

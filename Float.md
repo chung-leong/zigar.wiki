@@ -1,4 +1,8 @@
-Floats are used to store numbers with decimal parts. There are five types in Zig: `f16` (half-precision), `f32` (single-precision), `f64` (double-precision), `f80` (extended precision), and `f128` (quadruple-precision). They are all represented in JavaScript as `number`. Because `number` is defined by ECMA to be a double-precision float, returning `f80` and `f128` to JavaScript will result in loss in precision.
+A **float** is a data type used to store numbers with decimal parts. There are five types in Zig: 
+`f16` (half-precision), `f32` (single-precision), `f64` (double-precision), `f80` (extended 
+precision), and `f128` (quadruple-precision). They are all represented in JavaScript as `number`.
+Because `number` is defined by ECMA to be a double-precision float, returning `f80` and `f128` 
+to JavaScript will result in loss in precision.
 
 ```zig
 const std = @import("std");
@@ -25,3 +29,6 @@ console.log(getPi128()  === getPi64());
 true
 true
 ```
+
+---
+[Comptime float](Comptime-float)

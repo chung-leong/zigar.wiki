@@ -1,4 +1,5 @@
-In Zig, arrays can contain only a single type of values. Their lengths are fixed at compile time.
+In the Zig language, **arrays** can contain only a single type of values. Their lengths are fixed
+at compile time.
 
 ```zig
 const std = @import("std");
@@ -16,8 +17,7 @@ print4([ 123, 234, 345, 456 ]);
 { 123, 234, 345, 456 }
 ```
 
-Array objects support bracket operator and [iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_Generators).
-
+Array objects support bracket operator and [iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_Generators):
 ```zig
 import { get4 } from './array-example-2.zig';
 
@@ -48,7 +48,10 @@ console.log([ ...array ]);
 80, 81, 82, 83
 ```
 
-Array objects also provide `get` and `set` methods. Accessing an array through them is more performant than using the `[]` operator, which utilizes [JavaScript proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy), a notoriously slow construct.
+Array objects also provide `get` and `set` methods. Accessing an array through them is more 
+performant than using the `[]` operator, which utilizes 
+[JavaScript proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy), 
+a notoriously slow construct.
 
 ```js
 import { get4 } from './array-example-2.zig';
@@ -68,9 +71,14 @@ console.log([ ...array ]);
 101, 102, 103, 104
 ```
 
+Note how `get` and `set` are 
+[bound](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_objects/Function/bind)
+to the array.
+
 ## Obtaining strings
 
-`u8` and `u16` arrays have the special property `string`, which interprets an array's content as UTF-8/16 encoded text.
+`u8` and `u16` arrays have the special property `string`, which yields an array's content as 
+UTF-8/16 encoded text.
 
 ```zig
 const std = @import("std");
@@ -110,8 +118,9 @@ console.log(getHello16().string);
 
 ## Obtaining typed arrays
 
-Arrays of integers and floats will also have the special property `typedArray`, which yields one of JavaScript's [typed arrays](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray). 
-
+Arrays of integers and floats also have the special property `typedArray`, which yields one of 
+JavaScript's 
+[typed arrays](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray):
 ```zig
 pub fn get4Big(offset: i64) [4]i64 {
     var values: [4]i64 = undefined;
@@ -135,4 +144,8 @@ console.log([ ...array ]);
 BigInt64Array(4) [ 50n, 51n, 52n, 53n ]
 [ 50n, 51n, 52n, 1000n ]
 ```
-As can be seen in the above example, changing the typed array also changes the data of the array object. This is by far the most efficient way of accessing the array elements.
+As can be seen in the above example, changing the typed array also changes the data of the array 
+object. This is by far the most efficient way of accessing the array elements.
+
+---
+[Vector](Vector) | [Pointer](Pointer)
