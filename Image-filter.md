@@ -1,15 +1,24 @@
-Choose the ecosystem you're interested in:
+This example demonstrates how to use Zigar to apply a sepia filter on an image. It utilizes sample
+code written original for [Adobe Flash](https://en.wikipedia.org/wiki/Adobe_Flash_Player) that has
+been translated into Zig using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 
-* [Node](Image-filter-(Node))
-* [Electron](Image-filter-(Electron))
-* [NW.js](Image-filter-(NW.js))
-* [Vite](Image-filter-(Vite))
-* [Rollup](Image-filter-(Rollup))
-* [Webpack](Image-filter-(webpack))
+The working principle of the filter in question is quite simple. We transform each pixel of the 
+image from [RGB](https://en.wikipedia.org/wiki/RGB_color_spaces) color space into 
+[YIQ](https://en.wikipedia.org/wiki/YIQ), the color space used for 
+[NTSC](https://en.wikipedia.org/wiki/NTSC) broadcast. Acting like an ancient television set we toss
+away the chromatic components (I and Q). Then we add a yellowish tint by assigning a specific value
+to I.
 
 ![Color transform](images/filter-transform.png)
 
+As you can see in the picture below, depicting the color space at Y = 0.5, the I channel the red 
+and orange color:
+
 ![YIQ color space](images/filter-qiy.png)
+
+The original Pixel Bender code can be found 
+[here](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk). The key
+function is listed below:
 
 ```c
     // evaluatePixel(): The function of the filter that actually does the
@@ -70,6 +79,7 @@ Choose the ecosystem you're interested in:
     }
 ```
 
+And here's the critical part in Zig:
 ```zig
         rgbaColor = src.sampleNearest(self.outCoord());
         yiqaColor = @"M * V"(YIQMatrix, rgbaColor);
@@ -78,3 +88,11 @@ Choose the ecosystem you're interested in:
         self.dst = @"M * V"(inverseYIQ, yiqaColor);
 ```
 
+This example is available for multiple JavaScript ecosystems. Choose the one you're interested in:
+
+* [Node](Image-filter-(Node))
+* [Electron](Image-filter-(Electron))
+* [NW.js](Image-filter-(NW.js))
+* [Vite](Image-filter-(Vite))
+* [Rollup](Image-filter-(Rollup))
+* [Webpack](Image-filter-(webpack))
