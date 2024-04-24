@@ -39,7 +39,7 @@ Casting to an opaque pointer is a way of hiding implementation details.
 The example above uses an allocator provided by Zigar, which obtains memory from the JavaScript
 engine. This memory is garbage-collected. It also gets moved around (for instance, when a buffer
 graduates from V8's [young-generation heap](https://v8.dev/blog/orinoco-parallel-scavenger) to its
-old-generation heap). You cannot place pointers to this relocatable memory into a struct then hide
+old-generation heap). You cannot place pointers to relocatable memory into a struct then hide
 its implementation behind an opaque pointer. Zigar must know of their existance in order to update
 them. 
 

@@ -30,13 +30,15 @@ comptime-field-example-1.Header{ .size = 16, .id = 123, .flags = 255, .offset = 
 
 In the above example, only `id`, `flags`, and `offset` are actually in the struct. `size` is not
 a real field. We can access it as though it is, however. And it appears as a field when we print it
-using `std.debug.print()`.
-
+using `std.debug.print()`. The same thing happens on the JavaScript side:
 ```js
 import { Header } from './comptime-field-example-1.zig';
 
 const header = new Header({ id: 123, flags: 0, offset:0 });
 console.log(header.valueOf())
+```
+```
+{ size: 16, id: 123, flags: 0, offset: 0n }
 ```
 
 Comptime-only values like [types](Type) and [enum literals](Enum-literal) can be stored in 

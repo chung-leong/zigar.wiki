@@ -19,9 +19,12 @@ web apps, server-side apps, and desktop apps. It consists of a runtime for acces
 structures, adapters that perform call marshalling, and a module managing the compilation process.
 
 ```js
-import { hello } from './hello.zig';
+import { main } from './hello.zig';
 
-hello();
+main();
+```
+```
+Hello world!
 ```
 
 ## What can I do with Zigar?
@@ -29,7 +32,7 @@ hello();
 Zigar allows you to:
 
 * Create cross-platform desktop applications with full access to system resources 
-  and a UI powered by popular web tech like React
+  and a UI powered by popular web tech like React and Svelte
 * Create server-side applications with full access to system resources
 * Create high-performance [WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) 
   code for data-intensive operations in the web browser

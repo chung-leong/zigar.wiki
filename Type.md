@@ -75,6 +75,9 @@ import { SmallIntegers } from './type-example-3.zig';
 
 console.log(new SmallIntegers.u2(3).valueOf());
 ```
+```
+3
+```
 
 ## As comptime fields
 
@@ -99,4 +102,8 @@ const p1 = new PointI32({ x: 45, y: -12 });
 console.log(p1.Type.name, p1.valueOf());
 const p2 = new PointI64({ x: 45, y: -12 });
 console.log(p2.Type.name, p2.valueOf());
+```
+```
+i32 { x: 45, y: -12, Type: {} }
+i64 { x: 45n, y: -12n, Type: {} }
 ```

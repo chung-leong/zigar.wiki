@@ -4,7 +4,7 @@ Each Zig object has a set of special properties:
 * [base64](#base64)
 * [typedArray](#typedArray)
 * [string](#string)
-* [S](#%24)
+* [$](#dollar-sign)
 
 ## dataView
 
@@ -124,7 +124,7 @@ Note the gaps within the `Float32Array` due to `[]@Vector(3, f32)` having a 16-b
 The content of the object interpreted as a Unicode string. Available only for arrays and slices of 
 `u8` and `u16`.
 
-## $
+## $ (dollar-sign)
 
 The dollar-sign property represents the value of the object. Its main purpose is to allow you to
 assign a new value to the object as a whole. For example, suppose you have an instance of the 

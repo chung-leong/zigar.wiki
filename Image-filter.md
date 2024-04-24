@@ -5,14 +5,14 @@ been translated into Zig using [pb2zig](https://github.com/chung-leong/pb2zig#re
 The working principle of the filter in question is quite simple. We transform each pixel of the 
 image from [RGB](https://en.wikipedia.org/wiki/RGB_color_spaces) color space into 
 [YIQ](https://en.wikipedia.org/wiki/YIQ), the color space used for 
-[NTSC](https://en.wikipedia.org/wiki/NTSC) broadcast. Acting like an ancient television set we toss
+[NTSC](https://en.wikipedia.org/wiki/NTSC) broadcast. Acting like an old television set we toss 
 away the chromatic components (I and Q). Then we add a yellowish tint by assigning a specific value
 to I.
 
 ![Color transform](images/filter-transform.png)
 
-As you can see in the picture below, depicting the color space at Y = 0.5, the I channel the red 
-and orange color:
+As you can see in the picture below depicting the YIQ color space at Y = 0.5, the I channel 
+represents the red and orange color:
 
 ![YIQ color space](images/filter-qiy.png)
 
