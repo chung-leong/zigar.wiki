@@ -169,3 +169,13 @@ npm run preview
 ```
 
 And check the app once more in Chrome.
+
+## Conclusion
+
+You have just learned how you can easily make use of 
+[WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) in your Vite project with the
+help of Zig and Zigar. The app we built in this example doesn't do anything. Our code will do 
+something more useful in the next sample.
+
+---
+[SHA1 digest example](SHA1-digest-(Vite))

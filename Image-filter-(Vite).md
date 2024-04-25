@@ -1085,3 +1085,16 @@ npm run preview
 Without the overhead of Zig runtime safety, the app should be much snappier. It should be noted 
 that nothing stops you from adding `optimize: 'ReleaseSmall'` to the plugin options so you would 
 get full performance from WASM code even during development. 
+
+## Conclusion
+
+A major advantage of using Zig for a task like image processing is that the same code can be 
+deployed both on the browser and on the server. After a user has made some changes to an image on
+the frontend, the backend can apply the exact same effect using the same code. Consult the Node 
+version of [this example](Image-filter) to learn how to do it.
+
+The image filter employed for this example is very rudimentary. Check out 
+[pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
+
+That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
+is to add more examples in the future. Stay tuned!

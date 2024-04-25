@@ -143,3 +143,13 @@ dist/assets/index-DoBMgcnF.js   201.57 kB │ gzip: 66.83 kB
 ```
 
 A saving of about 3K.
+
+## Conclusion
+
+This example is still relatively simple. All we're doing is calling a function. It accepts 
+an uncomplicated argument and returns an uncomplicated value. In the next example, the 
+function involved will take more complicated arguments and return something complicated as 
+well.
+
+---
+[Image filter sample](Image-filter-(Vite))

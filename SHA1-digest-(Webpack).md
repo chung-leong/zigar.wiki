@@ -168,3 +168,13 @@ npm run preview
 You should notice that the app runs faster now than in dev mode. zigar-loader by default sets 
 `optimize` to `ReleaseSmall` when building for production. That removes overhead from Zig's
 runtime safety system. 
+
+## Conclusion
+
+This example is still relatively simple. All we're doing is calling a function. It accepts 
+an uncomplicated argument and returns an uncomplicated value. In the next example, the 
+function involved will take more complicated arguments and return something complicated as 
+well.
+
+---
+[Image filter sample](Image-filter-(WebPack))

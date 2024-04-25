@@ -720,8 +720,8 @@ Finally, we have an actual server-side app. And it does something cool! A major 
 Zig for a task like image processing is that the same code can be deployed on the browser too. 
 Consult the Vite or Webpack version of [this example](Image-filter) to learn how to do it.
 
-The image filter employed for example is very rudimentary. Check out 
-[pb2zig](https://github.com/chung-leong/pb2zig)'s project page to see more advanced code.
+The image filter employed for this example is very rudimentary. Check out 
+[pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
 That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
 is to add more examples in the future. Stay tuned!
