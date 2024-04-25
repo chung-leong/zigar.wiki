@@ -1066,3 +1066,16 @@ And in MacOS:
 ![MacOS](images/electron-filter-macos.png)
 
 ## Conclusion
+
+The need to move data between the "browser-side" and "node-side" made this example somewhat 
+complicated. It makes the app inefficient as well, since image data is unnecessarily copied.
+node-zigar might not actually be the best solution for an Electron app in this instance. 
+Using rollup-zigar-plugin to transcode our Zig code to WebAssembly and running it on the 
+browser side might make more sense. Consult the Vite version of [this example](Image-filter) 
+to learn how to do that.
+
+The image filter employed for this example is very rudimentary. Check out 
+[pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
+
+That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
+is to add more examples in the future. Stay tuned!

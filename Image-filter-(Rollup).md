@@ -690,8 +690,6 @@ Open the on-screen link and you should see the following:
 
 ## Conclusion
 
-## Conclusion
-
 A major advantage of using Zig for a task like image processing is that the same code can be 
 deployed both on the browser and on the server. After a user has made some changes to an image on
 the frontend, the backend can apply the exact same effect using the same code. Consult the Node 

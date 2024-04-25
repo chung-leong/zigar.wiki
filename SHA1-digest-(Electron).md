@@ -291,3 +291,11 @@ In Fedora:
 
 ## Conclusion
 
+Finally, we have an app that does something that you can see! You learned how to create menus,
+open files, and work on their contents. This example is still relatively simple. All we're doing
+is calling a function. It accepts an uncomplicated argument and returns an uncomplicated value. In
+the next example, the function involved will take more complicated arguments and return something 
+complicated as well.
+
+---
+[Image filter sample](Image-filter-(Electron))

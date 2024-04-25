@@ -911,3 +911,17 @@ npx node-zigar build
 ```
 
 The app can now be packaged for distribution.
+
+## Conclusion
+
+One of the key advantages that NW.js has over Electron is how UI code and "backend" code 
+are housed in the same process. There's is no need to transfer data from one side to another.
+This makes this example significantly simplier than the 
+[Electron counterpart](Image-filter-(Electron)). Deployment of Electron apps is far simplier 
+though. Overall, it might still be a more attractive platform.
+
+The image filter employed for this example is very rudimentary. Check out 
+[pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
+
+That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
+is to add more examples in the future. Stay tuned!

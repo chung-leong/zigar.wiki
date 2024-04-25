@@ -204,3 +204,11 @@ at the appropriate locations. You will need to copy the following:
 ```
 
 You must omit `node-zigar.config.json` to prevent node-zigar from attempting recompilation.
+
+## Conclusion
+
+Congratulation! You have created your first cross-platform app with the help of NW.js
+and node-zigar. As console output is hidden when the app is launched from the graphical
+interface, you might not be entirely convinced it's working correctly. In the 
+[next tutorial](SHA1-digest-(NW.js)) we're going to create an app that performs more 
+visible (and useful) work.
