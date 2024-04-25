@@ -96,3 +96,11 @@ Finally we build all necessary libraries for platforms we intend to support:
 ```sh
 npx node-zigar build
 ```
+
+## Conclusion
+
+Okay, that wasn't much of a server-side app. At least it does something. In the next example we'll 
+build a server-side app for real, one that actually listens for remote requests.
+
+---
+[Image filter example](Image-filter-(Node))

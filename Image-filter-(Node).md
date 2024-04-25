@@ -71,7 +71,7 @@ const address = await fastify.listen({ port: 3000 });
 console.log(`Listening at ${address}`);
 ```
 
-The root route '/' maps to an HTML page with a number of `<img>` tags referencing images at 
+The root route `/` maps to an HTML page with a number of `<img>` tags referencing images at 
 different settings. The handler of `/img/:name/:filter/:base64` generates these images. It 
 decompresses the source image, resizes it, and then obtains the raw pixel data. It then immediately
 saves the data as a JPEG image. We'll add the filtering step after we've verified that the basic 
@@ -713,3 +713,15 @@ If you have Docker installed, run the following command to test the server in a 
 ```
 docker run --rm -v ./:/test -w /test -p 3000 node:alpine npm run start
 ```
+
+## Conclusion
+
+Finally, we have an actual server-side app. And it does something cool! A major advantage of using
+Zig for a task like image processing is that the same code can be deployed on the browser too. 
+Consult the Vite or Webpack version of [this example](Image-filter) to learn how to do it.
+
+The image filter employed for example is very rudimentary. Check out 
+[pb2zig](https://github.com/chung-leong/pb2zig)'s project page to see more advanced code.
+
+That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
+is to add more examples in the future. Stay tuned!

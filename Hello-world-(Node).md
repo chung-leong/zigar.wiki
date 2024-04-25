@@ -1,4 +1,4 @@
-In this example we're going to use a create a very simple server-side app that outputs
+In this example we're going to create a very simple server-side app that outputs
 "Hello world!" to the console through Zig. It demonstrates the basics of working with 
 node-zigar and the steps for deploying an app in different server environments.
 
@@ -119,9 +119,9 @@ npm run start:async
 
 ## Configuring the app for deployment
 
-When you use `import` or `require` on a Zig file, node-zigar will place the resultant library 
-file at a temporary location. At the root level of the app you will notice a `zigar-cache` 
-sub-directory with the following structure:
+When you use `import` or `require` on a Zig file, node-zigar will save the resulting 
+shared library file to a temporary location. At the root level of the app you will 
+notice a `zigar-cache` sub-directory with the following structure:
 
 ```
 📁 zigar-cache
@@ -139,7 +139,7 @@ modules. It too comes in platform-specific versions.
 
 The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the 
 `Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using 
-for development (Linux in this case) and might not match the eventual server environment.
+for development (Linux in this case), which probably does not match the eventual server environment.
 
 To prepare our app for deployment, we first change the `import` statement so that it references a 
 `.zigar` instead, stored at a more permanent location:
@@ -226,3 +226,12 @@ docker run --rm -v ./:/test -w /test node:alpine npm run start
 
 When you upload the app to a server, omit files in the `zig` directory and `node-zigar.config.json`
 so that node-zigar will never attempt recompilation.
+
+## Conclusion
+
+You have just learned the basic of using node-zigar in server-side applications. The app we created
+doesn't do much. In the next example we're going to create an app that actually does something 
+useful in Zig.
+
+---
+[SHA1 digest example](SHA1-digest-(Node))
