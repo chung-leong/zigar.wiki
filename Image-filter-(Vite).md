@@ -32,7 +32,7 @@ export default defineConfig({
 ```
 
 Replace the code in `App.jsx` with the following:
-```
+```js
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SampleImage from '../img/sample.png';
 import './App.css';

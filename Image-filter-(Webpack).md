@@ -132,7 +132,7 @@ And `App.css`:
 ```
 
 Create the React component `App.jsx`:
-```
+```js
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SampleImage from '../img/sample.png';
 import './App.css';
