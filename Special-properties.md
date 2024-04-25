@@ -175,3 +175,6 @@ i32 {
 }
 1234
 ```
+
+---
+[Special methods](Special-methods)

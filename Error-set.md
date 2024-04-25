@@ -128,18 +128,9 @@ console.log(FileOpenError('access_denied'));
 console.log(FileOpenError(42));
 ```
 ```
-ZigError: Access denied
-  [ ...unhelpful stack trace... ]
-  number: 47
-}
-ZigError: Access denied
-  [ ...unhelpful stack trace... ]
-  number: 47
-}
-ZigError: Access denied
-  [ ...unhelpful stack trace... ]
-  number: 47
-}
+[ZigError: Access denied] { number: 47 }
+[ZigError: Access denied] { number: 47 }
+[ZigError: Access denied] { number: 47 }
 undefined
 ```
 
@@ -172,10 +163,7 @@ import { FileOpenError } from './error-set-example-1.zig';
 console.log(FileOpenError(JSON.parse('{"error":"File not found"}')));
 ```
 ```
-ZigError: File not found
-  [ ...unhelpful stack trace... ]
-  number: 49
-}
+[ZigError: File not found] { number: 49 }
 ```
 
 ## anyerror

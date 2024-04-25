@@ -58,8 +58,9 @@ variable_number = 8888 (JavaScript)
 
 Node-zigar resorts to making a copy of the memory when it's blocked from creating an external
 buffer. This strategy does not impact pointers. Zig code would still receive the right addresses.
-For example, this example from the [previous section](Data-transfer-between-memory-spaces) works
-correctly in Electron:
+For example, this example from the 
+[previous section](Data-transfer-between-memory-spaces#from-zig-to-javascript) works correctly in
+Electron:
 ```zig
 const std = @import("std");
 
@@ -85,5 +86,5 @@ freeString(array);
 3.141592653589793
 ```
 
-The pointer that `freeString()` received is the one returned by `floatToString()`.
+The pointer that `freeString()` receives is the one returned by `floatToString()`.
 

@@ -26,4 +26,5 @@
   * [No return](No-return)
 * [Comptime-fields](Comptime-fields)
 * [Special properties](Special-properties)
+* [Special methods](Special-methods)
 * [Special exports: __zigar](Special-exports-__zigar)
