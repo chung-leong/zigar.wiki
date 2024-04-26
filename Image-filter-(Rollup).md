@@ -608,14 +608,14 @@ the occasion to add a couple npm run commands as well:
 ```json
   "type": "module",
   "scripts": {
-    "rollup": "rollup -c rollup.config.js",
+    "build": "rollup -c rollup.config.js",
     "preview": "http-server ./dist"
   },
 ```
 
 Now we're ready to create the distribution file:
 ```sh
-npm run rollup
+npm run build
 ```
 
 To test the library, create the following HTML file in `dist`:
