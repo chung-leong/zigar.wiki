@@ -1,1 +1,1 @@
-* [Troubleshooting Electron install package](Troubleshooting-Electron-install-package)
+* [Troubleshooting Electron install packages](Troubleshooting-Electron-install-packages)
