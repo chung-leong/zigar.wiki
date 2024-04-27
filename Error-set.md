@@ -205,7 +205,7 @@ Hung out with clifford banes
 ```
 
 Note that making `anyerror` public does not make all errors public. If you have a function that 
-explicitly returns an error union with `anyerror`, it's possible that Zigar could receive a error 
+explicitly returns an error union with `anyerror`, it's possible that Zigar would receive an error
 number that it knows nothing about:
 
 ```zig

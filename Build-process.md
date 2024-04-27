@@ -17,7 +17,7 @@ Zigar would go through the following steps:
 5. Create the sub-directory `project_x-3127ddfd` in `/tmp/zigar-build`. 
 6. Create `build-cfg.zig` in `/tmp/zigar-build/project_x-3127ddfd`.
 7. Copy `/home/eric/project_x/zig/build.zig` to `/tmp/zigar-build/project_x-3127ddfd` if it exists.
-   If not, copy `/home/eric/project_x/node_modules/zigar-compiler/zig/build.zig/`.
+   If not, copy `/home/eric/project_x/node_modules/zigar-compiler/zig/build.zig`.
 8. Copy `/home/eric/project_x/zig/build.zig.zon` to `/tmp/zigar-build/project_x-3127ddfd` if it exists.
 9. Run the command `zig build -Doptimize=ReleaseSmall -Dtarget=linux-x86_64-gnu`.
 10. If an error occurs, write the compiler output to `/tmp/zigar-build/project_x-3127ddfd/log`
@@ -38,7 +38,7 @@ pub const module_path = "/home/eric/project_x/zig/hello.zig";
 pub const module_dir = "/home/eric/project_x/zig/hello";
 pub const exporter_path = "/home/eric/project_x/node_modules/zigar-compiler/zig/exporter-c.zig";
 pub const stub_path = "/home/eric/project_x/node_modules/zigar-compiler/zig/stub-c.zig";
-pub const output_path = "/home/eric/project_x/lib/hello.zigar/linux.x64.so
+pub const output_path = "/home/eric/project_x/lib/hello.zigar/linux.x64.so";
 pub const use_libc = true;
 pub const is_wasm = false;
 ```

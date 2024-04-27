@@ -16,7 +16,7 @@ Choose the ecosystem you're interested in:
 * [NW.js](Hello-world-(NW.js))
 * [Vite](Hello-world-(Vite))
 * [Rollup](Hello-world-(Rollup))
-* [Webpack](Hello-world-(webpack))
+* [Webpack](Hello-world-(Webpack))
 
 ---
 [SHA1 digest example](SHA1-digest)
