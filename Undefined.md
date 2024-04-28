@@ -28,7 +28,7 @@ console.log(module.number);
 ```
 
 As `@TypeOf(undefined)` is a comptime type, you can only put it into a [`struct`](Struct) if you 
-make it a [comptime field](Comptime fields):
+make it a [comptime field](Comptime-fields):
 
 ```zig
 pub const NumberAndUnknown = struct {
