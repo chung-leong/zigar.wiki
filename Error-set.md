@@ -150,7 +150,8 @@ try {
   fail(3);
 } catch (err) {
   console.log(JSON.stringify(err));
-}```
+}
+```
 ```
 {"error":"File not found"}
 ```
