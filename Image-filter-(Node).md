@@ -8,6 +8,7 @@ First, we initialize the project and add in the necessary modules:
 
 ```sh
 mkdir filter
+cd filter
 npm init -y
 npm install fastify sharp node-zigar
 mkdir src zig img
