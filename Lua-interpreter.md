@@ -32,3 +32,12 @@ zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d80
 ```
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.tar.gz
 ```
+
+```js
+require('node-zigar/cjs')
+const { createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
+
+const lua = createLua()
+runLuaCode(lua, 'print "Hello world"')
+freeLua(lua)
+```
