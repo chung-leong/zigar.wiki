@@ -1,3 +1,12 @@
+In this example we're going to build a 
+[Lua](https://en.wikipedia.org/wiki/Lua_(programming_language)) interpreter. The main purpose is to
+demonstrate how to use the Zig package manager to include third-part code in a project. Electron is
+going to be our JavaScript platform. We'll be using [React](https://react.dev/) for our app's 
+interface and [Electron-vite](https://electron-vite.org/) as the build tool.
+
+## Creating the app
+
+We'll start by creating an Electron-Vite boilerplate app:
 ```sh
 npm create @quick-start/electron@latest
 ```
@@ -12,27 +21,121 @@ Ok to proceed? (y)
 ✔ Enable Electron download mirror proxy? … [No] / Yes
 ```
 
+We'll then add the node-zigar module:
 ```sh
 cd lua
 npm install
 npm install --save node-zigar
-npm install --save-dev electron-vite
-mkdir zig
 ```
 
+After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig package that 
+provides the Lua language engine. As there is currently no central repository for Zig packages, 
+you'll need to obtain ziglua from the source. First, go to the 
+[project's Github page](https://github.com/natecraddock/ziglua). Click on the SHA of the last 
+commit:
+
+![Github - Ziglua](/images/github-ziglua-page-1.png)
+
+Then click the "Browse files" button:
+
+![Github - Ziglua](/images/github-ziglua-page-2.png)
+
+Then click the "Code" button, right-click on "Download ZIP", and select "Copy link address":
+
+![Github - Ziglua](/images/github-ziglua-page-3.png)
+
+Go back to the terminal, create the sub-directory `zig`, and cd to it:
 ```sh
+mkdir zig
 cd zig
 ```
 
+Create an empty `build.zig`:
+```sh
+touch build.zig
+```
 
+Enter "zig fetch --save " then paste the copied URL:
 ```
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.zip
 ```
 
+Replace the `.zip` extension with `.tar.gz` then press ENTER.
 ```
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.tar.gz
 ```
 
+That'll fetch the package and create a `build.zig.zon` list it as a dependency. We'll then fill in 
+`build.zig`:
+```zig
+const std = @import("std");
+const cfg = @import("./build-cfg.zig");
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
+    const lib = b.addSharedLibrary(.{
+        .name = cfg.module_name,
+        .root_source_file = .{ .path = cfg.stub_path },
+        .target = target,
+        .optimize = optimize,
+    });
+    const ziglua = b.dependency("ziglua", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    const imports = .{
+        .{ .name = "ziglua", .module = ziglua.module("ziglua") },
+    };
+    lib.root_module.addImport("module", b.createModule(.{
+        .root_source_file = .{ .path = cfg.module_path },
+        .imports = &imports,
+    }));
+    if (cfg.use_libc) {
+        lib.linkLibC();
+    }
+    const wf = b.addWriteFiles();
+    wf.addCopyFileToSource(lib.getEmittedBin(), cfg.output_path);
+    wf.step.dependOn(&lib.step);
+    b.getInstallStep().dependOn(&wf.step);
+}
+```
+
+In the same directory create `lua.zig`:
+```zig
+const std = @import("std");
+const ziglua = @import("ziglua");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+const allocator = gpa.allocator();
+const LuaOpaque = opaque {};
+const LuaOpaquePtr = *align(@alignOf(ziglua.Lua)) LuaOpaque;
+
+pub fn createLua() !LuaOpaquePtr {
+    const lua = try ziglua.Lua.init(&allocator);
+    lua.openLibs();
+    return @ptrCast(lua);
+}
+
+pub fn runLuaCode(opaque_ptr: LuaOpaquePtr, code: [:0]const u8) !void {
+    const lua: *ziglua.Lua = @ptrCast(opaque_ptr);
+    try lua.loadString(code);
+    try lua.protectedCall(0, 0, 0);
+}
+
+pub fn freeLua(opaque_ptr: LuaOpaquePtr) void {
+    const lua: *ziglua.Lua = @ptrCast(opaque_ptr);
+    lua.deinit();
+}
+```
+
+`createLua()` creates an instance of the Lua interpreter. The interpreter is returned as an opaque
+pointer so that implementation details are hidden from the JavaScipt side.`runLuaCode()` makes it 
+run the given code, casting the opaque pointer it receives back into `*Lua` first. `freeLua()` 
+frees memory allocated for the interpreter. 
+
+To test that our Zig code is working as expected, insert the following code into 
+`src/main/index.js`:
 ```js
 require('node-zigar/cjs')
 const { createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
@@ -41,3 +144,212 @@ const lua = createLua()
 runLuaCode(lua, 'print "Hello world"')
 freeLua(lua)
 ```
+
+Note: Do not try to translate the require statements above into ESM import statements. 
+Electron-Vite would just muck everything up when it translates them back into require statements
+again.
+
+Start Electron-Vite in dev mode
+```sh
+npm run dev
+```
+
+A message should appear informing you that the "lua" module is being compiled. The Electron window 
+will open when that is finished. Behind it, in the terminal window, "Hello world" should appear.
+That verifies that the interpreter is working.
+
+![Electron boilerplate app](images/electron-lua-boilerplate.png)
+
+Now let us provide a proper UI for our interpreter. First, we'll move the `freeLua()` call to a 
+more appropriate place:
+```js
+app.on('quit', () => freeLua(lua))
+```
+
+Then we're going to make `runLuaCode()` accessible from the frontend. Replace the following
+line:
+```js
+  ipcMain.on('ping', () => console.log('pong'))
+```
+with
+```js
+  ipcMain.on('run', (_, code) => runLuaCode(lua, code))
+```
+
+Finally, we need to redirect text written to stdout to the frontend. In `createWindow()`, add the 
+following line at the bottom:
+```js
+  __zigar.connect({ log: line => mainWindow.webContents.send('log', line) })
+```
+
+And `__zigar` to the list of symbols obtain from the module:
+```
+const { __zigar, createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
+```
+
+With the basic plumbing complete, we'll move onto the React frontend. Open 
+`src/renderer/src/App.jsx` and replace its content with the following:
+```js
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+function App() {
+  const [ code, setCode ] = useState('')
+  const [ output, setOutput ] = useState('')
+  const linesRef = useRef([])
+  useEffect(() => {
+    window.electron.ipcRenderer.on('log', (_, text) => {
+      const lines = linesRef.current
+      lines.push(...text.split('\n'))
+      while (lines.length > 200) {
+        lines.shift()
+      }
+      setOutput(lines.join('\n') + '\n')
+    })
+    return () => window.electron.ipcRenderer.removeAllListeners('log');
+  }, [])
+  const onRunClick = useCallback(evt => window.electron.ipcRenderer.send('run', code), [ code ])
+  const onCodeChange = useCallback(evt => setCode(evt.target.value), [])
+
+  return (
+    <>
+      <div className="code-section">
+        <textarea value={code} onChange={onCodeChange}/>
+        <button onClick={onRunClick}>Run</button>
+      </div>
+      <div className="output-section">
+        <textarea value={output} readOnly={true} />
+      </div>
+    </>
+  )
+}
+
+export default App
+```
+
+Our UI is basically two textareas and a button. When the component mounts, we listen for the 'log'
+event from the backend. When the button is clicked, we send the 'run` event to the backend.
+
+We still need CSS classes for our UI. Open `src/renderer/src/assets/main.css` and replace its 
+content with the following:
+```css
+@import './base.css';
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-image: url('./wavy-lines.svg');
+  background-size: cover;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+#root {
+  position: absolute;
+  left: 0.5em;
+  top: 0.5em;
+  right: 0.5em;
+  bottom: 0.5em;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-section {
+  flex: 0 0 10em;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 0.5em 0.5em 0.5em 0.5em;
+}
+
+.code-section TEXTAREA {
+  flex: 1 1 auto;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: 'Courier New', Courier, monospace;
+  white-space: pre;
+}
+
+.code-section BUTTON {
+  flex: 0 0 auto;
+  font-size: 1.5em;
+  font-weight: bold;
+  text-transform: uppercase;
+  padding: 0 1em 0 1em;
+}
+
+.output-section {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  padding: 0.5em 0.5em 0.5em 0.5em;
+}
+
+.output-section TEXTAREA {
+  flex: 1 1 auto;
+  background-color: transparent;
+  color: #cccccc;
+  font-family: 'Courier New', Courier, monospace;
+  white-space: pre;
+}
+```
+
+One final detail is the window title. Open `src/renderer/index.html` and change the `<title>` tag:
+```html
+    <title>Lua interpretor</title>
+```
+
+And here's the app running a code example from 
+[Wikipedia](https://en.wikipedia.org/wiki/Lua_(programming_language)):
+
+![Interpretor](images/electron-lua-complete.png)
+
+## Configuring the app for deployment
+
+Because we're using Electron-Vite in this project, the deployments steps are somewhat different 
+from [previous examples](Hello-world-(Electron)). The basic ideas are the same though. First, 
+we need to change our require statement so it loads a `.zigar` instead:
+```js
+const { __zigar, createLua, freeLua, runLuaCode } = require('../lib/lua.zigar')
+```
+
+Since our app is running from the `out/main` sub-directory, we need to put our library files
+in `out/lib`. So this is the `node-zigar.config.json` we need:
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "out/lib/lua.zigar": "zig/lua.zig"
+  },
+  "targets": [
+    { "platform": "win32", "arch": "x64" },
+    { "platform": "win32", "arch": "arm64" },
+    { "platform": "win32", "arch": "ia32" },
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" },
+    { "platform": "darwin", "arch": "x64" },
+    { "platform": "darwin", "arch": "arm64" }
+  ]
+}
+```
+
+Run the following command to generate the library files for the desired platform:
+```sh
+npx node-zigar build
+```
+
+The project is set up to use [Electron-Builder](https://www.electron.build/index.html). 
+
+
+To build 
+the Linux package, run the following command:
+```sh
+npm run build:linux
+```
+
+For Windows:
+```sh
+npm run build:win
+```
+
