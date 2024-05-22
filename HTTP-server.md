@@ -463,7 +463,7 @@ Then we add a function that we can call from JavaScript:
 ```zig
 pub fn storeText(opaque_ptr: ServerOpaquePointer, uri: []const u8, text: []const u8) !void {
     const server: *Server = @ptrCast(opaque_ptr);
-    try server.storage.put(uri, text);
+    return server.storage.put(uri, text);
 }
 ```
 
@@ -471,7 +471,7 @@ And another one for obtain stats about the server:
 ```zig
 pub fn getServerStats(allocator: std.mem.Allocator, opaque_ptr: ServerOpaquePointer) !ServerStats {
     const server: *Server = @ptrCast(opaque_ptr);
-    try server.getStats(allocator);
+    return server.getStats(allocator);
 }
 ```
 
@@ -535,4 +535,54 @@ while (true) {
 rl.close();
 stopServer(server);
 ```
+
+When we run the server now, it'll start out with no contents at all. We have to use the 
+`add` command to place some text at a particular URI:
+
+![Terminal window](images/node-http-console.png)
+
+After that we'll be able to access it through a browser:
+
+![Browser window](images/node-http-browser.png)
+
+## Configuring the app for deployment
+
+Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
+First change the import statement so it loads a Zigar module instead of a Zig file:
+
+```js
+import { getServerStats, startServer, stopServer, storeText } from '../lib/server.zigar';
+```
+
+Then create `node-zigar.config.json`, mapping the module to the correct source file, at 
+the same declaring the platforms you intend to support:
+
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "lib/server.zigar": "zig/server.zig"
+  },
+  "targets": [
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" },
+    { "platform": "linux-musl", "arch": "x64" },
+    { "platform": "linux-musl", "arch": "arm64" }
+  ]
+}
+```
+
+With the config file in place, build the shared libraries using the following command:
+
+```
+npx node-zigar build
+```
+
+If you have Docker installed, run the following command to test the server in a cloud environment:
+
+```
+docker run --rm -v ./:/test -w /test -p 3000 node:alpine npm run start
+```
+
+## Conclusion
 
