@@ -586,3 +586,16 @@ docker run --rm -v ./:/test -w /test -p 3000 node:alpine npm run start
 
 ## Conclusion
 
+While reading this text the question might have crossed your mind: "What's the purpose of all 
+this?" Node.js provides a full-featured HTTP server, after all. While the performance of JavaScript
+code is generally comparable to that of native code (thanks to Just-in-Time compilation), its 
+reliance on garbage collection means that memory footprint of the server can become very high when 
+it's under heavy load. Garbage collection also makes response time inconsistent. For this and other
+reasons Node applications generally would generally sit behind something like Nginx in a production environment. The idea of this example is that perhaps we can replace the external web server with 
+one that runs within Node itself.
+
+The server presented here is, of course, merely a proof-of-concept. My hope is that it'll be the 
+starting point for a full-featured module, capable of handling the needs of actual Node 
+applications. 
+
+As always, comments are welcomed. Please make use of the discussion forum provided by GitHub.
