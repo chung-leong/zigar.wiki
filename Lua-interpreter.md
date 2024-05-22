@@ -391,11 +391,12 @@ The commands above only work when used on a Mac.
 ## Conclusion
 
 Zig's package manager makes it incredibly easy to make use of C libraries. While this example 
-ultimately relies on [liblua](https://...), at no point did you need to think about it. There was 
-no autoconf script to run. You didn't need to build any static library. All you had to do is ask
-Zig to fetch the module from the right URL. Work done by the maintainer of [ziglua](https://...)
+ultimately relies on [Lua C API](https://www.lua.org/manual/5.4/manual.html#4), at no point 
+did you need to think about it. There was no autoconf script to run. You didn't need to build 
+any static library. All you had to do is ask Zig to fetch the module from the right URL. 
+Work done by the maintainer of [ziglua](https://github.com/natecraddock/ziglua#readme)
 took care of everything, including issues related to cross-platform support. Using a Zig package 
-is almost as easy as using something from [npm](https://npm.js).
+is almost as easy as using something from npm.
 
 The Zig package manager is still under heavy development. Currently there aren't so many 
 ready-to-use packages and is no central package directory where you can quickly find something
