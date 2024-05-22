@@ -339,17 +339,66 @@ Run the following command to generate the library files for the desired platform
 npx node-zigar build
 ```
 
-The project is set up to use [Electron-Builder](https://www.electron.build/index.html). 
+The project is set up to use [Electron-Builder](https://www.electron.build/index.html). We need to
+make certain changes to `electron-builder.yml`. First add the following rules to the `files` 
+section:
 
+```yaml
+files:
+  #  ...
+  - '!zig/*'
+  - '!zigar-cache/*'
+  - '!node-zigar.config.json'
+```
 
-To build 
-the Linux package, run the following command:
+Then add an additional rule to the `asarUnpacked` section:
+
+```yaml
+asarUnpack:
+  #  ...
+  - out/lib/**
+```
+
+And finally, because we want to create packages supporting different CPU architectures, we want 
+the `arch` variable in the package name:
+
+```yaml
+nsis:
+  artifactName: ${name}-${version}-${arch}-setup.${ext}
+```
+
+To build for Linux, run the following commands:
 ```sh
-npm run build:linux
+npm run build:linux --x64
+npm run build:linux --arm64
 ```
 
 For Windows:
 ```sh
-npm run build:win
+npm run build:win --ia32
+npm run build:win --x64
+npm run build:win --arm64
 ```
+
+And Mac OS:
+```sh
+npm run build:mac --x64
+npm run build:mac --arm64
+```
+
+The commands above only work when used on a Mac.
+
+## Conclusion
+
+Zig's package manager makes it incredibly easy to make use of C libraries. While this example 
+ultimately relies on [liblua](https://...), at no point did you need to think about it. There was 
+no autoconf script to run. You didn't need to build any static library. All you had to do is ask
+Zig to fetch the module from the right URL. Work done by the maintainer of [ziglua](https://...)
+took care of everything, including issues related to cross-platform support. Using a Zig package 
+is almost as easy as using something from [npm](https://npm.js).
+
+The Zig package manager is still under heavy development. Currently there aren't so many 
+ready-to-use packages and is no central package directory where you can quickly find something
+you need. I hope you can see the ease-of-use that it promises though. The ability to easily use 
+native code makes Electron a much more powerful platform.
 
