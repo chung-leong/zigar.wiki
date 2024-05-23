@@ -1,6 +1,7 @@
 * [Getting started](Getting-started)
   * [Introduction](Introduction)
   * [A simple tutorial](A-simple-tutorial)
+  * [Additional examples](Additional-examples)
 * [Installation](Installation)
 * [Configuration](Configuration)
 * [Custom build file](Custom-build-file)
