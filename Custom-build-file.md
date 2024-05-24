@@ -18,32 +18,17 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     const imports = .{};
-    if (@hasDecl(std.Build.Step.Compile, "addModule")) {
-        // Zig 0.11.0
-        lib.addModule("exporter", b.createModule(.{
-            .source_file = .{ .path = cfg.exporter_path },
-        }));
-        lib.addModule("module", b.createModule(.{
-            .source_file = .{ .path = cfg.module_path },
-            .dependencies = &imports,
-        }));
-    } else if (@hasField(std.Build.Step.Compile, "root_module")) {
-        // Zig 0.12.0
-        lib.root_module.addImport("exporter", b.createModule(.{
-            .root_source_file = .{ .path = cfg.exporter_path },
-        }));
-        lib.root_module.addImport("module", b.createModule(.{
-            .root_source_file = .{ .path = cfg.module_path },
-            .imports = &imports,
-        }));
-        if (cfg.is_wasm) {
-            // WASM needs to be compiled as exe
-            lib.kind = .exe;
-            lib.linkage = .static;
-            lib.entry = .disabled;
-        }
-    }
+    const mod = b.createModule(.{
+        .root_source_file = .{ .path = cfg.module_path },
+        .imports = &imports,
+    });
+    mod.addIncludePath(.{ .path = cfg.module_dir });
+    lib.root_module.addImport("module", mod);
     if (cfg.is_wasm) {
+        // WASM needs to be compiled as exe
+        lib.kind = .exe;
+        lib.linkage = .static;
+        lib.entry = .disabled;
         lib.rdynamic = true;
         lib.wasi_exec_model = .reactor;
     }
@@ -62,12 +47,12 @@ pub fn build(b: *std.Build) void {
 Place dependent packages in the `imports` tuple. Example:
 
 ```zig
-    const ziglyph = b.dependency("ziglyph", .{
+    const ziglua = b.dependency("ziglua", .{
         .target = target,
         .optimize = optimize,
     });
     const imports = .{
-        .{ .name = "ziglyph", .module = ziglyph.module("ziglyph") },
+        .{ .name = "ziglua", .module = ziglua.module("ziglua") },
     };
 ```
 
@@ -90,7 +75,6 @@ to add the source file itself.
 * [module_name](#module_name)
 * [module_path](#module_path)
 * [module_dir](#module_dir)
-* [exporter_path](#exporter_path)
 * [stub_path](#stub_path)
 * [use_libc](#use_libc)
 * [is_wasm](#is_wasm)
@@ -111,10 +95,6 @@ The full path to the Zig file specified in the import statement (directly or ind
 ### module_dir
 
 The full path to the parent directory of `module_path`. 
-
-### exporter_path
-
-The full path to the Zigar exporter.
 
 ### stub_path
 
