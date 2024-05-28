@@ -9,7 +9,7 @@ Composite types like [struct](Struct) and [array](Array) are likewise just a seq
 `struct { x: f32, y: f32 }` has 8 bytes, with `x` occupying the first 4 and `y` occupying the 
 remainder. `[12]f32`, meanwhile, consumes 48 bytes of memory. 
 
-In Zig data types are represented by objects with hidden fields. One of these fields is 
+In JavaScript, Zig data types are represented by objects with hidden fields. One of these fields is 
 `Symbol(memory)`, which holds a
 [DataView](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView). 
 You can see these objects' internals if you dump them into the console:

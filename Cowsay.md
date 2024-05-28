@@ -24,7 +24,7 @@ npm install --save-dev rollup-plugin-zigar
 mkdir zig 
 ```
 
-Next, we download the the 
+Next, we download the 
 [C code in question](https://github.com/0xAether/ccowsay/blob/master/cowsay.c) from 
 GitHub. 
 The [project](https://github.com/0xAether/ccowsay/) was the top result when I googled "Cowsay C 
