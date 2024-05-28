@@ -166,6 +166,57 @@ Do something with decimal number
 Do something with complex number
 ```
 
+Another way of obtaining the active tag is by casting the union into a string:
+```js
+import { a, b, c, d } from './tagged-union-example-1.zig';
+
+for (const number of [a, b, c, d ]) {
+    switch (String(number)) {
+        case 'integer':
+            console.log('Do something with integer');
+            break
+        case 'big_integer':
+            console.log('Do something with big integer');
+            break;
+        case 'decimal':
+            console.log('Do something with decimal number');
+            break;
+        case 'complex': 
+            console.log('Do something with complex number');
+            break;
+    }
+}
+```
+```
+Do something with integer
+Do something with big integer
+Do something with decimal number
+Do something with complex number
+```
+
+You can also use the `==` operator to implicitly cast a tagged union into string:
+```js
+import { a, b, c, d } from './tagged-union-example-1.zig';
+
+for (const number of [a, b, c, d ]) {
+    if (number == 'integer') {
+        console.log(number.integer);
+    } else if (number == 'big_integer') {
+        console.log(number.big_integer);
+    } else if (number == 'decimal') {
+        console.log(number.decimal);
+    } else if (number == 'complex') {
+        console.log(number.complex.valueOf());
+    }
+}
+```
+```
+123
+1234567890n
+0.12345
+{ re: 1, im: 2 }
+```
+
 ## Bare union
 
 A **bare union** does not have a tag indicating which of its fields is active. You must rely on 

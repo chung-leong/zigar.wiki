@@ -297,6 +297,57 @@ expected result. The scenario that Zigar isn't capable of handling is where you 
 type like [struct](Struct) or [optional](Optional) into a packed union at a non-byte-aligned 
 position.
 
+## Packed struct with backing integer
+
+A packed struct with a backing integer can be casted into a `number` or `bigint`:
+```zig
+pub const StructA = packed struct(u32) {
+    apple: bool = false,
+    banana: bool = false,
+    cantaloupe: bool = false,
+    durian: bool = false,
+    _: u28 = 0,
+};
+
+pub const StructB = packed struct(u64) {
+    agnieszka: bool = false,
+    basia: bool = false,
+    celina: bool = false,
+    dagmara: bool = false,
+    _: u60 = 0,
+};
+```
+```js
+import { StructA, StructB } from './packed-struct-example-3.zig';
+
+const a = new StructA({ apple: true, durian: true });
+const b = new StructB({ agnieszka: true, basia: true });
+console.log(Number(a));
+console.log(BigInt(b));
+console.log(a == 9);
+console.log(b == 3n);
+```
+```
+9
+3n
+true
+true
+```
+
+The constructor of such struct will also accept a `number` or `bigint` as initializer:
+```js
+import { StructA, StructB } from './packed-struct-example-3.zig';
+
+const a = new StructA(9);
+const b = new StructB(3n);
+console.log(a.valueOf());
+console.log(b.valueOf());
+```
+```
+{ apple: true, banana: false, cantaloupe: false, durian: true, _: 0 }
+{ agnieszka: true, basia: true, celina: false, dagmara: false, _: 0n }
+```
+
 ## Anonymous struct
 
 An **anonymous struct** is a literal struct without a specific type:
