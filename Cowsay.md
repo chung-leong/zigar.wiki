@@ -84,38 +84,25 @@ npm run dev
 
 Open the on-screen link and wait for the app to become accessible. When the UI appears, open the 
 development console (Control-shift-J) so you can see the console output. Now click the button. 
-You'll see...nothing. Click it again. Still nothing. Keep clicking it until you see something in
-the console. A number of cows should eventually appear, all at once:
+A cow should appear:
+![Development console](/images/cowsay-dev-console-1.png)
 
-![Development console](/images/cowsay-dev-console-before.png)
+If you click the button again, you'll notice that the top of the speech bubble is too long:
 
-What's the problem? First of all, the original program relies on `stdout` getting flushed 
-automatically when the program exits. That doesn't happen here, since we're just calling main as a
-regular function. We can fix that by calling `fflush()`:
+![Development console](/images/cowsay-dev-console-2.png)
 
-```zig
-const c = @cImport({
-    @cInclude("cowsay.c");
-});
-
-pub fn cowsay(args: [][*:0]const u8) void {
-    _ = c.main(@intCast(args.len), @ptrCast(args));
-    _ = c.fflush(c.stdout);
-}
-```
-
-A second problem is that the program doesn't reinitialize `argscharcount` to zero at the beginning 
-of `main()`. It just keeps printing more and more dashes as a result. The only way we can fix that
-is by adding a line of code to the C file:
+This glitch is due to the program not reinitializing `argscharcount` to zero at the beginning 
+of `main()`. It just keeps printing more and more dashes as a result. To fix that we need to
+add a line of code to the C file:
 
 ```c
 int main(int argc, char *argv[]) {
     argscharcount = 0;
 ```
 
-After these changes our app behaves as it should:
+After this minor change our app will behave as it should:
 
-![Development console](/images/cowsay-dev-console-after.png)
+![Development console](/images/cowsay-dev-console-3.png)
 
 Since dumping the same text to the console isn't very functional, let us create a proper user 
 interface. Replace the code in `App.jsx` with the following:
