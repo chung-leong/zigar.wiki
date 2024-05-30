@@ -14,8 +14,8 @@ pub fn main() void {
 
 ## What is Zigar?
 
-Zigar is a toolkit for running Zig code written in JavaScript environment. It lets you use Zig in
-web apps, server-side apps, and desktop apps. It consists of a runtime for accessing Zig data 
+Zigar is a toolkit for running Zig code in a JavaScript environment. It lets you use Zig in web
+apps, server-side apps, and desktop apps. It consists of a runtime for accessing Zig data
 structures, adapters that perform call marshalling, and a module managing the compilation process.
 
 ```js
@@ -31,11 +31,11 @@ Hello world!
 
 Zigar allows you to:
 
-* Create cross-platform desktop applications with full access to system resources 
-  and a UI powered by popular web tech like React and Svelte
+* Create cross-platform desktop applications with full access to system resources and a UI powered
+  by popular web tech like React and Svelte
 * Create server-side applications with full access to system resources
-* Create high-performance [WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) 
-  code for data-intensive operations in the web browser
+* Create high-performance [WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) code
+  for data-intensive operations in the web browser
 
 ---
 [A simple tutorial](A-simple-tutorial)

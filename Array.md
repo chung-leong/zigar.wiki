@@ -71,13 +71,13 @@ console.log([ ...array ]);
 101, 102, 103, 104
 ```
 
-Note how `get` and `set` are 
+Note how `get` and `set` are
 [bound](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_objects/Function/bind)
 to the array.
 
 ## Obtaining strings
 
-`u8` and `u16` arrays have the special property `string`, which yields an array's content as 
+`u8` and `u16` arrays have the special property `string`, which yields an array's content as
 UTF-8/16 encoded text.
 
 ```zig
@@ -118,7 +118,7 @@ console.log(getHello16().string);
 
 ## Obtaining typed arrays
 
-Arrays of integers and floats also have the special property `typedArray`, which yields one of 
+Arrays of integers and floats also have the special property `typedArray`, which yields one of
 JavaScript's 
 [typed arrays](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray):
 ```zig
@@ -144,7 +144,7 @@ console.log([ ...array ]);
 BigInt64Array(4) [ 50n, 51n, 52n, 53n ]
 [ 50n, 51n, 52n, 1000n ]
 ```
-As can be seen in the above example, changing the typed array also changes the data of the array 
+As can be seen in the above example, changing the typed array also changes the data of the array
 object. This is by far the most efficient way of accessing the array elements.
 
 ---

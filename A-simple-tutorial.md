@@ -1,15 +1,15 @@
 ## What do I need?
 
 First of all, you're going to need Node.js. You probably have it installed on your computer already
-if you're reading this. If not, install it with the help of 
+if you're reading this. If not, install it with the help of
 [NVM](https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating) 
 ([for Windows](https://github.com/coreybutler/nvm-windows?tab=readme-ov-file#installation--upgrades)).
 
-You also need the Zig compiler. [ZVM](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm) 
+You also need the Zig compiler. [ZVM](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm)
 is the recommended method of obtaining it. For the purpose of this tutorial, you should use version
-0.12.0 of the compiler. 
+0.12.0 of the compiler.
 
-If you use VS Code as a code editor, you will want to install the Zig Language extension. 
+If you use VS Code as a code editor, you will want to install the Zig Language extension.
 
 ## Examples
 
