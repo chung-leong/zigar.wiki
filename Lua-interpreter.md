@@ -34,15 +34,15 @@ you'll need to obtain ziglua from the source. First, go to the
 [project's Github page](https://github.com/natecraddock/ziglua). Click on the SHA of the last 
 commit:
 
-![Github - Ziglua](/images/github-ziglua-page-1.png)
+![Github - Ziglua](images/github-ziglua-page-1.png)
 
 Then click the "Browse files" button:
 
-![Github - Ziglua](/images/github-ziglua-page-2.png)
+![Github - Ziglua](images/github-ziglua-page-2.png)
 
 Then click the "Code" button, right-click on "Download ZIP", and select "Copy link address":
 
-![Github - Ziglua](/images/github-ziglua-page-3.png)
+![Github - Ziglua](images/github-ziglua-page-3.png)
 
 Go back to the terminal, create the sub-directory `zig`, and cd to it:
 ```sh
@@ -380,13 +380,17 @@ npm run build:win --x64
 npm run build:win --arm64
 ```
 
+![Example running on Windows 10](images/electron-lua-win10.png)
+
 And Mac OS:
 ```sh
 npm run build:mac --x64
 npm run build:mac --arm64
 ```
 
-The commands above only work when used on a Mac.
+![Example running on Mac OS](images/electron-lua-macos.png)
+
+You can only build a DMG install package on a Mac.
 
 ## Conclusion
 

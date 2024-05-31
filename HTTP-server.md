@@ -60,7 +60,7 @@ npm run start
 It'll take a moment for the Zig code to be compiled. When the compilation indicator goes away, open
 a browser and go to `http://127.0.0.1:8080`. You should see the server's response:
 
-![Browser](/images/http-browser-hello-world.png)
+![Browser](images/http-browser-hello-world.png)
 
 After sending it the server will terminate since we didn't use any loops in our code. Obviously, 
 that's not how a real server behaves. Our next step is to expand upon our initiail rudimentary 

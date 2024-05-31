@@ -85,11 +85,11 @@ npm run dev
 Open the on-screen link and wait for the app to become accessible. When the UI appears, open the 
 development console (Control-shift-J) so you can see the console output. Now click the button. 
 A cow should appear:
-![Development console](/images/cowsay-dev-console-1.png)
+![Development console](images/cowsay-dev-console-1.png)
 
 If you click the button again, you'll notice that the top of the speech bubble is too long:
 
-![Development console](/images/cowsay-dev-console-2.png)
+![Development console](images/cowsay-dev-console-2.png)
 
 This glitch is due to the program not reinitializing `argscharcount` to zero at the beginning 
 of `main()`. It just keeps printing more and more dashes as a result. To fix that we need to
@@ -102,7 +102,7 @@ int main(int argc, char *argv[]) {
 
 After this minor change our app will behave as it should:
 
-![Development console](/images/cowsay-dev-console-3.png)
+![Development console](images/cowsay-dev-console-3.png)
 
 Since dumping the same text to the console isn't very functional, let us create a proper user 
 interface. Replace the code in `App.jsx` with the following:
@@ -164,7 +164,7 @@ We'll also need to add a couple classes to `App.css`:
 
 And here's the result:
 
-![React app](/images/cowsay-devil.png)
+![React app](images/cowsay-devil.png)
 
 ## Conclusion
 
@@ -182,4 +182,4 @@ The source code we used for this example is actually not feature-complete: there
 for cow files. In a future example we'll implement that. It's going to show how you can provide 
 file access to a C program through a custom [WASI](https://wasi.dev/) interface. Stay tuned!
 
-![React app](/images/cowsay-terminator.png)
+![React app](images/cowsay-terminator.png)
