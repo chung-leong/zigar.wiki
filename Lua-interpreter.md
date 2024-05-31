@@ -1,7 +1,7 @@
 In this example we're going to build a 
 [Lua](https://en.wikipedia.org/wiki/Lua_(programming_language)) interpreter. The main purpose is to
-demonstrate how to use the Zig package manager to include third-part code in a project. Electron is
-going to be our JavaScript platform. We'll be using [React](https://react.dev/) for our app's 
+demonstrate how to use the Zig package manager to include third-party code in a project. Electron
+is going to be our JavaScript platform. We'll be using [React](https://react.dev/) for our app's
 interface and [Electron-vite](https://electron-vite.org/) as the build tool.
 
 ## Creating the app
@@ -28,10 +28,10 @@ npm install
 npm install --save node-zigar
 ```
 
-After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig package that 
-provides the Lua language engine. As there is currently no central repository for Zig packages, 
-you'll need to obtain ziglua from the source. First, go to the 
-[project's Github page](https://github.com/natecraddock/ziglua). Click on the SHA of the last 
+After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig package that
+provides the Lua language engine. As there is currently no central repository for Zig packages,
+you'll need to obtain ziglua from the source. First, go to the
+[project's Github page](https://github.com/natecraddock/ziglua). Click on the SHA of the last
 commit:
 
 ![Github - Ziglua](images/github-ziglua-page-1.png)
@@ -65,7 +65,7 @@ Replace the `.zip` extension with `.tar.gz` then press ENTER.
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.tar.gz
 ```
 
-That'll fetch the package and create a `build.zig.zon` list it as a dependency. We'll then fill in 
+That'll fetch the package and create a `build.zig.zon` list it as a dependency. We'll then fill in
 `build.zig`:
 ```zig
 const std = @import("std");
@@ -130,11 +130,11 @@ pub fn freeLua(opaque_ptr: LuaOpaquePtr) void {
 ```
 
 `createLua()` creates an instance of the Lua interpreter. The interpreter is returned as an opaque
-pointer so that implementation details are hidden from the JavaScipt side.`runLuaCode()` makes it 
-run the given code, casting the opaque pointer it receives back into `*Lua` first. `freeLua()` 
-frees memory allocated for the interpreter. 
+pointer so that implementation details are hidden from the JavaScipt side.`runLuaCode()` makes it
+run the given code, casting the opaque pointer it receives back into `*Lua` first. `freeLua()`
+frees memory allocated for the interpreter.
 
-To test that our Zig code is working as expected, insert the following code into 
+To test that our Zig code is working as expected, insert the following code into
 `src/main/index.js`:
 ```js
 require('node-zigar/cjs')
@@ -145,7 +145,7 @@ runLuaCode(lua, 'print "Hello world"')
 freeLua(lua)
 ```
 
-Note: Do not try to translate the require statements above into ESM import statements. 
+Note: Do not try to translate the require statements above into ESM import statements.
 Electron-Vite would just muck everything up when it translates them back into require statements
 again.
 
@@ -154,7 +154,7 @@ Start Electron-Vite in dev mode
 npm run dev
 ```
 
-A message should appear informing you that the "lua" module is being compiled. The Electron window 
+A message should appear informing you that the "lua" module is being compiled. The Electron window
 will open when that is finished. Behind it, in the terminal window, "Hello world" should appear.
 That verifies that the interpreter is working.
 
@@ -176,7 +176,7 @@ with
   ipcMain.on('run', (_, code) => runLuaCode(lua, code))
 ```
 
-Finally, we need to redirect text written to stdout to the frontend. In `createWindow()`, add the 
+Finally, we need to redirect text written to stdout to the frontend. In `createWindow()`, add the
 following line at the bottom:
 ```js
   __zigar.connect({ log: line => mainWindow.webContents.send('log', line) })
@@ -187,7 +187,7 @@ And `__zigar` to the list of symbols obtain from the module:
 const { __zigar, createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
 ```
 
-With the basic plumbing complete, we'll move onto the React frontend. Open 
+With the basic plumbing complete, we'll move onto the React frontend. Open
 `src/renderer/src/App.jsx` and replace its content with the following:
 ```js
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -229,7 +229,7 @@ export default App
 Our UI is basically two textareas and a button. When the component mounts, we listen for the 'log'
 event from the backend. When the button is clicked, we send the 'run` event to the backend.
 
-We still need CSS classes for our UI. Open `src/renderer/src/assets/main.css` and replace its 
+We still need CSS classes for our UI. Open `src/renderer/src/assets/main.css` and replace its
 content with the following:
 ```css
 @import './base.css';
@@ -307,8 +307,8 @@ And here's the app running a code example from
 
 ## Configuring the app for deployment
 
-Because we're using Electron-Vite in this project, the deployments steps are somewhat different 
-from [previous examples](Hello-world-(Electron)). The basic ideas are the same though. First, 
+Because we're using Electron-Vite in this project, the deployments steps are somewhat different
+from [previous examples](Hello-world-(Electron)). The basic ideas are the same though. First,
 we need to change our require statement so it loads a `.zigar` instead:
 ```js
 const { __zigar, createLua, freeLua, runLuaCode } = require('../lib/lua.zigar')
@@ -340,7 +340,7 @@ npx node-zigar build
 ```
 
 The project is set up to use [Electron-Builder](https://www.electron.build/index.html). We need to
-make certain changes to `electron-builder.yml`. First add the following rules to the `files` 
+make certain changes to `electron-builder.yml`. First add the following rules to the `files`
 section:
 
 ```yaml
@@ -359,7 +359,7 @@ asarUnpack:
   - out/lib/**
 ```
 
-And finally, because we want to create packages supporting different CPU architectures, we want 
+And finally, because we want to create packages supporting different CPU architectures, we want
 the `arch` variable in the package name:
 
 ```yaml
@@ -394,16 +394,16 @@ You can only build a DMG install package on a Mac.
 
 ## Conclusion
 
-Zig's package manager makes it incredibly easy to make use of C libraries. While this example 
-ultimately relies on [Lua C API](https://www.lua.org/manual/5.4/manual.html#4), at no point 
-did you need to think about it. There was no autoconf script to run. You didn't need to build 
-any static library. All you had to do is ask Zig to fetch the module from the right URL. 
+Zig's package manager makes it incredibly easy to make use of C libraries. While this example
+ultimately relies on [Lua C API](https://www.lua.org/manual/5.4/manual.html#4), at no point
+did you need to think about it. There was no autoconf script to run. You didn't need to build
+any static library. All you had to do is ask Zig to fetch the module from the right URL.
 Work done by the maintainer of [ziglua](https://github.com/natecraddock/ziglua#readme)
-took care of everything, including issues related to cross-platform support. Using a Zig package 
+took care of everything, including issues related to cross-platform support. Using a Zig package
 is almost as easy as using something from npm.
 
-The Zig package manager is still under heavy development. Currently there aren't so many 
+The Zig package manager is still under heavy development. Currently there aren't so many
 ready-to-use packages and is no central package directory where you can quickly find something
-you need. I hope you can see the ease-of-use that it promises though. The ability to easily use 
+you need. I hope you can see the ease-of-use that it promises though. The ability to easily use
 native code makes Electron a much more powerful platform.
 
