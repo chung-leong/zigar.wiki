@@ -1,5 +1,5 @@
 In this example we're going to create a very simple server-side app that outputs
-"Hello world!" to the console through Zig. It demonstrates the basics of working with 
+"Hello world!" to the console through Zig. It demonstrates the basics of working with
 node-zigar and the steps for deploying an app in different server environments.
 
 ## Creating the app
@@ -57,9 +57,9 @@ Then we run it:
 npm run start
 ```
 
-Nothing will happen for some time as the Zig compiler compiles the Zig file into native code. 
-The native addon used by node-zigar is also compiled at this point. After 30 seconds or so,
-the following should appear in the terminal:
+A message will appear informing you that the Node API addon is being built. This will be
+followed by the module "hello" itself. After 30 seconds or so, the following should appear in the
+terminal:
 
 ```
 Hello world!
@@ -67,7 +67,7 @@ Hello world!
 
 ## Using the CommonJS version
 
-In your text editor, create the new file `index.cjs`:
+In your text editor, create a new file `index.cjs`:
 
 ```js
 require('node-zigar/cjs');
@@ -90,7 +90,7 @@ And run it:
 npm run start:cjs
 ```
 
-The CommonJS version of node-zigar has the advantage of not needing command-line flags. For this 
+The CommonJS version of node-zigar has the advantage of not requiring command-line flags. For this
 reason, you might choose to use it even in a ESM project.
 
 Create another file called `index.async.js`:
@@ -119,8 +119,8 @@ npm run start:async
 
 ## Configuring the app for deployment
 
-When you use `import` or `require` on a Zig file, node-zigar will save the resulting 
-shared library file to a temporary location. At the root level of the app you will 
+When you use `import` or `require` on a Zig file, node-zigar will save the resulting
+shared library file to a temporary location. At the root level of the app you will
 notice a `zigar-cache` sub-directory with the following structure:
 
 ```
@@ -133,15 +133,15 @@ notice a `zigar-cache` sub-directory with the following structure:
         📑 linux.x64.node
 ```
 
-`hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for 
-different platforms. `node-zigar-addon` is the Node.js native addon used to load node-zigar 
+`hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for
+different platforms. `node-zigar-addon` is the Node.js native addon used to load node-zigar
 modules. It too comes in platform-specific versions.
 
-The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the 
-`Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using 
+The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the
+`Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using
 for development (Linux in this case), which probably does not match the eventual server environment.
 
-To prepare our app for deployment, we first change the `import` statement so that it references a 
+To prepare our app for deployment, we first change the `import` statement so that it references a
 `.zigar` instead, stored at a more permanent location:
 
 ```js
@@ -176,7 +176,7 @@ npx node-zigar init
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
 `targets` is a list of cross-compile targets. `platform` and `arch` can be one of the possible values
-returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and 
+returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
 [`os.arch`](https://nodejs.org/api/os.html#osarch).
 
 We insert the following into our config file:
@@ -202,21 +202,19 @@ Then we ask node-zigar to create the necessary library files:
 npx node-zigar build
 ```
 ```
-Building hello.zigar:
-  linux.x64.so
-  linux.arm64.so
-  linux-musl.x64.so
-  linux-musl.arm64.so
-Building node-zigar-addon:
-  linux.x64.node
-  linux.arm64.node
-  linux-musl.x64.node
-  linux-musl.arm64.node
+✓ Built module "hello" (linux/x64)
+✓ Built module "hello" (linux/arm64)
+✓ Built module "hello" (linux-musl/x64)
+✓ Built module "hello" (linux-musl/arm64)
+✓ Built Node.js addon (linux/x64)
+✓ Built Node.js addon (linux/arm64)
+✓ Built Node.js addon (linux-musl/x64)
+✓ Built Node.js addon (linux-musl/arm64)
 ```
 
 Run `npm run start` again to confirm that the configuration is correct.
 
-Inclusion of `linux-musl` in the configuration above enables our app to work in a Linux 
+Inclusion of `linux-musl` in the configuration above enables our app to work in a Linux
 environment where glibc is absent like Alpine. If you have Docker installed, you can verify that
 it does indeed work with the following command:
 
@@ -230,8 +228,8 @@ so that node-zigar will never attempt recompilation.
 ## Conclusion
 
 You have just learned the basic of using node-zigar in server-side applications. The app we created
-doesn't do much. In the next example we're going to create an app that actually does something 
-useful in Zig.
+doesn't do much. In the next example we're going to create an app that actually does something
+useful.
 
 ---
 [SHA1 digest example](SHA1-digest-(Node))

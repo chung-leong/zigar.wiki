@@ -1,5 +1,5 @@
-In this example we're going to build a web app that apply a filter on an image. We'll create two 
-versions: one that processes the image in the UI thread and another which offloads the task to web 
+In this example we're going to build a web app that apply a filter on an image. We'll create two
+versions: one that processes the image in the UI thread and another which offloads the task to web
 workers.
 
 ## Creating the app
@@ -52,7 +52,7 @@ function App() {
     if (file) {
       const bitmap = await createImageBitmap(file);
       setBitmap(bitmap);
-    }    
+    }
   }, []);
   const onRangeChange = useCallback((evt) => {
     setIntensity(evt.target.value);
@@ -116,9 +116,9 @@ function App() {
 export default App
 ```
 
-Basically, we have two 
+Basically, we have two
 [HTML canvases](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) in our app. We
-load the initial image with the first `useEffect` hook, placing the resulting bitmap into the 
+load the initial image with the first `useEffect` hook, placing the resulting bitmap into the
 state variable `bitmap`:
 ```js
   useEffect(() => {
@@ -135,7 +135,7 @@ state variable `bitmap`:
 
 The async iife is necessary here, as we cannot `useEffect` would be unhappy receiving a promise.
 
-The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:  
+The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:
 ```js
   useEffect(() => {
     // update bitmap after user has selected a different one
@@ -149,8 +149,8 @@ The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap o
   }, [ bitmap ]);
 ```
 
-The third `useEffect` hook then obtains an 
-[`ImageData`](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object from the first 
+The third `useEffect` hook then obtains an
+[`ImageData`](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object from the first
 canvas and draws it on the second canvas:
 ```js
   useEffect(() => {
@@ -261,11 +261,11 @@ And `App.css`:
 
   .App .contents .pane {
     padding: 1px 2px 1px 2px;
-  }  
+  }
 
   .App .contents .pane .controls {
     padding-left: 4px;
-  }  
+  }
 }
 
 .hidden {
@@ -296,8 +296,8 @@ You should see the following in the browser:
 
 ![Without filter](images/vite-filter-before.png)
 
-Nothing will happen when you move the slider, as we haven't yet implemented the filtering 
-functionality. We'll proceed with doing so now that we see that the basic code for our 
+Nothing will happen when you move the slider, as we haven't yet implemented the filtering
+functionality. We'll proceed with doing so now that we see that the basic code for our
 app is working.
 
 First, we add our Zig file:
@@ -412,8 +412,7 @@ pub const kernel = struct {
         const ar = @typeInfo(@TypeOf(m1)).Array;
         var t1: @TypeOf(m1) = undefined;
         inline for (m1, 0..) |column, c| {
-            comptime var r = 0;
-            inline while (r < ar.len) : (r += 1) {
+            inline for (0..ar.len) |r| {
                 t1[r][c] = column[r];
             }
         }
@@ -428,9 +427,6 @@ pub const kernel = struct {
 pub const Input = KernelInput(u8, kernel);
 pub const Output = KernelOutput(u8, kernel);
 pub const Parameters = KernelParameters(kernel);
-
-// support both 0.11 and 0.12
-const enum_auto = if (@hasField(std.builtin.Type.ContainerLayout, "Auto")) .Auto else .auto;
 
 pub fn createOutput(allocator: std.mem.Allocator, width: u32, height: u32, input: Input, params: Parameters) !Output {
     return createPartialOutput(allocator, width, height, 0, height, input, params);
@@ -511,37 +507,12 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
         }
 
         fn pbPixelFromIntPixel(pixel: Pixel) FPixel {
-            const numerator: FPixel = switch (@hasDecl(std.math, "fabs")) {
-                // Zig 0.12.0
-                false => switch (len) {
-                    1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
-                    2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
-                    3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
-                    4 => @floatFromInt(pixel),
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
-                // Zig 0.11.0
-                true => switch (len) {
-                    1 => .{
-                        @floatFromInt(pixel[0]),
-                    },
-                    2 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[3]),
-                    },
-                    3 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[1]),
-                        @floatFromInt(pixel[2]),
-                    },
-                    4 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[1]),
-                        @floatFromInt(pixel[2]),
-                        @floatFromInt(pixel[3]),
-                    },
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
+            const numerator: FPixel = switch (len) {
+                1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
+                2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
+                3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
+                4 => @floatFromInt(pixel),
+                else => @compileError("Unsupported number of channels: " ++ len),
             };
             const denominator: FPixel = @splat(@floatFromInt(std.math.maxInt(T)));
             return numerator / denominator;
@@ -552,43 +523,12 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
             const multiplier: FPixel = @splat(max);
             const product: FPixel = constrain(pixel * multiplier, 0, max);
             const maxAlpha: @Vector(1, f32) = .{std.math.maxInt(T)};
-            return switch (@hasDecl(std.math, "fabs")) {
-                // Zig 0.12.0
-                false => switch (len) {
-                    1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
-                    2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
-                    3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
-                    4 => @intFromFloat(product),
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
-                // Zig 0.11.0
-                true => switch (len) {
-                    1 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        maxAlpha[0],
-                    },
-                    2 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                    },
-                    3 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                        @intFromFloat(product[2]),
-                        maxAlpha[0],
-                    },
-                    4 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                        @intFromFloat(product[2]),
-                        @intFromFloat(product[3]),
-                    },
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
+            return switch (len) {
+                1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
+                2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
+                3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
+                4 => @intFromFloat(product),
+                else => @compileError("Unsupported number of channels: " ++ len),
             };
         }
 
@@ -630,12 +570,7 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
             const left_top: @Vector(2, f32) = .{ 0, 0 };
             const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width - 1), @floatFromInt(self.height - 1) };
             if (@reduce(.And, coord >= left_top) and @reduce(.And, coord <= bottom_right)) {
-                const ic: @Vector(2, u32) = switch (@hasDecl(std.math, "fabs")) {
-                    // Zig 0.12.0
-                    false => @intFromFloat(coord),
-                    // Zig 0.11.0
-                    true => .{ @intFromFloat(coord[0]), @intFromFloat(coord[1]) },
-                };
+                const ic: @Vector(2, u32) = @intFromFloat(coord);
                 return self.getPixel(ic[0], ic[1]);
             } else {
                 return @splat(0);
@@ -643,7 +578,7 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
         }
 
         fn sampleNearest(self: @This(), coord: @Vector(2, f32)) FPixel {
-            return self.getPixelAt(coord);
+            return self.getPixelAt(@floor(coord));
         }
 
         fn sampleLinear(self: @This(), coord: @Vector(2, f32)) FPixel {
@@ -689,7 +624,7 @@ pub fn KernelInput(comptime T: type, comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -714,7 +649,7 @@ pub fn KernelOutput(comptime T: type, comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -748,7 +683,7 @@ pub fn KernelParameters(comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -757,9 +692,9 @@ pub fn KernelParameters(comptime Kernel: type) type {
 }
 ```
 
-The above code was translated from a 
-[Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk) 
-using [pb2zig](https://github.com/chung-leong/pb2zig#readme). 
+The above code was translated from a
+[Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
+using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
 
 At the top of `App.jsx`, insert the following import statement:
@@ -781,16 +716,16 @@ async function createImageData(width, height, source, params) {
 The Zig function `createOutput()` has the follow declaration:
 ```zig
 pub fn createOutput(
-    allocator: std.mem.Allocator, 
-    width: u32, 
-    height: u32, 
-    input: Input, 
+    allocator: std.mem.Allocator,
+    width: u32,
+    height: u32,
+    input: Input,
     params: Parameters,
 ) !Output
 ```
 
 `allocator` is automatically provided by Zigar. We get `width` and `height` from the source canvas.
-`params` contains a single `f32`: `intensity`. We initialize it using our state variable 
+`params` contains a single `f32`: `intensity`. We initialize it using our state variable
 of the same name, which changes when we move the slider.
 
 `Input` is a parameterized type:
@@ -817,16 +752,16 @@ pub const Input = struct {
         width: u32,
         height: u32,
         colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,        
+        offset: usize = 0,
     };
 };
 ```
 
-`Image` was purposely defined in a way so that it is compatible with the browser's 
+`Image` was purposely defined in a way so that it is compatible with the browser's
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData#instance_properties). Its
 `data` field is `[]const @Vector(4, u8)`, a slice pointer that accepts a `Uint8ClampedArray`
-as target without casting. We can therefore simply pass `{ src: source }` to `createOutput` as 
-`input`. 
+as target without casting. We can therefore simply pass `{ src: source }` to `createOutput` as
+`input`.
 
 Like `Input`, `Output` is a parameterized type. It too can potentially contain multiple images. In
 this case (and most cases), there's only one:
@@ -841,12 +776,12 @@ pub const Output = struct {
         width: u32,
         height: u32,
         colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,        
+        offset: usize = 0,
     },
 };
 ```
 
-The `typedArray` property of `output.dst.data` gives us a `Uint8Array`. `ImageData` wants a 
+The `typedArray` property of `output.dst.data` gives us a `Uint8Array`. `ImageData` wants a
 `Uint8ClampedArray` so we need to convert it before passing it to the constructor:
 ```js
   const ta = output.dst.data.typedArray;
@@ -859,7 +794,7 @@ Now it's just a matter of inserting a call into our `useEffect` hook:
   useEffect(() => {
     // update the result when the bitmap or intensity parameter changes
     (async() => {
-      if (bitmap) {      
+      if (bitmap) {
         const srcCanvas = srcCanvasRef.current;
         const dstCanvas = dstCanvasRef.current;
         const srcCTX = srcCanvas.getContext('2d', { willReadFrequently: true });
@@ -870,12 +805,12 @@ Now it's just a matter of inserting a call into our `useEffect` hook:
         dstCanvas.height = height;
         const dstCTX = dstCanvas.getContext('2d');
         dstCTX.putImageData(dstImageData, 0, 0);
-      }  
+      }
     })();
   }, [ bitmap, intensity ]);
 ```
 
-We have to wrap everything in an async iife due to `createImageData` being async, which in turn is 
+We have to wrap everything in an async iife due to `createImageData` being async, which in turn is
 due to our disabling of top-level await to accommodate older browsers.
 
 Now our app does what it's supoosed to:
@@ -884,12 +819,12 @@ Now our app does what it's supoosed to:
 
 ## Offloading computational work to web workers
 
-If you open a large image in the app, you might notice the slider becoming "sticky". This is due 
-to the image filter blocking the UI thread for extended amount of time. To avoid an unrepensive 
-UI, we want to offload the work to 
+If you open a large image in the app, you might notice the slider becoming "sticky". This is due
+to the image filter blocking the UI thread for extended amount of time. To avoid an unrepensive
+UI, we want to offload the work to
 [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
 
-To begin, create `worker.js` and move `createImageData()` into it, along with the import statement 
+To begin, create `worker.js` and move `createImageData()` into it, along with the import statement
 for our Zig filter:
 ```js
 import { createOutput } from '../zig/sepia.zig';
@@ -929,11 +864,11 @@ async function runFunction(name, args) {
 postMessage('ready');
 ```
 
-When our worker receives a message, it calls `createImageData()` and send a message back with the 
-result. The message contains a job id, which allows us to find the right promise to resolve in 
-the UI thread. The 
-[`transfer` option of `postMessage()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#transfer) 
-is used to avoid unnecessary copying of memory. 
+When our worker receives a message, it calls `createImageData()` and send a message back with the
+result. The message contains a job id, which allows us to find the right promise to resolve in
+the UI thread. The
+[`transfer` option of `postMessage()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#transfer)
+is used to avoid unnecessary copying of memory.
 
 In `App.jsx` we add the following code:
 ```js
@@ -970,7 +905,7 @@ async function acquireWorker() {
       await new Promise((resolve, reject) => {
         worker.onmessage = resolve;
         worker.onerror = reject;
-      });     
+      });
       worker.onmessage = handleMessage;
       worker.onerror = (evt) => console.error(evt);
     } else {
@@ -1028,8 +963,8 @@ function handleMessage(evt) {
 }
 ```
 
-The code above implements a rudimentary job queue. The new version of `createImageData()` submits 
-a job and waits for it to be completed. In `startJob()`, you can see at the bottom that the 
+The code above implements a rudimentary job queue. The new version of `createImageData()` submits
+a job and waits for it to be completed. In `startJob()`, you can see at the bottom that the
 `transfer` option is used here as well to transfer ownership of the `ImageData`'s backing buffer to
 the worker:
 ```js
@@ -1060,8 +995,8 @@ RollupError: Expression expected
     at async ModuleLoader.addModuleSource (file:///.../node_modules/rollup/dist/es/shared/node-entry.js:18713:13)
 ```
 
-As noted in the [Vite documentation](https://vitejs.dev/config/worker-options#worker-plugins), 
-"config.plugins only applies to workers in dev". Our existing config therefore would leave our Zig 
+As noted in the [Vite documentation](https://vitejs.dev/config/worker-options#worker-plugins),
+"config.plugins only applies to workers in dev". Our existing config therefore would leave our Zig
 code unprocessed, interpreted erroreously as JavaScript.
 
 To fix that, open `vite.config.js` and add a new `worker` section:
@@ -1082,19 +1017,26 @@ npm run build
 npm run preview
 ```
 
-Without the overhead of Zig runtime safety, the app should be much snappier. It should be noted 
-that nothing stops you from adding `optimize: 'ReleaseSmall'` to the plugin options so you would 
-get full performance from WASM code even during development. 
+Without the overhead of Zig runtime safety, the app should be much snappier. It should be noted
+that nothing stops you from adding `optimize: 'ReleaseSmall'` to the plugin options so you would
+get full performance from WASM code even during development.
+
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/filter).
 
 ## Conclusion
 
-A major advantage of using Zig for a task like image processing is that the same code can be 
+A major advantage of using Zig for a task like image processing is that the same code can be
 deployed both on the browser and on the server. After a user has made some changes to an image on
-the frontend, the backend can apply the exact same effect using the same code. Consult the Node 
+the frontend, the backend can apply the exact same effect using the same code. Consult the Node
 version of [this example](Image-filter) to learn how to do it.
 
-The image filter employed for this example is very rudimentary. Check out 
+The image filter employed for this example is very rudimentary. Check out
 [pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
-That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
-is to add more examples in the future. Stay tuned!
+That's it for now. I hope this tutorial is enough to get you started with using Zigar.
+
+---
+[Additional examples](Additional-examples).

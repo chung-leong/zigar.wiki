@@ -1,6 +1,6 @@
 In this example we're going to build a dekstop app that apply a filter on an image. We'll first
-implement just the user interface and with the image loading/saving functionalities. After getting
-the basics working, we'll bring in our Zig-powered image filter.
+implement just the user interface and the image loading/saving functionalities. After getting the
+basics working, we'll bring in our Zig-powered image filter.
 
 ## Creating the app
 
@@ -10,7 +10,7 @@ We begin by initializing the project:
 npm init electron-app@latest filter
 cd filter
 mkdir zig img
-npm install --save node-zigar
+npm install node-zigar
 ```
 
 Then we add a very simple UI:
@@ -42,9 +42,9 @@ Then we add a very simple UI:
 </html>
 ```
 
-Basically, we have two 
+Basically, we have two
 [HTML canvases](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) in our app,
-one for displaying the original image and the other the outcome. There's also a range input 
+one for displaying the original image and the other the outcome. There's also a range input
 for controlling the intensity of the filter's effect.
 
 Our UI code is in `renderer.js`:
@@ -78,7 +78,7 @@ function applyFilter() {
   dstCanvas.width = width;
   dstCanvas.height = height;
   const dstCTX = dstCanvas.getContext('2d');
-  dstCTX.putImageData(srcImageData, 0, 0);  
+  dstCTX.putImageData(srcImageData, 0, 0);
 }
 
 async function saveImage(path, type) {
@@ -91,7 +91,7 @@ async function saveImage(path, type) {
       }
     };
     dstCanvas.toBlob(callback, type);
-  });   
+  });
   const buffer = await blob.arrayBuffer();
   await window.electronAPI.writeFile(path, buffer);
 }
@@ -104,8 +104,8 @@ lines are Electron-specific:
 window.electronAPI.onLoadImage(loadImage);
 window.electronAPI.onSaveImage(saveImage);
 ```
-These two lines enable us to initiate loading and saving from the application menu, something 
-handled by the Node side of our app. 
+These two lines enable us to initiate loading and saving from the application menu, something
+handled by the Node side of our app.
 
 ```js
   await window.electronAPI.writeFile(path, buffer);
@@ -123,11 +123,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   writeFile: (path, data) => ipcRenderer.invoke('write-file', path, data),
 });
 ```
-Consult the 
-[Electron documentation](https://www.electronjs.org/docs/latest/tutorial/tutorial-preload) if you 
+Consult the
+[Electron documentation](https://www.electronjs.org/docs/latest/tutorial/tutorial-preload) if you
 need a refresher on what a preload script does.
 
-Moving on the Node side of things. In `index.js` we add our menu code at the bottom of 
+Let us move on to the Node side of things. In `index.js` we add our menu code at the bottom of
 `createWindow()`:
 ```js
   // Open the DevTools.
@@ -181,8 +181,8 @@ Moving on the Node side of things. In `index.js` we add our menu code at the bot
 };
 ```
 
-In the `whenReady` handler, we connect `writeFile()` from the 
-[`fs` module](https://nodejs.org/api/fs.html#fspromiseswritefilefile-data-options) to Electron's 
+In the `whenReady` handler, we connect `writeFile()` from the
+[`fs` module](https://nodejs.org/api/fs.html#fspromiseswritefilefile-data-options) to Electron's
 IPC mechanism:
 ```js
 app.whenReady().then(() => {
@@ -290,11 +290,11 @@ body {
 
   .App .contents .pane {
     padding: 1px 2px 1px 2px;
-  }  
+  }
 
   .App .contents .pane .controls {
     padding-left: 4px;
-  }  
+  }
 }
 
 .hidden {
@@ -442,8 +442,7 @@ pub const kernel = struct {
         const ar = @typeInfo(@TypeOf(m1)).Array;
         var t1: @TypeOf(m1) = undefined;
         inline for (m1, 0..) |column, c| {
-            comptime var r = 0;
-            inline while (r < ar.len) : (r += 1) {
+            inline for (0..ar.len) |r| {
                 t1[r][c] = column[r];
             }
         }
@@ -458,9 +457,6 @@ pub const kernel = struct {
 pub const Input = KernelInput(u8, kernel);
 pub const Output = KernelOutput(u8, kernel);
 pub const Parameters = KernelParameters(kernel);
-
-// support both 0.11 and 0.12
-const enum_auto = if (@hasField(std.builtin.Type.ContainerLayout, "Auto")) .Auto else .auto;
 
 pub fn createOutput(allocator: std.mem.Allocator, width: u32, height: u32, input: Input, params: Parameters) !Output {
     return createPartialOutput(allocator, width, height, 0, height, input, params);
@@ -541,37 +537,12 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
         }
 
         fn pbPixelFromIntPixel(pixel: Pixel) FPixel {
-            const numerator: FPixel = switch (@hasDecl(std.math, "fabs")) {
-                // Zig 0.12.0
-                false => switch (len) {
-                    1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
-                    2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
-                    3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
-                    4 => @floatFromInt(pixel),
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
-                // Zig 0.11.0
-                true => switch (len) {
-                    1 => .{
-                        @floatFromInt(pixel[0]),
-                    },
-                    2 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[3]),
-                    },
-                    3 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[1]),
-                        @floatFromInt(pixel[2]),
-                    },
-                    4 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[1]),
-                        @floatFromInt(pixel[2]),
-                        @floatFromInt(pixel[3]),
-                    },
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
+            const numerator: FPixel = switch (len) {
+                1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
+                2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
+                3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
+                4 => @floatFromInt(pixel),
+                else => @compileError("Unsupported number of channels: " ++ len),
             };
             const denominator: FPixel = @splat(@floatFromInt(std.math.maxInt(T)));
             return numerator / denominator;
@@ -582,43 +553,12 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
             const multiplier: FPixel = @splat(max);
             const product: FPixel = constrain(pixel * multiplier, 0, max);
             const maxAlpha: @Vector(1, f32) = .{std.math.maxInt(T)};
-            return switch (@hasDecl(std.math, "fabs")) {
-                // Zig 0.12.0
-                false => switch (len) {
-                    1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
-                    2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
-                    3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
-                    4 => @intFromFloat(product),
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
-                // Zig 0.11.0
-                true => switch (len) {
-                    1 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        maxAlpha[0],
-                    },
-                    2 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                    },
-                    3 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                        @intFromFloat(product[2]),
-                        maxAlpha[0],
-                    },
-                    4 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                        @intFromFloat(product[2]),
-                        @intFromFloat(product[3]),
-                    },
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
+            return switch (len) {
+                1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
+                2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
+                3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
+                4 => @intFromFloat(product),
+                else => @compileError("Unsupported number of channels: " ++ len),
             };
         }
 
@@ -660,12 +600,7 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
             const left_top: @Vector(2, f32) = .{ 0, 0 };
             const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width - 1), @floatFromInt(self.height - 1) };
             if (@reduce(.And, coord >= left_top) and @reduce(.And, coord <= bottom_right)) {
-                const ic: @Vector(2, u32) = switch (@hasDecl(std.math, "fabs")) {
-                    // Zig 0.12.0
-                    false => @intFromFloat(coord),
-                    // Zig 0.11.0
-                    true => .{ @intFromFloat(coord[0]), @intFromFloat(coord[1]) },
-                };
+                const ic: @Vector(2, u32) = @intFromFloat(coord);
                 return self.getPixel(ic[0], ic[1]);
             } else {
                 return @splat(0);
@@ -673,7 +608,7 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
         }
 
         fn sampleNearest(self: @This(), coord: @Vector(2, f32)) FPixel {
-            return self.getPixelAt(coord);
+            return self.getPixelAt(@floor(coord));
         }
 
         fn sampleLinear(self: @This(), coord: @Vector(2, f32)) FPixel {
@@ -719,7 +654,7 @@ pub fn KernelInput(comptime T: type, comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -744,7 +679,7 @@ pub fn KernelOutput(comptime T: type, comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -778,7 +713,7 @@ pub fn KernelParameters(comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -787,9 +722,9 @@ pub fn KernelParameters(comptime Kernel: type) type {
 }
 ```
 
-The above code was translated from a 
-[Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk) 
-using [pb2zig](https://github.com/chung-leong/pb2zig#readme). 
+The above code was translated from a
+[Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
+using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
 
 In `index.js`, add these require statements at the top:
@@ -813,10 +748,10 @@ Add a handler for `filter-image` in the `whenReady` handler:
 The Zig function `createOutput()` has the follow declaration:
 ```zig
 pub fn createOutput(
-    allocator: std.mem.Allocator, 
-    width: u32, 
-    height: u32, 
-    input: Input, 
+    allocator: std.mem.Allocator,
+    width: u32,
+    height: u32,
+    input: Input,
     params: Parameters,
 ) !Output
 ```
@@ -848,17 +783,17 @@ pub const Input = struct {
         width: u32,
         height: u32,
         colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,        
+        offset: usize = 0,
     };
 };
 ```
 
-`Image` was purposely defined in a way so that it is compatible with the browser's 
+`Image` was purposely defined in a way so that it is compatible with the browser's
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData#instance_properties). Its
 `data` field is `[]const @Vector(4, u8)`, a slice pointer that accepts a `Uint8ClampedArray`
-as target without casting. Normally, we would just use the `ImageData` as `src`. It wouldn't get 
+as target without casting. Normally, we would just use the `ImageData` as `src`. It wouldn't get
 correctly recreated over IPC though, so we'll only send the `Uint8ClampedArray` fron the front
-end and recreate the object in the Node-side handler. 
+end and recreate the object in the Node-side handler.
 
 Like `Input`, `Output` is a parameterized type. It too can potentially contain multiple images. In
 this case (and most cases), there's only one:
@@ -873,12 +808,12 @@ pub const Output = struct {
         width: u32,
         height: u32,
         colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,        
+        offset: usize = 0,
     },
 };
 ```
 
-The `typedArray` property of `output.data.dst` gives us a `Uint8Array`. `ImageData` wants a 
+The `typedArray` property of `output.data.dst` gives us a `Uint8Array`. `ImageData` wants a
 `Uint8ClampedArray` so we'll convert it before sending it to the frontend:
 ```js
   const ta = dst.data.typedArray;
@@ -896,7 +831,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
 In `renderer.js` we add the following function:
 ```
-async function createImageData(width, height, source, params) {  
+async function createImageData(width, height, source, params) {
   const outputData = await window.electronAPI.filterImage(width, height, source.data, params);
   return new ImageData(outputData, width, height);
 }
@@ -913,18 +848,18 @@ async function applyFilter() {
   dstCanvas.width = width;
   dstCanvas.height = height;
   const dstCTX = dstCanvas.getContext('2d');
-  dstCTX.putImageData(dstImageData, 0, 0);  
+  dstCTX.putImageData(dstImageData, 0, 0);
 }
 ```
 
-That's it! When you start the app again, it'll freeze for a minute or so as the Zig code gets 
-compiled in the background. Then you should see this:
+That's it! When you start the app again, a message will appear informing you that the Node-API
+addon and the module "sepia" are being built. After a minute or so you should see this:
 
 ![Mint Linux](images/electron-filter-mint.png)
 
 ## Configuring the app for deployment
 
-We're going to follow the same steps as described in the 
+We're going to follow the same steps as described in the
 [hello world tutorial](Hello-world-(Electron)). First, we'll alter the require statement so
 it references a node-zigar module instead of a Zig file:
 
@@ -969,10 +904,10 @@ module.exports = {
     asar: {
       unpack: '*.{dll,dylib,so}',
     },
-    ignore: [ 
-      /\/(zig|zig-cache|zigar-cache)(\/|$)/, 
+    ignore: [
+      /\/(zig|zig-cache|zigar-cache)(\/|$)/,
       /\/node-zigar\.config\.json$/,
-    ],    
+    ],
   },
   rebuildConfig: {},
   makers: [
@@ -1065,17 +1000,24 @@ And in MacOS:
 
 ![MacOS](images/electron-filter-macos.png)
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/electron/filter).
+
 ## Conclusion
 
-The need to move data between the "browser-side" and "node-side" made this example somewhat 
+The need to move data between the "browser-side" and "node-side" made this example somewhat
 complicated. It makes the app inefficient as well, since image data is unnecessarily copied.
-node-zigar might not actually be the best solution for an Electron app in this instance. 
-Using rollup-zigar-plugin to transcode our Zig code to WebAssembly and running it on the 
-browser side might make more sense. Consult the Vite version of [this example](Image-filter) 
+node-zigar might not actually be the best solution for an Electron app in this instance.
+Using rollup-zigar-plugin to transcode our Zig code to WebAssembly and running it on the
+browser side might make more sense. Consult the Vite version of [this example](Image-filter)
 to learn how to do that.
 
-The image filter employed for this example is very rudimentary. Check out 
+The image filter employed for this example is very rudimentary. Check out
 [pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
-That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
-is to add more examples in the future. Stay tuned!
+That's it for now. I hope this tutorial is enough to get you started with using Zigar.
+
+---
+[Additional examples](Additional-examples).

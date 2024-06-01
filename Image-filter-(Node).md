@@ -1,6 +1,6 @@
-In this example we're going to build a server-side app that apply a filter on an image. It'll be 
-a real server this time, one accepts requests from the browser and sends different images based on
-parameters in the URL.
+In this example we're going to build a server-side app that apply a filter on an image. It'll be
+a real server this time, one that accepts requests from the browser and sends different images
+based on parameters in the URL.
 
 ## Creating the app
 
@@ -14,7 +14,7 @@ npm install fastify sharp node-zigar
 mkdir src zig img
 ```
 
-We'll be using [Fastify](https://fastify.dev/), a modern alternative to Express.js, and 
+We'll be using [Fastify](https://fastify.dev/), a modern alternative to Express.js, and
 [Sharp](https://sharp.pixelplumbing.com/), a popular image processing library.
 
 After creating the basic skeleton, add `index.js`:
@@ -26,10 +26,10 @@ import { fileURLToPath } from 'url';
 
 const fastify = Fastify();
 
-fastify.get('/', (req, reply) => {  
+fastify.get('/', (req, reply) => {
   const name = 'sample';
   const filter = 'sepia';
-  const tags = [ 
+  const tags = [
     { width: 150, height: 100, intensity: 0.0 },
     { width: 150, height: 100, intensity: 0.3 },
     { width: 300, height: 300, intensity: 0.2 },
@@ -72,10 +72,10 @@ const address = await fastify.listen({ port: 3000 });
 console.log(`Listening at ${address}`);
 ```
 
-The root route `/` maps to an HTML page with a number of `<img>` tags referencing images at 
-different settings. The handler of `/img/:name/:filter/:base64` generates these images. It 
+The root route `/` maps to an HTML page with a number of `<img>` tags referencing images at
+different settings. The handler of `/img/:name/:filter/:base64` generates these images. It
 decompresses the source image, resizes it, and then obtains the raw pixel data. It then immediately
-saves the data as a JPEG image. We'll add the filtering step after we've verified that the basic 
+saves the data as a JPEG image. We'll add the filtering step after we've verified that the basic
 code works.
 
 To get our app to run, add the following to `package.json`:
@@ -101,7 +101,7 @@ When you open the link, you should see the following:
 
 ![Without filter](images/node-filter-before.png)
 
-Okay, now it's the time to implement the image filtering functionality. Save the following code 
+Okay, now it's the time to implement the image filtering functionality. Save the following code
 as `sepai.zig` in the `zig` directory:
 
 ```zig
@@ -215,8 +215,7 @@ pub const kernel = struct {
         const ar = @typeInfo(@TypeOf(m1)).Array;
         var t1: @TypeOf(m1) = undefined;
         inline for (m1, 0..) |column, c| {
-            comptime var r = 0;
-            inline while (r < ar.len) : (r += 1) {
+            inline for (0..ar.len) |r| {
                 t1[r][c] = column[r];
             }
         }
@@ -231,9 +230,6 @@ pub const kernel = struct {
 pub const Input = KernelInput(u8, kernel);
 pub const Output = KernelOutput(u8, kernel);
 pub const Parameters = KernelParameters(kernel);
-
-// support both 0.11 and 0.12
-const enum_auto = if (@hasField(std.builtin.Type.ContainerLayout, "Auto")) .Auto else .auto;
 
 pub fn createOutput(allocator: std.mem.Allocator, width: u32, height: u32, input: Input, params: Parameters) !Output {
     return createPartialOutput(allocator, width, height, 0, height, input, params);
@@ -314,37 +310,12 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
         }
 
         fn pbPixelFromIntPixel(pixel: Pixel) FPixel {
-            const numerator: FPixel = switch (@hasDecl(std.math, "fabs")) {
-                // Zig 0.12.0
-                false => switch (len) {
-                    1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
-                    2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
-                    3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
-                    4 => @floatFromInt(pixel),
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
-                // Zig 0.11.0
-                true => switch (len) {
-                    1 => .{
-                        @floatFromInt(pixel[0]),
-                    },
-                    2 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[3]),
-                    },
-                    3 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[1]),
-                        @floatFromInt(pixel[2]),
-                    },
-                    4 => .{
-                        @floatFromInt(pixel[0]),
-                        @floatFromInt(pixel[1]),
-                        @floatFromInt(pixel[2]),
-                        @floatFromInt(pixel[3]),
-                    },
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
+            const numerator: FPixel = switch (len) {
+                1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
+                2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
+                3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
+                4 => @floatFromInt(pixel),
+                else => @compileError("Unsupported number of channels: " ++ len),
             };
             const denominator: FPixel = @splat(@floatFromInt(std.math.maxInt(T)));
             return numerator / denominator;
@@ -355,43 +326,12 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
             const multiplier: FPixel = @splat(max);
             const product: FPixel = constrain(pixel * multiplier, 0, max);
             const maxAlpha: @Vector(1, f32) = .{std.math.maxInt(T)};
-            return switch (@hasDecl(std.math, "fabs")) {
-                // Zig 0.12.0
-                false => switch (len) {
-                    1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
-                    2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
-                    3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
-                    4 => @intFromFloat(product),
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
-                // Zig 0.11.0
-                true => switch (len) {
-                    1 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        maxAlpha[0],
-                    },
-                    2 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                    },
-                    3 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                        @intFromFloat(product[2]),
-                        maxAlpha[0],
-                    },
-                    4 => .{
-                        @intFromFloat(product[0]),
-                        @intFromFloat(product[1]),
-                        @intFromFloat(product[2]),
-                        @intFromFloat(product[3]),
-                    },
-                    else => @compileError("Unsupported number of channels: " ++ len),
-                },
+            return switch (len) {
+                1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
+                2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
+                3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
+                4 => @intFromFloat(product),
+                else => @compileError("Unsupported number of channels: " ++ len),
             };
         }
 
@@ -433,12 +373,7 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
             const left_top: @Vector(2, f32) = .{ 0, 0 };
             const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width - 1), @floatFromInt(self.height - 1) };
             if (@reduce(.And, coord >= left_top) and @reduce(.And, coord <= bottom_right)) {
-                const ic: @Vector(2, u32) = switch (@hasDecl(std.math, "fabs")) {
-                    // Zig 0.12.0
-                    false => @intFromFloat(coord),
-                    // Zig 0.11.0
-                    true => .{ @intFromFloat(coord[0]), @intFromFloat(coord[1]) },
-                };
+                const ic: @Vector(2, u32) = @intFromFloat(coord);
                 return self.getPixel(ic[0], ic[1]);
             } else {
                 return @splat(0);
@@ -446,7 +381,7 @@ pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bo
         }
 
         fn sampleNearest(self: @This(), coord: @Vector(2, f32)) FPixel {
-            return self.getPixelAt(coord);
+            return self.getPixelAt(@floor(coord));
         }
 
         fn sampleLinear(self: @This(), coord: @Vector(2, f32)) FPixel {
@@ -492,7 +427,7 @@ pub fn KernelInput(comptime T: type, comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -517,7 +452,7 @@ pub fn KernelOutput(comptime T: type, comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -551,7 +486,7 @@ pub fn KernelParameters(comptime Kernel: type) type {
     }
     return @Type(.{
         .Struct = .{
-            .layout = enum_auto,
+            .layout = .auto,
             .fields = &struct_fields,
             .decls = &.{},
             .is_tuple = false,
@@ -560,21 +495,21 @@ pub fn KernelParameters(comptime Kernel: type) type {
 }
 ```
 
-The above code was translated from a 
-[Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk) 
-using [pb2zig](https://github.com/chung-leong/pb2zig#readme). 
+The above code was translated from a
+[Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
+using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
 
-After creating the Zig file, insert the following lines into the image route handler, right after 
-the call to `inputImage.raw().toBuffer()`: 
+After creating the Zig file, insert the following lines into the image route handler, right after
+the call to `inputImage.raw().toBuffer()`:
 
 ```js
   // push data through filter
   const { createOutput } = await import(`../zig/${filter}.zig`);
   const input = {
     src: {
-      data, 
-      width: info.width, 
+      data,
+      width: info.width,
       height: info.height,
     }
   };
@@ -586,16 +521,16 @@ the call to `inputImage.raw().toBuffer()`:
 
 ```zig
 pub fn createOutput(
-    allocator: std.mem.Allocator, 
-    width: u32, 
-    height: u32, 
-    input: Input, 
+    allocator: std.mem.Allocator,
+    width: u32,
+    height: u32,
+    input: Input,
     params: Parameters,
 ) !Output
 ```
 
 `allocator` is automatically provided by Zigar. `width` and `height` come from the object returned
-by Sharp. `filterParams` is what remains after `width` and `height` have been taken out from the 
+by Sharp. `filterParams` is what remains after `width` and `height` have been taken out from the
 `params` object, i.e. `{ intensity: [number] }`.
 
 `Input` is a parameterized type:
@@ -625,7 +560,7 @@ pub const Input = struct {
         width: u32,
         height: u32,
         colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,        
+        offset: usize = 0,
     };
 };
 ```
@@ -637,8 +572,8 @@ target type. That's why the initializer for the argument `input` is simply:
 ```js
   const input = {
     src: {
-      data, 
-      width: info.width, 
+      data,
+      width: info.width,
       height: info.height,
     }
   };
@@ -658,21 +593,21 @@ pub const Output = struct {
         width: u32,
         height: u32,
         colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,        
+        offset: usize = 0,
     },
 };
 ```
 
-`dst.data` points to memory allocated from `allocator`. To get a raw buffer for Sharp, we can 
-access `dst.data.dataView.buffer`. Sharp also accepts `Uint8Array` as raw data, so we do the 
+`dst.data` points to memory allocated from `allocator`. To get a raw buffer for Sharp, we can
+access `dst.data.dataView.buffer`. Sharp also accepts `Uint8Array` as raw data, so we do the
 following instead:
 
-```js  
+```js
   // place raw data into new image and output it as JPEG
   const outputImage = Sharp(dst.data.typedArray, { raw: info });
 ```
 
-Restart the server after making the needed changes. You should now see the following in the 
+Restart the server after making the needed changes. You should now see the following in the
 browser:
 
 ![With filter](images/node-filter-after.png)
@@ -715,14 +650,21 @@ If you have Docker installed, run the following command to test the server in a 
 docker run --rm -v ./:/test -w /test -p 3000 node:alpine npm run start
 ```
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/filter).
+
 ## Conclusion
 
 Finally, we have an actual server-side app. And it does something cool! A major advantage of using
-Zig for a task like image processing is that the same code can be deployed on the browser too. 
+Zig for a task like image processing is that the same code can be deployed on the browser too.
 Consult the Vite or Webpack version of [this example](Image-filter) to learn how to do it.
 
-The image filter employed for this example is very rudimentary. Check out 
+The image filter employed for this example is very rudimentary. Check out
 [pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
-That's it for now. I hope this tutorial is enough to get you started with using Zigar. The plan
-is to add more examples in the future. Stay tuned!
+That's it for now. I hope this tutorial is enough to get you started with using Zigar.
+
+---
+[Additional examples](Additional-examples).

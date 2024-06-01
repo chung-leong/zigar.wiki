@@ -1,5 +1,5 @@
-In this example we're going to create a very simple app that outputs "Hello world!" to the 
-console through Zig. It demonstrates the basics of working with node-zigar and the steps for 
+In this example we're going to create a very simple app that outputs "Hello world!" to the
+console through Zig. It demonstrates the basics of working with node-zigar and the steps for
 deploying an app on multiple platforms.
 
 ## Creating the app
@@ -24,7 +24,7 @@ Create directories for storing web contents (.js, .html, .etc) and Zig source co
 mkdir src zig
 ```
 
-In the `zig` directory, add `hello.zig`: 
+In the `zig` directory, add `hello.zig`:
 
 ```zig
 const std = @import("std");
@@ -40,12 +40,12 @@ Then `index.js` in `src`:
 require('node-zigar/cjs');
 const { hello } = require('./zig/hello.zig');
 console.log = (s) => process.stderr.write(`${s}\n`);
-hello(); 
+hello();
 
 nw.Window.open('./src/index.html', { width: 800, height: 600 });
 ```
 
-And `index.html`: 
+And `index.html`:
 
 ```html
 <!DOCTYPE html>
@@ -65,8 +65,8 @@ In `package.json`, adjust the path to `main` script:
   "main": "src/index.js",
 ```
 
-At this point the app is ready to be tested. If you haven't done so already, download the SDK 
-version of NW.js from [its homepage](https://nwjs.io/) and decompress the package into a 
+At this point the app is ready to be tested. If you haven't done so already, download the SDK
+version of NW.js from [its homepage](https://nwjs.io/) and decompress the package into a
 directory. In the terminal, run the following command:
 
 ```sh
@@ -84,8 +84,8 @@ Hello world!
 
 ## Configuring the app for deployment
 
-When you use `require` on a Zig file, node-zigar will place the resultant library file at a temporary 
-location. At the root level of the app you will notice a `zigar-cache` sub-directory with the 
+When you use `require` on a Zig file, node-zigar will place the resultant library file at a temporary
+location. At the root level of the app you will notice a `zigar-cache` sub-directory with the
 following structure:
 
 ```
@@ -98,15 +98,15 @@ following structure:
         📑 linux.x64.node
 ```
 
-`hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for 
-different platforms. `node-zigar-addon` is the Node.js native addon used to load node-zigar 
+`hello.zigar` is a node-zigar module. It's a directory containing dynamic-link libraries for
+different platforms. `node-zigar-addon` is the Node.js native addon used to load node-zigar
 modules. It too comes in platform-specific versions.
 
-The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the 
-`Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using 
+The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the
+`Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using
 for development (Linux in this case) and not others (Windows and Mac).
 
-To prepare our app for deployment, we first change the `require` statement so that it references a 
+To prepare our app for deployment, we first change the `require` statement so that it references a
 `.zigar` instead, stored at a more permanent location:
 
 ```js
@@ -139,7 +139,7 @@ npx node-zigar init
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
 `targets` is a list of cross-compile targets. `platform` and `arch` can be one of the possible values
-returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and 
+returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
 [`os.arch`](https://nodejs.org/api/os.html#osarch).
 
 We insert the following into our config file:
@@ -190,9 +190,9 @@ When the script finishes, start the app again to confirm that it's correctly con
 
 NW.js does not have an official packager. The unofficial ones, meanwhile, are not well maintained.
 You'll need to create packages manually using
-[these instructions](https://docs.nwjs.io/en/latest/For%20Users/Package%20and%20Distribute/). 
+[these instructions](https://docs.nwjs.io/en/latest/For%20Users/Package%20and%20Distribute/).
 
-It's not a difficult task. Simply download the packages for the platforms you intend to support 
+It's not a difficult task. Simply download the packages for the platforms you intend to support
 from [the download page](https://nwjs.io/downloads/), decompress them, then place copies of the app
 at the appropriate locations. You will need to copy the following:
 
@@ -209,6 +209,9 @@ You must omit `node-zigar.config.json` to prevent node-zigar from attempting rec
 
 Congratulation! You have created your first cross-platform app with the help of NW.js
 and node-zigar. As console output is hidden when the app is launched from the graphical
-interface, you might not be entirely convinced it's working correctly. In the 
-[next tutorial](SHA1-digest-(NW.js)) we're going to create an app that performs more 
+interface, you might not be entirely convinced it's working correctly. In the
+[next example](SHA1-digest-(NW.js)) we're going to create an app that performs more
 visible (and useful) work.
+
+---
+[SHA1 digest example](SHA1-digest-(NW.js))

@@ -1,4 +1,4 @@
-In this example we're going to create a server-side app that calculates SHA-1 digests, 
+In this example we're going to create a server-side app that calculates SHA-1 digests,
 using a built-in function of Zig's standard library.
 
 ## Creating the app
@@ -91,7 +91,7 @@ Then we create `node-zigar.config.json`:
 }
 ```
 
-Finally we build all necessary libraries for platforms we intend to support:
+Finally we build the necessary libraries for platforms we intend to support:
 
 ```sh
 npx node-zigar build
@@ -99,7 +99,7 @@ npx node-zigar build
 
 ## Conclusion
 
-Okay, that wasn't much of a server-side app. At least it does something. In the next example we'll 
+Okay, that wasn't much of a server-side app. At least it does something. In the next example we'll
 build a server-side app for real, one that actually listens for remote requests.
 
 ---

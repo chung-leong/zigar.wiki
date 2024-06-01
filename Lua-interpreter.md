@@ -1,4 +1,4 @@
-In this example we're going to build a 
+In this example we're going to build a
 [Lua](https://en.wikipedia.org/wiki/Lua_(programming_language)) interpreter. The main purpose is to
 demonstrate how to use the Zig package manager to include third-party code in a project. Electron
 is going to be our JavaScript platform. We'll be using [React](https://react.dev/) for our app's
@@ -13,7 +13,7 @@ npm create @quick-start/electron@latest
 ```
 Need to install the following packages:
 @quick-start/create-electron@1.0.23
-Ok to proceed? (y) 
+Ok to proceed? (y)
 ✔ Project name: … lua
 ✔ Select a framework: › react
 ✔ Add TypeScript? … [No] / Yes
@@ -65,8 +65,8 @@ Replace the `.zip` extension with `.tar.gz` then press ENTER.
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.tar.gz
 ```
 
-That'll fetch the package and create a `build.zig.zon` list it as a dependency. We'll then fill in
-`build.zig`:
+That'll fetch the package and create a `build.zig.zon` listing it as a dependency. We'll then fill
+in `build.zig`:
 ```zig
 const std = @import("std");
 const cfg = @import("./build-cfg.zig");
@@ -160,7 +160,7 @@ That verifies that the interpreter is working.
 
 ![Electron boilerplate app](images/electron-lua-boilerplate.png)
 
-Now let us provide a proper UI for our interpreter. First, we'll move the `freeLua()` call to a 
+Now let us provide a proper UI for our interpreter. First, we'll move the `freeLua()` call to a
 more appropriate place:
 ```js
 app.on('quit', () => freeLua(lua))
@@ -300,7 +300,7 @@ One final detail is the window title. Open `src/renderer/index.html` and change 
     <title>Lua interpretor</title>
 ```
 
-And here's the app running a code example from 
+And here's the app running a code example from
 [Wikipedia](https://en.wikipedia.org/wiki/Lua_(programming_language)):
 
 ![Interpretor](images/electron-lua-complete.png)
