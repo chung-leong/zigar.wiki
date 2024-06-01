@@ -1,4 +1,4 @@
-In this example we're going to create a very simple web app that outputs "Hello world!" to the 
+In this example we're going to create a very simple web app that outputs "Hello world!" to the
 console through Zig. It demonstrates the basics of working with rollup-plugin-zigar.
 
 ## Create the app
@@ -117,15 +117,15 @@ npm run dev
   ➜  press h + enter to show help
 ```
 
-Open the link shown onscreen in Chrome. Press **Ctrl-Shift-I** to open Chrome's development 
+Open the link shown onscreen in Chrome. Press **Ctrl-Shift-I** to open Chrome's development
 console. The text message should appear there every time you click the button.
 
-Now, let us test Vite's Hot Module Replacement feature. In the development console, change 
+Now, let us test Vite's Hot Module Replacement feature. In the development console, change
 the display level to `Verbose`:
 
 ![Chrome dev console](images/chrome-dev-console-verbose.png)
 
-Switch to your text editor and change the message in `hello.zig`. When you return to Chrome, you 
+Switch to your text editor and change the message in `hello.zig`. When you return to Chrome, you
 should see a notification in the development console:
 
 ![Chrome dev console](images/chrome-dev-console-verbose-hmr.png)
@@ -154,12 +154,12 @@ export default defineConfig({
 })
 ```
 
-Run the build command again. It will succeed this time. With top-level await switched off, our 
-`hello` function can potentially be asynchronous momentarily (in the breif moment it takes to 
-compile the WASM bytecodes). It's not a problem in this example, since we don't care about the 
+Run the build command again. It will succeed this time. With top-level await switched off, our
+`hello` function can potentially be asynchronous momentarily (in the breif moment it takes to
+compile the WASM bytecodes). It's not a problem in this example, since we don't care about the
 return value.
 
-FYI: According to [caniuse.com](caniuse.com), support for top-level await is available starting from 
+FYI: According to [caniuse.com](caniuse.com), support for top-level await is available starting from
 Chrome 89, Edge 89, Firefox 89, and Safari 15.
 
 To verify that the production code does in fact work, start Vite in preview mode:
@@ -170,11 +170,16 @@ npm run preview
 
 And check the app once more in Chrome.
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/hello).
+
 ## Conclusion
 
-You have just learned how you can easily make use of 
+You have just learned how you can easily make use of
 [WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) in your Vite project with the
-help of Zig and Zigar. The app we built in this example doesn't do anything. Our code will do 
+help of Zig and Zigar. The app we built in this example doesn't do anything. Our code will do
 something more useful in the next sample.
 
 ---

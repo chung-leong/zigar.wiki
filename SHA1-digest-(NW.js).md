@@ -1,4 +1,4 @@
-In this example we're going to create an app that calculates SHA-1 digests of files, 
+In this example we're going to create an app that calculates SHA-1 digests of files,
 using a built-in function of Zig's standard library.
 
 ## Creating the app
@@ -53,7 +53,7 @@ nw.Window.open('./src/index.html', { width: 800, height: 600 }, (browser) => {
   browser.window.onload = (evt) => {
     // find page elements and attach handler
     const { target: document } = evt;
-    const file = document.getElementById('file'); 
+    const file = document.getElementById('file');
     const heading = document.getElementById('heading');
     file.onchange = async (evt) => {
       const { target: { files: [ file ] } } = evt;
@@ -96,7 +96,7 @@ Now we're ready to test the app:
 
 ## Configuring the app for deployment
 
-We're going to follow the same steps as described in the 
+We're going to follow the same steps as described in the
 [hello world tutorial](Hello-world-(NW.js)). First, we'll alter the require statement so
 it references a node-zigar module instead of a Zig file:
 
@@ -132,12 +132,17 @@ npx node-zigar build
 
 At this point the app is ready to be packaged.
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/nw/sha1).
+
 ## Conclusion
 
 Finally, we have an app that does something that you can see! You learned how to create menus,
 open files, and work on their contents. This example is still relatively simple. All we're doing
 is calling a function. It accepts an uncomplicated argument and returns an uncomplicated value. In
-the next example, the function involved will take more complicated arguments and return something 
+the next example, the function involved will take more complicated arguments and return something
 complicated as well.
 
 ---

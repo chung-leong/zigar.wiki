@@ -97,6 +97,11 @@ Finally we build the necessary libraries for platforms we intend to support:
 npx node-zigar build
 ```
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/sha1).
+
 ## Conclusion
 
 Okay, that wasn't much of a server-side app. At least it does something. In the next example we'll

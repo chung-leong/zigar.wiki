@@ -1,4 +1,4 @@
-In this example we're going to create an app that calculates SHA-1 digests of files, 
+In this example we're going to create an app that calculates SHA-1 digests of files,
 using a built-in function of Zig's standard library.
 
 ## Creating the app
@@ -40,7 +40,7 @@ window.electronAPI.onShowHash((value) => {
 });
 ```
 
-We then add the following bridging code to `preload.js` so the function is accessible from 
+We then add the following bridging code to `preload.js` so the function is accessible from
 the app's main process:
 
 ```js
@@ -51,7 +51,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 });
 ```
 
-Consult [Electron's documentation](https://www.electronjs.org/docs/latest/tutorial/process-model) 
+Consult [Electron's documentation](https://www.electronjs.org/docs/latest/tutorial/process-model)
 if you're unfamiliar with its process model.
 
 At the top of `index.js`, we add `dialog` and `Menu` to the require statement:
@@ -94,7 +94,7 @@ Further down, we add the following code at end of the function `createWindow`:
   Menu.setApplicationMenu(menu);
 ```
 
-Initially, our UI code merely display the path to the selected file. After verifying that it works 
+Initially, our UI code merely display the path to the selected file. After verifying that it works
 as expected, we add our Zig code, `sha1.zig`:
 
 ```zig
@@ -107,7 +107,7 @@ pub fn sha1(bytes: []const u8) [std.crypto.hash.Sha1.digest_length * 2]u8 {
 }
 ```
 
-At the top of `index.js`, we add require statements that activate Zig support and import the 
+At the top of `index.js`, we add require statements that activate Zig support and import the
 function:
 
 ```js
@@ -135,12 +135,12 @@ We then modify `onOpenClick` so it performs the intended function:
   };
 ```
 
-The Zig function `sha1` returns `[]const u8`, a type that can be a text string but isn't treated 
+The Zig function `sha1` returns `[]const u8`, a type that can be a text string but isn't treated
 automatically as such. To get the text we access its `string` property.
 
 ## Configuring the app for deployment
 
-We're going to follow the same steps as described in the 
+We're going to follow the same steps as described in the
 [hello world tutorial](Hello-world-(Electron)). First, we'll alter the require statement so
 it references a node-zigar module instead of a Zig file:
 
@@ -185,10 +185,10 @@ module.exports = {
     asar: {
       unpack: '*.{dll,dylib,so}',
     },
-    ignore: [ 
-      /\/(zig|zig-cache|zigar-cache)(\/|$)/, 
+    ignore: [
+      /\/(zig|zig-cache|zigar-cache)(\/|$)/,
       /\/node-zigar\.config\.json$/,
-    ],    
+    ],
   },
   rebuildConfig: {},
   makers: [
@@ -289,12 +289,17 @@ In Fedora:
 
 ![Fedora](images/electron-sha1-fedora.png)
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/electron/sha1).
+
 ## Conclusion
 
 Finally, we have an app that does something that you can see! You learned how to create menus,
 open files, and work on their contents. This example is still relatively simple. All we're doing
 is calling a function. It accepts an uncomplicated argument and returns an uncomplicated value. In
-the next example, the function involved will take more complicated arguments and return something 
+the next example, the function involved will take more complicated arguments and return something
 complicated as well.
 
 ---

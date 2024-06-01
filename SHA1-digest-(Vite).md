@@ -1,4 +1,4 @@
-In this example we're going to create an app that calculates SHA-1 digests of files, 
+In this example we're going to create an app that calculates SHA-1 digests of files,
 using a built-in function of Zig's standard library.
 
 ## Creating the app
@@ -62,9 +62,9 @@ function App() {
     if (file) {
       const buffer = await file.arrayBuffer();
       const { string } = sha1(buffer);
-      setDigest(string); 
+      setDigest(string);
     } else {
-      setDigest('-'); 
+      setDigest('-');
     }
   }, []);
 
@@ -105,7 +105,7 @@ npm run preview
 
 You should notice that the app runs faster now than in dev mode. rollup-plugin-zigar by default
 sets `optimize` to `ReleaseSmall` when building for production. That removes overhead from Zig's
-runtime safety system. 
+runtime safety system.
 
 The build log, you'll notice that there is no gzip estimate for the .wasm file:
 
@@ -119,8 +119,8 @@ dist/assets/index-lTKY5Jez.js   190.91 kB │ gzip: 61.49 kB
 ✓ built in 7.35s
 ```
 
-WebAssembly binaries are actually highly compressible (> 50%). Web servers typically don't 
-recognize this, however, and will not apply compression on them. For this reason, it can 
+WebAssembly binaries are actually highly compressible (> 50%). Web servers typically don't
+recognize this, however, and will not apply compression on them. For this reason, it can
 be profitable to embed the WASM binary in the JavaScript file.
 
 In `vite.config.js`, we make the following change:
@@ -144,11 +144,16 @@ dist/assets/index-DoBMgcnF.js   201.57 kB │ gzip: 66.83 kB
 
 A saving of about 3K.
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/sha1).
+
 ## Conclusion
 
-This example is still relatively simple. All we're doing is calling a function. It accepts 
-an uncomplicated argument and returns an uncomplicated value. In the next example, the 
-function involved will take more complicated arguments and return something complicated as 
+This example is still relatively simple. All we're doing is calling a function. It accepts
+an uncomplicated argument and returns an uncomplicated value. In the next example, the
+function involved will take more complicated arguments and return something complicated as
 well.
 
 ---

@@ -304,6 +304,11 @@ installation packages. In the `make` directory, you'll find the packages themsel
       📦 hello-darwin-x64-1.0.0.zip
 ```
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/electron/hello).
+
 ## Conclusion
 
 Congratulation! You have created your first cross-platform app with the help of Electron

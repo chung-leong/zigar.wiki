@@ -225,6 +225,11 @@ docker run --rm -v ./:/test -w /test node:alpine npm run start
 When you upload the app to a server, omit files in the `zig` directory and `node-zigar.config.json`
 so that node-zigar will never attempt recompilation.
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/hello).
+
 ## Conclusion
 
 You have just learned the basic of using node-zigar in server-side applications. The app we created

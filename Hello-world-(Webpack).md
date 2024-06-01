@@ -1,4 +1,4 @@
-In this example we're going to create a very simple web app that outputs "Hello world!" to the 
+In this example we're going to create a very simple web app that outputs "Hello world!" to the
 console through Zig. It demonstrates the basics of working with zigar-loader.
 
 ## Create the app
@@ -177,11 +177,16 @@ npm run preview
 
 Verify that the production build behaves the same.
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/zigar-loader/demos/webpack/hello).
+
 ## Conclusion
 
-You have just learned how you can easily make use of 
-[WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) in your WebPack project with 
-the help of Zig and Zigar. The app we built in this example doesn't do anything. Our code will do 
+You have just learned how you can easily make use of
+[WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) in your WebPack project with
+the help of Zig and Zigar. The app we built in this example doesn't do anything. Our code will do
 something more useful in the next sample.
 
 ---

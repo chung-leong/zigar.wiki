@@ -1,4 +1,4 @@
-In this example we're going to create an app that calculates SHA-1 digests of files, 
+In this example we're going to create an app that calculates SHA-1 digests of files,
 using a built-in function of Zig's standard library.
 
 ## Creating the app
@@ -41,9 +41,9 @@ function App() {
     if (file) {
       const buffer = await file.arrayBuffer();
       const { string } = sha1(buffer);
-      setDigest(string); 
+      setDigest(string);
     } else {
-      setDigest('-'); 
+      setDigest('-');
     }
   });
   return (
@@ -87,7 +87,7 @@ And finally `index.html`:
 </html>
 ```
 
-We then create `webpack.config.js`, identical to the one used in 
+We then create `webpack.config.js`, identical to the one used in
 [the previous example](Hello-world-(Webpack)):
 
 ```js
@@ -165,15 +165,20 @@ npm run build
 npm run preview
 ```
 
-You should notice that the app runs faster now than in dev mode. zigar-loader by default sets 
+You should notice that the app runs faster now than in dev mode. zigar-loader by default sets
 `optimize` to `ReleaseSmall` when building for production. That removes overhead from Zig's
-runtime safety system. 
+runtime safety system.
+
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/zigar-loader/demos/webpack/sha1).
 
 ## Conclusion
 
-This example is still relatively simple. All we're doing is calling a function. It accepts 
-an uncomplicated argument and returns an uncomplicated value. In the next example, the 
-function involved will take more complicated arguments and return something complicated as 
+This example is still relatively simple. All we're doing is calling a function. It accepts
+an uncomplicated argument and returns an uncomplicated value. In the next example, the
+function involved will take more complicated arguments and return something complicated as
 well.
 
 ---

@@ -1,7 +1,7 @@
 In this example we're going to export a simple function written in Zig into a JavaScript library.
 It demonstrates the basics of using rollup-plugin-zigar.
 
-## Creating project 
+## Creating project
 
 We'll first initialize the project. Open a terminal window and run the following commands:
 
@@ -14,7 +14,7 @@ npm init -y
 Next, we'll install the necessary npm modules, including rollup-plugin-zigar:
 
 ```sh
-npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve 
+npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve
 ```
 
 Then we create a directory for zig files:
@@ -62,7 +62,7 @@ And proceed to create the library:
 npx rollup -c rollup.config.js
 ```
 
-Compilation will takes some a while the first time. When it finishes, we starts Node in 
+Compilation will takes some a while the first time. When it finishes, we starts Node in
 interactive mode and try to use our function:
 
 ```sh
@@ -85,13 +85,13 @@ Uncaught TypeError: fetch failed
 ```
 
 By default, rollup-plugin-zigar tries to load WASM using [the fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API).
-Since `fetch` is incapable of fetching local files (or is absent altogether) in Node, that does not work. To fix this, we can 
+Since `fetch` is incapable of fetching local files (or is absent altogether) in Node, that does not work. To fix this, we can
 either tell rollup-plugin-zigar to use [`readFile`](https://nodejs.org/docs/latest-v20.x/api/fs.html#fspromisesreadfilepath-options)
 whenever Node is detected:
 
 ```js
-  Zigar({ 
-    optimize: 'ReleaseSmall', 
+  Zigar({
+    optimize: 'ReleaseSmall',
     useReadFile: true,  // <---
   }),
 ```
@@ -100,8 +100,8 @@ Or we can embed the WASM bytecodes in our JavaScript file (as Base64 text) so th
 loading at all:
 
 ```js
-  Zigar({ 
-    optimize: 'ReleaseSmall', 
+  Zigar({
+    optimize: 'ReleaseSmall',
     embedWASM: true,  // <---
   }),
 ```
@@ -116,7 +116,7 @@ undefined
 > hello();
 Hello world!
 undefined
-> 
+>
 ```
 
 ## Creating CommonJS library
@@ -127,9 +127,9 @@ created also:
 ```js
     input,
     plugins: [
-      zigar({ 
-        optimize: 'ReleaseSmall', 
-        embedWASM: true, 
+      zigar({
+        optimize: 'ReleaseSmall',
+        embedWASM: true,
         topLevelAwait: false,  // <---
       }),
       nodeResolve(),
@@ -140,7 +140,7 @@ created also:
     },
 ```
 
-Because top-level await is only supported by ESM, we must disable the feature here. 
+Because top-level await is only supported by ESM, we must disable the feature here.
 
 Our function should work the same when we import it using `require`:
 
@@ -154,8 +154,8 @@ Hello world!
 undefined
 ```
 
-Without top-level await, however, the function can be asynchronous for a brief moment as the 
-computer compile the WASM bytecodes. You can see this if you combine the two lines of code 
+Without top-level await, however, the function can be asynchronous for a brief moment as the
+computer compile the WASM bytecodes. You can see this if you combine the two lines of code
 above into a single a line:
 
 ```
@@ -181,8 +181,8 @@ Hello world!
 undefined
 ```
 
-Or perform `await` on the `init` function from the 
-[special exports](Special-exports-__zigar) `__zigar` somewhere in your code prior to anything 
+Or perform `await` on the `init` function from the
+[special exports](Special-exports-__zigar) `__zigar` somewhere in your code prior to anything
 happening:
 
 ```
@@ -195,15 +195,15 @@ undefined
 
 ## Creating UMD library
 
-To create a UMD-compatible JavaScript file, which can be loaded using a `<script>` tag, 
+To create a UMD-compatible JavaScript file, which can be loaded using a `<script>` tag,
 copy-and-paste the settings from the previous section and add an additional entry:
 
 ```js
     input,
     plugins: [
-      zigar({ 
-        optimize: 'ReleaseSmall', 
-        embedWASM: true, 
+      zigar({
+        optimize: 'ReleaseSmall',
+        embedWASM: true,
         topLevelAwait: false,
       }),
       nodeResolve(),
@@ -219,7 +219,7 @@ After building the library once more, you can test it using the following HTML c
 
 ```html
 <!DOCTYPE html>
-<html> 
+<html>
   <head>
     <script src="dist/index.umd.cjs"></script>
     <script>
@@ -232,9 +232,14 @@ After building the library once more, you can test it using the following HTML c
 </html>
 ```
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/rollup/hello).
+
 ## Conclusion
 
-You have just learned how you can easily create a JavaScript library powered by 
+You have just learned how you can easily create a JavaScript library powered by
 [WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) with the help of Zig and Zigar.
 The library we built in this example doesn't do anything. Our code will do something more useful in
 the next sample.
