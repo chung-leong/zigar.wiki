@@ -62,7 +62,7 @@ export default defineConfig({
 })
 ```
 
-Add an import statement to `App.jsx` and change the button handle so that it calls `hello()`
+Add an import statement to `App.jsx` and change the button handler so that it calls `hello()`
 every time the button is clicked:
 
 ```js

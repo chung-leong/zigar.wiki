@@ -592,6 +592,11 @@ If you have Docker installed, run the following command to test the server in a 
 docker run --rm -it -v ./:/test -w /test --net=host node:alpine npm run start
 ```
 
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/http).
+
 ## Conclusion
 
 While reading this text the question might have crossed your mind: "What's the purpose of all
@@ -599,8 +604,8 @@ this?" Node.js provides a full-featured HTTP server, after all. While the perfor
 code is generally comparable to that of native code (thanks to Just-in-Time compilation), its
 reliance on garbage collection means that memory footprint of the server can become very high when
 it's under heavy load. Garbage collection also makes response time inconsistent. For this and other
-reasons Node applications generally would generally sit behind a reverse-proxy like Nginx in a
-production environment. The idea of this example is that perhaps we can replace the external web
+reasons Node applications generally would generally sit behind a reverse proxy server like Nginx in
+a production environment. The idea of this example is that perhaps we can replace the external
 server with one that runs within Node itself.
 
 The server presented here is, of course, merely a proof-of-concept. My hope is that it'll be the
