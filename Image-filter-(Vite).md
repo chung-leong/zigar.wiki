@@ -133,7 +133,7 @@ state variable `bitmap`:
   }, []);
 ```
 
-The async iife is necessary here, as we cannot `useEffect` would be unhappy receiving a promise.
+The async iife is necessary here, as `useEffect` would be unhappy receiving a promise.
 
 The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:
 ```js
@@ -820,7 +820,7 @@ Now our app does what it's supoosed to:
 ## Offloading computational work to web workers
 
 If you open a large image in the app, you might notice the slider becoming "sticky". This is due
-to the image filter blocking the UI thread for extended amount of time. To avoid an unrepensive
+to the image filter blocking the UI thread for an extended amount of time. To avoid an unresponsive
 UI, we want to offload the work to
 [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
 

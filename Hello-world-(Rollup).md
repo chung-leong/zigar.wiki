@@ -242,7 +242,7 @@ You can find the complete source code for this example
 You have just learned how you can easily create a JavaScript library powered by
 [WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) with the help of Zig and Zigar.
 The library we built in this example doesn't do anything. Our code will do something more useful in
-the next sample.
+the next example.
 
 ---
 [SHA1 digest example](SHA1-digest-(Rollup))
