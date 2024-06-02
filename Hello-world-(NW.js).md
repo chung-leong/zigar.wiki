@@ -168,22 +168,20 @@ Then we ask node-zigar to create the necessary library files:
 npx node-zigar build
 ```
 ```
-Building hello.zigar:
-  win32.x64.dll
-  win32.arm64.dll
-  win32.ia32.dll
-  linux.x64.so
-  linux.arm64.so
-  darwin.x64.dylib
-  darwin.arm64.dylib
-Building node-zigar-addon:
-  win32.x64.node
-  win32.arm64.node
-  win32.ia32.node
-  linux.x64.node
-  linux.arm64.node
-  darwin.x64.node
-  darwin.arm64.node
+✓ Built module "hello" (win32/x64)
+✓ Built module "hello" (win32/arm64)
+✓ Built module "hello" (win32/ia32)
+✓ Built module "hello" (linux/x64)
+✓ Built module "hello" (linux/arm64)
+✓ Built module "hello" (darwin/x64)
+✓ Built module "hello" (darwin/arm64)
+✓ Built Node.js addon (win32/x64)
+✓ Built Node.js addon (win32/arm64)
+✓ Built Node.js addon (win32/ia32)
+✓ Built Node.js addon (linux/x64)
+✓ Built Node.js addon (linux/arm64)
+✓ Built Node.js addon (darwin/x64)
+✓ Built Node.js addon (darwin/arm64)
 ```
 
 When the script finishes, start the app again to confirm that it's correctly configured.

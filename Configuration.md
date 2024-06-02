@@ -40,14 +40,14 @@ If the default options are adequate, you can refer to the plugin simply by name:
   },
 ```
 
-## Configuration for rollup-plugin-zigar 
+## Configuration for rollup-plugin-zigar
 
 Options are passed to the plugin's constructor. Example:
 
 ```js
     plugins: [
-      zigar({ 
-        optimize: 'ReleaseSmall', 
+      zigar({
+        optimize: 'ReleaseSmall',
         embedWASM: true,
       }),
       nodeResolve(),
@@ -63,14 +63,16 @@ import { sha1 } from '../zig/sha1.zig?optimize=release-fast&embed-wasm=1';
 ```
 
 Options specified in this manner take precedence. Names in kebab-case and snake_case, in addition
-to camelCase ones, are recognized. 
+to camelCase ones, are recognized.
 
 ## Options for node-zigar, zigar-loader, and rollup-plugin-zigar
 
 * [`optimize`](#optimize)
 * [`omitFunctions`](#omitfunctions)
 * [`omitVariables`](#omitvariables)
-* [`zigCmd`](#zigcmd)
+* [`useLibc`](#uselibc)
+* [`zigPath`](#zigpath)
+* [`zigArgs`](#zigargs)
 * [`buildDir`](#builddir)
 * [`clean`](#clean)
 
@@ -84,7 +86,7 @@ to camelCase ones, are recognized.
 
 * [`topLevelAwait`](#toplevelawait)
 * [`embedWASM`](#embedwasm)
-* [`stripWASM`](#stripwasm) 
+* [`stripWASM`](#stripwasm)
 * [`keepNames`](#keepnames)
 * [`useReadFile`](#usereadfile)
 
@@ -99,36 +101,53 @@ The optimization level used to compile Zig code.
 * `ReleaseSmall`
 * `ReleaseFast`
 
-**Default:** 
+**Default:**
 
 `ReleaseSmall` when building for production, `Debug` otherwise
 
 ## omitFunctions
 
 When enabled, the module's public functions will not be exported. This option is useful in a
-situation where the same Zig code is used both on the server and the client side, with one 
+situation where the same Zig code is used both on the server and the client side, with one
 side needing only the definitions of structures.
 
-**Default:** 
+**Default:**
 
 `false`
 
 ## omitVariables
 
-When enabled, the module's public variables will not be exported. This does not affects the 
+When enabled, the module's public variables will not be exported. This does not affects the
 availability of constants.
 
-**Default:** 
+**Default:**
 
 `true` for Electron, `false` otherwise
 
-## zigCmd
+## useLibc
 
-The command used to create the shared library.
+When enabled, link in the C standard library.
 
-**Default:** 
+**Default:**
 
-`zig build -Doptimize=${...} -Dtarget=${...} -Dcpu=${...}`
+`true` for native code, `false` for WebAssembly
+
+## zigPath
+
+The command used to run the Zig compiler.
+
+**Default:**
+
+`zig`
+
+## zigArgs
+
+The additional arguments provided to the Zig compiler. The list is merged with the default
+arguments `build -Doptimize=${...} -Dtarget=${...}`.
+
+**Default:**
+
+`[empty]`
 
 ## buildDir
 
@@ -141,19 +160,19 @@ The root directory where temporary build directories are placed.
 ## clean
 
 When enabled, the temporary build directory will be removed once the library has been built. This
-directory contains cached data used by the Zig compiler. Without it recompilation would take 
+directory contains cached data used by the Zig compiler. Without it recompilation would take
 significantly longer.
 
-**Default:** 
+**Default:**
 
 `false`
 
 ## cacheDir
 
-The directory where compiled shared libraries are placed. The cache directory is used when you 
+The directory where compiled shared libraries are placed. The cache directory is used when you
 provide a .zig path to `require()` or `import()` (instead of a .zigar module path).
 
-**Default:** 
+**Default:**
 
 `${process.cwd()}/zigar-cache`
 
@@ -170,7 +189,7 @@ An object mapping Zigar modules to their source files. Example:
 
 ## targets
 
-An array listing the platform/archecture combination for which library files will be generated. 
+An array listing the platform/archecture combination for which library files will be generated.
 Example:
 
 ```json
@@ -221,7 +240,7 @@ When enabled, top-level await will be used to wait for compilation of WASM code.
 
 ## embedWASM
 
-When enabled, the WASM binary will be embedded as a base64 string in the JavaScript code instead 
+When enabled, the WASM binary will be embedded as a base64 string in the JavaScript code instead
 of being kept in a separate file.
 
 **Default:**
@@ -241,15 +260,15 @@ When enabled, extraneous code and debugging information will be removed from the
 When enabled, names of functions will be kept even when `stripWASM` is `true`, making it easier to
 follow the stack trace from a crash.
 
-**Default:** 
+**Default:**
 
 `false`
 
 ## useReadFile
 
-When enabled, Node's `readFile()` will be used to Load the WASM file when the code is used in 
+When enabled, Node's `readFile()` will be used to Load the WASM file when the code is used in
 Node.js. `fetch()` will still be used in the browser.
 
-**Default:** 
+**Default:**
 
 `false`

@@ -1,4 +1,4 @@
-In this example we're going to build a simple multi-threaded HTTP server that runs within Node. 
+In this example we're going to build a simple multi-threaded HTTP server that runs within Node.
 The code makes use of the Zig 0.12.0 API. You'll need that version's compiler.
 
 Per usual, we begin by creating basic app skeleton:
@@ -30,9 +30,9 @@ pub fn startServer(ip: []const u8, port: u16) !void {
 }
 ```
 
-`startServer()` basically creates a TCP/IP socket, places it in listening mode, then awaits an 
-incoming connection. When one shows up, 
-[`std.http.Server`](https://ziglang.org/documentation/master/std/#std.http.Server) is used to 
+`startServer()` basically creates a TCP/IP socket, places it in listening mode, then awaits an
+incoming connection. When one shows up,
+[`std.http.Server`](https://ziglang.org/documentation/master/std/#std.http.Server) is used to
 handle it. When we receive a request from the client via `receiveHeader()`, we send "Hello world"
 and exit.
 
@@ -62,9 +62,9 @@ a browser and go to `http://127.0.0.1:8080`. You should see the server's respons
 
 ![Browser](images/http-browser-hello-world.png)
 
-After sending it the server will terminate since we didn't use any loops in our code. Obviously, 
-that's not how a real server behaves. Our next step is to expand upon our initiail rudimentary 
-code. We want to run it in a loop in an independent thread.
+After sending it the server will terminate since we didn't use any loops in our code. Obviously,
+that's not how a real server behaves. Our next step is to expand on this rudimentary code. We want
+to run it in a loop in an independent thread.
 
 We're going to create a struct called `ServerThread`. It has the following fields:
 ```zig
@@ -80,8 +80,8 @@ const ServerThread = struct {
 ```
 
 `address` holds the IP address and port number. `listen_options` holds options for
-[`listen()`](https://ziglang.org/documentation/master/std/#std.net.Address.listen). 
-`thread` is the thread itself. `server` and `connection` are needed for shutting down the 
+[`listen()`](https://ziglang.org/documentation/master/std/#std.net.Address.listen).
+`thread` is the thread itself. `server` and `connection` are needed for shutting down the
 server. `last_error` is as the name implies--the last error seen by the thread.
 
 The init function for `ServerThread` is entirely mundane:
@@ -106,12 +106,12 @@ The init function for `ServerThread` is entirely mundane:
     }
 ```
 
-It uses 
+It uses
 [`std.Thread.Futex.wait`](https://ziglang.org/documentation/master/std/#std.Thread.Futex.wait) to
 wait for thread to either start listening or fail.
 
 The `run` function, which runs in the newly created thread, receives the pointer to `futex_val` and
-uses it to tell the main thread whether it has begun to listen for requests or not:
+uses it to tell the main thread whether it has begun listening for requests or not:
 ```zig
     fn run(self: *@This(), futex_ptr: *std.atomic.Value(u32)) void {
         var listen_result = self.address.listen(self.listen_options);
@@ -137,7 +137,7 @@ uses it to tell the main thread whether it has begun to listen for requests or n
     }
 ```
 
-`stop()` shuts down any active connection as well as the listening server socket so that thread
+`stop()` shuts down any active connection as well as the listening server socket so that the thread
 would stop waiting and exit from any loop it's in:
 ```zig
     pub fn stop(self: *@This()) void {
@@ -150,7 +150,7 @@ would stop waiting and exit from any loop it's in:
     }
 ```
 
-`join()` is used during server shutdown, so that main thread can safely free allocated memory: 
+`join()` is used during server shutdown, so that main thread can safely free allocated memory:
 ```zig
     pub fn join(self: *@This()) void {
         if (self.thread) |thread| {
@@ -215,10 +215,10 @@ pub fn startServer(options: ServerOptions) !ServerOpaquePointer {
 }
 ```
 
-Our Zig code is using its own allocator instead of one provided by Zigar, since we want to data 
+Our Zig code is using its own allocator instead of one provided by Zigar, since we want to data
 to stay in the same place and not get moved around by JavaScript's garbage collector.
 
-We're also going to add `stopServer()`, which tells the server thread to shut down and then 
+We're also going to add `stopServer()`, which tells the server thread to shut down and then
 deallocate memory allocated for it:
 ```zig
 pub fn stopServer(opaque_ptr: ServerOpaquePointer) void {
@@ -230,7 +230,7 @@ pub fn stopServer(opaque_ptr: ServerOpaquePointer) void {
 ```
 
 Since `startServer()` will no longer block when we call it, we need to modify our JavaScript code
-to keep Node from exiting. For this purpose we'll use 
+to keep Node from exiting. For this purpose we'll use
 [readline](https://nodejs.org/api/readline.html):
 ```js
 import readline from 'readline/promises';
@@ -249,8 +249,10 @@ rl.close();
 stopServer(server);
 ```
 
-Our server will continue to serve "Hello world" to clients until we type "quit" into the 
-terminal.
+Our server will continue to serve "Hello world" to clients until we type "quit" into the
+terminal:
+
+![Terminal window](images/node-http-console-1.png)
 
 Now that we have our server thread working, we can make our server create a number of them:
 ```zig
@@ -292,8 +294,8 @@ const Server = struct {
 };
 ```
 
-We change the opaque pointer so it points to a `Server` struct instead. We also `thread_count` to
-the `ServerOptions` struct:
+We change the opaque pointer so it points to a `Server` struct instead. We also add `thread_count`
+to the `ServerOptions` struct:
 ```zig
 const ServerOpaquePointer = *align(@alignOf(Server)) ServerOpaque;
 const ServerOptions = struct {
@@ -329,7 +331,7 @@ In `index.js`, we set the thread count to 8:
 const server = startServer({ ip: '127.0.0.1', port: 8080, thread_count: 8 });
 ```
 
-That's it! Now we have a multi-threaded HTTP server. It's admittedly totally useless. We'll make 
+That's it! Now we have a multi-threaded HTTP server. It's admittedly totally useless. We'll make
 our example a little more realistic by fetching different text from a hash table. Here's the struct
 that will be shared among all threads:
 ```zig
@@ -373,6 +375,7 @@ const ServerStorage = struct {
         const key = try self.allocator.dupe(u8, uri);
         errdefer self.allocator.free(key);
         const value = try self.allocator.dupe(u8, text);
+        errdefer self.allocator.free(value);
         // prevent reading until operation finishes
         _ = self.writer_count.store(1, .release);
         while (true) {
@@ -392,7 +395,7 @@ const ServerStorage = struct {
 };
 ```
 
-The above code might look somewhat obtuse. It's basically a hash table protected by a read-write 
+The above code might look somewhat obtuse. It's basically a hash table protected by a read-write
 lock. We'll create one copy of it and distribute it to the server threads:
 
 ```zig
@@ -446,7 +449,7 @@ const ServerThread = struct {
     }
 ```
 
-We use the opportunity to add `request_count` as well. We increment the field 
+We use the opportunity to add `request_count` as well. We increment the field
 in `handleRequest()`, which now obtains contents from `ServerStorage`:
 ```zig
     fn handleRequest(self: *@This(), request: *std.http.Server.Request) !void {
@@ -504,7 +507,7 @@ And add a function to `Server`:
     }
 ```
 
-And `ServerThread`:  
+And `ServerThread`:
 ```zig
     pub fn getStats(self: *const @This()) ServerThreadStats {
         return .{ .request_count = self.request_count };
@@ -536,14 +539,19 @@ rl.close();
 stopServer(server);
 ```
 
-When we run the server now, it'll start out with no contents at all. We have to use the 
+When we run the server now, it'll start out with no contents at all. We have to use the
 `add` command to place some text at a particular URI:
 
-![Terminal window](images/node-http-console.png)
+![Terminal window](images/node-http-console-2.png)
 
 After that we'll be able to access it through a browser:
 
 ![Browser window](images/node-http-browser.png)
+
+Getting stats from the server:
+
+![Terminal window](images/node-http-console-3.png)
+
 
 ## Configuring the app for deployment
 
@@ -554,7 +562,7 @@ First change the import statement so it loads a Zigar module instead of a Zig fi
 import { getServerStats, startServer, stopServer, storeText } from '../lib/server.zigar';
 ```
 
-Then create `node-zigar.config.json`, mapping the module to the correct source file, at 
+Then create `node-zigar.config.json`, mapping the module to the correct source file, at
 the same declaring the platforms you intend to support:
 
 ```json
@@ -581,21 +589,22 @@ npx node-zigar build
 If you have Docker installed, run the following command to test the server in a cloud environment:
 
 ```
-docker run --rm -v ./:/test -w /test -p 3000 node:alpine npm run start
+docker run --rm -it -v ./:/test -w /test --net=host node:alpine npm run start
 ```
 
 ## Conclusion
 
-While reading this text the question might have crossed your mind: "What's the purpose of all 
+While reading this text the question might have crossed your mind: "What's the purpose of all
 this?" Node.js provides a full-featured HTTP server, after all. While the performance of JavaScript
-code is generally comparable to that of native code (thanks to Just-in-Time compilation), its 
-reliance on garbage collection means that memory footprint of the server can become very high when 
+code is generally comparable to that of native code (thanks to Just-in-Time compilation), its
+reliance on garbage collection means that memory footprint of the server can become very high when
 it's under heavy load. Garbage collection also makes response time inconsistent. For this and other
-reasons Node applications generally would generally sit behind something like Nginx in a production environment. The idea of this example is that perhaps we can replace the external web server with 
-one that runs within Node itself.
+reasons Node applications generally would generally sit behind a reverse-proxy like Nginx in a
+production environment. The idea of this example is that perhaps we can replace the external web
+server with one that runs within Node itself.
 
-The server presented here is, of course, merely a proof-of-concept. My hope is that it'll be the 
-starting point for a full-featured module, capable of handling the needs of actual Node 
-applications. 
+The server presented here is, of course, merely a proof-of-concept. My hope is that it'll be the
+starting point for a full-featured module, capable of handling the needs of actual Node
+applications.
 
 As always, comments are welcomed. Please make use of the discussion forum provided by GitHub.

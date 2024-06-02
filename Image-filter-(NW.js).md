@@ -804,8 +804,8 @@ Now it's just a matter of inserting a call into `applyFilter`:
       dstCTX.putImageData(dstImageData, 0, 0);
 ```
 
-That's it! When you start the app again, it'll freeze for a minute or so as the Zig code gets
-compiled in the background. Then you should see this:
+That's it! When you start the app again, , a message will appear informing you that the Node-API
+addon and the module "sepia" are being built. After a minute or so you should see this:
 
 ![Mint Linux](images/nw-filter-after.png)
 
@@ -855,9 +855,9 @@ You can find the complete source code for this example
 ## Conclusion
 
 One of the key advantages that NW.js has over Electron is how UI code and "backend" code
-are housed in the same process. There's is no need to transfer data from one side to another.
-This makes this example significantly simplier than the
-[Electron counterpart](Image-filter-(Electron)). Deployment of Electron apps is far simplier
+are housed in the same thread. There's is no need to transfer data from one side to another.
+This makes this example significantly simpler than the
+[Electron counterpart](Image-filter-(Electron)). Deployment of Electron apps is far easier
 though. Overall, it might still be a more attractive platform.
 
 The image filter employed for this example is very rudimentary. Check out
