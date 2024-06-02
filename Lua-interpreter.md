@@ -205,7 +205,7 @@ function App() {
       }
       setOutput(lines.join('\n') + '\n')
     })
-    return () => window.electron.ipcRenderer.removeAllListeners('log');
+    return () => window.electron.ipcRenderer.removeAllListeners('log')
   }, [])
   const onRunClick = useCallback(evt => window.electron.ipcRenderer.send('run', code), [ code ])
   const onCodeChange = useCallback(evt => setCode(evt.target.value), [])
@@ -226,8 +226,8 @@ function App() {
 export default App
 ```
 
-Our UI is basically two textareas and a button. When the component mounts, we listen for the 'log'
-event from the backend. When the button is clicked, we send the 'run` event to the backend.
+Our UI is basically two textareas and a button. When the component mounts, we listen for the `log`
+event from the backend. When the button is clicked, we send the `run` event to the backend.
 
 We still need CSS classes for our UI. Open `src/renderer/src/assets/main.css` and replace its
 content with the following:
@@ -315,7 +315,7 @@ const { __zigar, createLua, freeLua, runLuaCode } = require('../lib/lua.zigar')
 ```
 
 Since our app is running from the `out/main` sub-directory, we need to put our library files
-in `out/lib`. So this is the `node-zigar.config.json` we need:
+in `out/lib`. This is the `node-zigar.config.json` we need:
 ```json
 {
   "optimize": "ReleaseSmall",
@@ -366,6 +366,14 @@ the `arch` variable in the package name:
 nsis:
   artifactName: ${name}-${version}-${arch}-setup.${ext}
 ```
+```yaml
+dmg:
+  artifactName: ${name}-${version}-${arch}.${ext}
+```
+```yaml
+appImage:
+  artifactName: ${name}-${version}-${arch}.${ext}
+```
 
 To build for Linux, run the following commands:
 ```sh
@@ -390,12 +398,12 @@ npm run build:mac --arm64
 
 ![Example running on Mac OS](images/electron-lua-macos.png)
 
-You can only build a DMG install package on a Mac.
+Note: You can only create a DMG install package on a Mac.
 
 ## Conclusion
 
 Zig's package manager makes it incredibly easy to make use of C libraries. While this example
-ultimately relies on [Lua C API](https://www.lua.org/manual/5.4/manual.html#4), at no point
+ultimately relies on the [Lua C API](https://www.lua.org/manual/5.4/manual.html#4), at no point
 did you need to think about it. There was no autoconf script to run. You didn't need to build
 any static library. All you had to do is ask Zig to fetch the module from the right URL.
 Work done by the maintainer of [ziglua](https://github.com/natecraddock/ziglua#readme)

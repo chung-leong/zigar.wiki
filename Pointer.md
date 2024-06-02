@@ -1,5 +1,5 @@
-A **pointer** is a variable that points to other variables. It holds a memory address. It also 
-holds a length if it's a [slice pointer](https://ziglang.org/documentation/master/#Slices). 
+A **pointer** is a variable that points to other variables. It holds a memory address. It also
+holds a length if it's a [slice pointer](https://ziglang.org/documentation/master/#Slices).
 
 ## Auto-deferenecing
 
@@ -34,8 +34,8 @@ console.log(module.b.child.number1, module.b.child.number2);
 console.log(module.b.pointer.number1, module.b.pointer.number2);
 ```
 
-In the example above, `child` is a struct in `StructB` itself while `pointer` points to a struct 
-sitting outside. The manner of access is the same for both. 
+In the example above, `child` is a struct in `StructB` itself while `pointer` points to a struct
+sitting outside. The manner of access is the same for both.
 
 Assignment works the same way:
 ```js
@@ -74,7 +74,7 @@ pointer-example-1.StructA{ .number1 = 1, .number2 = 2 }
 ```
 
 While the assignment to `child` altered the struct, the assignment to `pointer` actually changed
-the pointer's target to a new instance of `StructA`, created automatically by Zigar when it detected that 
+the pointer's target to a new instance of `StructA`, created automatically by Zigar when it detected that
 the object given isn't an instance of `StructA`. It's equivalentt to doing the following:
 
 ```js
@@ -83,7 +83,7 @@ module.b.pointer = new StructA({ number1: 123, number2: 456 });
 
 ## Explicitly dereferencing
 
-In order to modify the target of a pointer as a whole, you'd need to explicitly deference the 
+In order to modify the target of a pointer as a whole, you'd need to explicitly deference the
 pointer:
 ```js
 import module from './pointer-example-1.zig';
@@ -99,8 +99,8 @@ b.pointer.* = .{ .number1 = 123, .number2 = 456 };
 a.print();
 ```
 
-In both cases we're accessing '*`. JavaScript doesn't allow asterisk as a name so we need to 
-use the bracket operator. 
+In both cases we're accessing '*`. JavaScript doesn't allow asterisk as a name so we need to
+use the bracket operator.
 
 Explicity dereferencing is also required when the pointer target is a primitive like integers:
 ```zig
@@ -122,7 +122,7 @@ console.log(module.int);
 555
 ```
 
-You can see once again here how assignment to a pointer changes its target (`int` was not set to 
+You can see once again here how assignment to a pointer changes its target (`int` was not set to
 42).
 
 Certain operations that use
@@ -198,8 +198,8 @@ printDirectoryTree({
     name: 'root',
     entries: [
         { file: { name: 'README', data: 'Hello world' } },
-        {   
-            dir: { 
+        {
+            dir: {
                 name: 'images',
                 entries: [
                     { file: { name: 'cat.jpg', data: catImgData } },
@@ -207,7 +207,7 @@ printDirectoryTree({
                 ]
             }
         },
-        { 
+        {
             dir: {
                 name: 'src',
                 entries: [
@@ -230,18 +230,18 @@ root/
     empty/
 ```
 
-As you can see in the JavaScript code above, you don't need to worry about creating the point 
-targets at all. Zigar handle this for you. First it autovivificate a `Directory` struct expected by 
-`printDirectoryTree`, then it autovivificates a slice of `DirectoryEntry` with three items. 
+As you can see in the JavaScript code above, you don't need to worry about creating the pointer
+targets at all. Zigar handles this for you. First it autovivificate a `Directory` struct expected
+by `printDirectoryTree`, then it autovivificates a slice of `DirectoryEntry` with three items.
 These items are in term autovivificated, first a `File` struct, then two `Directory` structs. For
 each of these a slice of `u8` is autovivificated using the name given.
 
 Basically, you can treat a pointer to a struct (or any type) as though it's a struct. Just supply
-the correct initializers. 
+the correct initializers.
 
 ## Auto-casting
 
-In the previous section's example, both a string and an `ArrayBuffer` were used as `data` for a 
+In the previous section's example, both a string and an `ArrayBuffer` were used as `data` for a
 `File` struct:
 
 ```js
@@ -253,9 +253,9 @@ const catImgData = new ArrayBuffer(8000);
                     { file: { name: 'cat.jpg', data: catImgData } },
 ```
 
-In the first case, auto-vification was trigged. In the second case, something else happened 
-instead: auto-casting. The bytes in `catImgData` were interpreted as a slice of `u8`. No copying 
-occurred. The `[]const data` pointer ended up pointing directly to `catImgData`. Had the function 
+In the first case, auto-vification was trigged. In the second case, something else happened
+instead: auto-casting. The bytes in `catImgData` were interpreted as a slice of `u8`. No copying
+occurred. The `[]const data` pointer ended up pointing directly to `catImgData`. Had the function
 made changes through this pointer, they would show up in `catImgData`.
 
 Let us look at a different example where we have a non-const pointer argument:
@@ -310,7 +310,7 @@ and vectors (e.g. `[][4]i32`, `[]@Vector(4, f32)`).
 
 If you pass an incompatible array, auto-vivification would occur. A object with its own memory gets
 created and its content filled with values from the given array. It is then passed to the function,
-gets modified, and is tossed out immediately. As that's unlikely the desired behavior, Zigar will 
+gets modified, and is tossed out immediately. As that's unlikely the desired behavior, Zigar will
 issue a warning when that happens:
 ```js
 import { setI8 } from './pointer-example-4.zig';
@@ -327,7 +327,7 @@ Uint8Array(5) [ 0, 0, 0, 0, 0 ]
 ## Explicit casting
 
 Pointers to structs require explicit casting:
-```zig 
+```zig
 const std = @import("std");
 
 pub const Point = extern struct { x: f64, y: f64 };
@@ -362,10 +362,10 @@ printPoint(Point(view));
 
 ## Many-item and C pointers
 
-Data structures pointed to by [C pointers](https://ziglang.org/documentation/master/#C-Pointers) 
-and [many-item pointers](https://ziglang.org/documentation/master/#toc-Pointers) lacking 
-[sentinel values](https://ziglang.org/documentation/master/#Sentinel-Terminated-Pointers) are not 
-accessible in JavaScript. Zigar simply has no way of determining the correct memory range. For 
+Data structures pointed to by [C pointers](https://ziglang.org/documentation/master/#C-Pointers)
+and [many-item pointers](https://ziglang.org/documentation/master/#toc-Pointers) lacking
+[sentinel values](https://ziglang.org/documentation/master/#Sentinel-Terminated-Pointers) are not
+accessible in JavaScript. Zigar simply has no way of determining the correct memory range. For
 this reason these pointers are treated as zero-length slices:
 ```zig
 var numbers = [_]u32{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 88 };

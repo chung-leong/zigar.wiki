@@ -1,18 +1,17 @@
 A function written in Zig can be made available for use in JavaScript provided that it does not:
 
-* accept any comptime argument 
+* accept any comptime argument
 * accept `anytype` as an argument
 * accept a function pointer as an argument
 * return a data type that only exists in comptime
 * return a function pointer
-* return [`noreturn`](No-return)
 
 Naturally, the function would need to be made public using the `pub` keyword.
 
 ## Memory allocator
 
-A function that accepts 
-[`std.mem.Allocator`](https://ziglang.org/documentation/master/std/#std.mem.Allocator) will 
+A function that accepts
+[`std.mem.Allocator`](https://ziglang.org/documentation/master/std/#std.mem.Allocator) will
 automatically get one from Zigar. On the JavaScript side, it will end up with one fewer arguments:
 ```zig
 const std = @import("std");
@@ -30,16 +29,16 @@ console.log(toUpperCase('Hello world').string);
 HELLO WORLD
 ```
 
-The allocator given is only valid in for the duration of the call. Code that saves a copy of the 
-allocator will likely crash when it tries to use it again. Memory from the allocator comes from 
-the JavaScript language engine, which employs 
-[garbage collection](https://developer.mozilla.org/en-US/docs/Glossary/Garbage_collection). There 
+The allocator given is only valid in for the duration of the call. Code that saves a copy of the
+allocator will likely crash when it tries to use it again. Memory from the allocator comes from
+the JavaScript language engine, which employs
+[garbage collection](https://developer.mozilla.org/en-US/docs/Glossary/Garbage_collection). There
 is never a need to manually free up memory.
 
 ## Struct methods
 
-A function defined within a struct that accepts an instance of the struct itself as the first 
-argument can be invoked in JavaScript in the manner of an 
+A function defined within a struct that accepts an instance of the struct itself as the first
+argument can be invoked in JavaScript in the manner of an
 [instance method](https://developer.mozilla.org/en-US/docs/Glossary/Method):
 ```zig
 pub const Rectangle = struct {
@@ -63,7 +62,7 @@ console.log(rect.size());
 200
 ```
 
-At the same time, it can be invoked like a 
+At the same time, it can be invoked like a
 [static method](https://developer.mozilla.org/en-US/docs/Glossary/Method):
 
 ```js
@@ -104,7 +103,7 @@ console.log(Rectangle.size({ left: 5, right: 10, width: 30, height: 15 }));
 
 ## Function pointer
 
-Zigar currently does not support function pointers. 
+Zigar currently does not support function pointers.
 
 ---
 [Error union](Error-union)

@@ -1,8 +1,8 @@
-Zigar uses a special `build.zig` when compiling your Zig files. There are occasions when you might
-to customize the build settings. For instance, when you're employing third-party packages. 
+Zigar uses its built-in `build.zig` when compiling your Zig files. There are occasions when you
+might to customize the build settings. For instance, when you're employing third-party packages.
 
-Copy and paste the following code into a `build.zig` in the same directory as your Zig module 
-(potentially alongside a `build.zig.zon`) and make the necessary changes: 
+Copy and paste the following code into a `build.zig` in the same directory as your Zig module
+(potentially alongside a `build.zig.zon`) and make the necessary changes:
 
 ```zig
 const std = @import("std");
@@ -58,9 +58,9 @@ Place dependent packages in the `imports` tuple. Example:
 
 ## Adding a C source file
 
-Call 
+Call
 [`addIncludePath`](https://ziglang.org/documentation/master/std/#std.Build.Step.Compile.addIncludePath)
-to add directories holding expected header files. Call 
+to add directories holding expected header files. Call
 [`addCSourceFile`](https://ziglang.org/documentation/master/std/#std.Build.Step.Compile.addCSourceFile)
 to add the source file itself.
 
@@ -94,7 +94,7 @@ The full path to the Zig file specified in the import statement (directly or ind
 
 ### module_dir
 
-The full path to the parent directory of `module_path`. 
+The full path to the parent directory of `module_path`.
 
 ### stub_path
 
@@ -102,8 +102,8 @@ The full path to the Zigar module entry point.
 
 ### use_libc
 
-Whether the C standard library should be linked in. Corresponds to the 
-[`useLibc`](Configuration#uselibc) configuration option. Relevant only for compilation to WASM. 
+Whether the C standard library should be linked in. Corresponds to the
+[`useLibc`](Configuration#uselibc) configuration option. Relevant only for compilation to WASM.
 Always `true` for node-zigar.
 
 ### is_wasm

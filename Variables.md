@@ -1,5 +1,5 @@
-Variables declared in a Zig module are accessible in JavaScript provided they're public. Unlike 
-constants, variables cannot be imported individually. You must access them through the module, 
+Variables declared in a Zig module are accessible in JavaScript provided they're public. Unlike
+constants, variables cannot be imported individually. You must access them through the module,
 represented by the default export:
 ```zig
 const std = @import("std");
@@ -31,7 +31,7 @@ Zig variables are stored in a separate memory space. On platforms that do not pe
 of external buffers (namely Electron), variables are not accessible.
 
 A pointer that exist in this memory space can only point to objects living in the same space. It
-cannot point to an object in JavaScript memory, whose address can change over time. An error would 
+cannot point to an object in JavaScript memory, whose address can change over time. An error would
 occur if you attempt to assign such an object to a pointer variable in a module:
 ```zig
 const std = @import("std");
@@ -80,7 +80,7 @@ nobody (none)
 batman72 (vigilante)
 ```
 
-When the object is created through [auto-vivification](Pointer#auto-vivification), Zigar will 
+When the object is created through [auto-vivification](Pointer#auto-vivification), Zigar will
 automatically select the right memory:
 ```js
 import module, { printCurrentUser } from './variable-example-2.zig';
@@ -94,8 +94,7 @@ nobody (none)
 joker1999 (clown)
 ```
 
-Zigar does not automatically free memory allocated in this manner. If the pointer can be 
-overwritten later, you would have to manually free the current object:
+Zigar does not automatically free memory allocated in this manner. When overwritting a pointer, you need have to manually free what it points to first:
 ```js
 import module, { printCurrentUser } from './variable-example-2.zig';
 

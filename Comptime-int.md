@@ -1,4 +1,4 @@
-**comptime int** is the type for integer literals in the Zig language.
+**Comptime int** is the type for integer literals in the Zig language.
 
 ```zig
 pub const width = 4;

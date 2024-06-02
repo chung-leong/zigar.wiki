@@ -1,6 +1,6 @@
-**Error sets** are used by Zig functions to indicate they've failed to perform an operation for one 
-reason or another. They are like [enums](Enum), unique integers with assigned meanings. In 
-JavaScript, they are represented as unique 
+**Error sets** are used by Zig functions to indicate they've failed to perform an operation for one
+reason or another. They are like [enums](Enum), unique integers with assigned meanings. In
+JavaScript, they are represented as unique
 [`Error`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error)
 objects. Typically they form part of an [error union](Error-union) returned by a function:
 
@@ -39,8 +39,8 @@ Out of memory
 true
 ```
 
-Errors with the same name are represented by the same error object. They can appear in multiple 
-error sets. Error objects are not instances of the error set class containing them 
+Errors with the same name are represented by the same error object. They can appear in multiple
+error sets. Error objects are not instances of the error set class containing them
 (unlike enum items):
 
 ```js
@@ -66,7 +66,7 @@ for (let i = 1; i <= 3; i++) {
     fail(i);
   } catch (err) {
     console.log(`${err.message}: ${err in AllocationError}`);
-  }   
+  }
 }
 ```
 ```
@@ -75,7 +75,7 @@ Out of memory: true
 File not found: false
 ```
 
-As you can see in the example above, Zigar automatically derive error messages by inserting spaces 
+As you can see in the example above, Zigar automatically derive error messages by inserting spaces
 between words of names in snake_case and camelCase.
 
 ## Error casting
@@ -91,10 +91,10 @@ console.log(Number(FileOpenError.file_not_found));
 console.log(Number(AllocationError.out_of_memory));
 ```
 ```
-47
-48
-49
-48
+28
+29
+30
+29
 ```
 
 Note how `FileOpenError.out_of_memory` and `AllocationError.out_of_memory` give us the same number.
@@ -128,9 +128,9 @@ console.log(FileOpenError('access_denied'));
 console.log(FileOpenError(42));
 ```
 ```
-[ZigError: Access denied] { number: 47 }
-[ZigError: Access denied] { number: 47 }
-[ZigError: Access denied] { number: 47 }
+[ZigError: Access denied] { number: 28 }
+[ZigError: Access denied] { number: 28 }
+[ZigError: Access denied] { number: 28 }
 undefined
 ```
 
@@ -138,9 +138,9 @@ undefined
 
 ## JSON output
 
-Calling 
+Calling
 [`JSON.stringify()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
-on a Zig error object would yield a string formatted in a manner commonly used by web 
+on a Zig error object would yield a string formatted in a manner commonly used by web
 applications:
 
 ```js
@@ -164,7 +164,7 @@ import { FileOpenError } from './error-set-example-1.zig';
 console.log(FileOpenError(JSON.parse('{"error":"File not found"}')));
 ```
 ```
-[ZigError: File not found] { number: 49 }
+[ZigError: File not found] { number: 30 }
 ```
 
 ## anyerror
@@ -205,7 +205,7 @@ Did not know how to use a condom
 Hung out with clifford banes
 ```
 
-Note that making `anyerror` public does not make all errors public. If you have a function that 
+Note that making `anyerror` public does not make all errors public. If you have a function that
 explicitly returns an error union with `anyerror`, it's possible that Zigar would receive an error
 number that it knows nothing about:
 
@@ -226,10 +226,10 @@ try {
 }
 ```
 ```
-Error number does not corresponds to any error in error set anyerror: 108
+Error number does not corresponds to any error in error set anyerror: 37
 ```
 
-If you simply leave out the error set type and let the compiler infer the type, that type would 
+If you simply leave out the error set type and let the compiler infer the type, that type would
 be made public implicitly and thus visible to Zigar:
 
 ```zig

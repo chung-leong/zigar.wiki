@@ -1,21 +1,18 @@
 **noreturn** is not a real type in Zig, as it's logically impossible to create an actual instance.
-It is used to indicate that a function never returns. Such functions are ignored by Zigar.
+It is used to indicate that a function never returns.
+[`std.process.exit()`](https://ziglang.org/documentation/master/std/#std.process.exit) for example:
 
 ```zig
-pub fn panic() noreturn {
-    @panic("Wife discovered porn collection");
-}
+const std = @import("std");
+
+pub const exit = std.process.exit;
 ```
 ```js
-import { panic } from './noreturn-example-1.zig';
+import { exit } from './noreturn-example-1.zig';
 
-console.log(panic);
+exit(0);
 ```
-```
-import module from './noreturn-example-1.zig';
 
-console.log(module.panic);
-```
-```
-undefined
-```
+When the above code is used in Node.js, calling `quit()` would terminate the program. When it's
+used in the browser, nothing happens if the exit code is zero. An error is thrown if the exit code
+is not zero.
