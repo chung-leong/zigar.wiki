@@ -209,7 +209,7 @@ module.exports = {
   packagerConfig: {
     /* ... */
     ignore: [
-      /\/zig(\/|$)/,
+      /\/(zig|\.?zig-cache|\.?zigar-cache)(\/|$)/,
       /\/node-zigar\.config\.json$/,
     ],
   },

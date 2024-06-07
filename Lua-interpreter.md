@@ -347,6 +347,7 @@ section:
 files:
   #  ...
   - '!zig/*'
+  - '!zig-cache/*'
   - '!node-zigar.config.json'
 ```
 
