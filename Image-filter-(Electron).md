@@ -905,7 +905,7 @@ module.exports = {
       unpack: '*.{dll,dylib,so}',
     },
     ignore: [
-      /\/(zig|zig-cache|zigar-cache)(\/|$)/,
+      /\/zig(\/|$)/,
       /\/node-zigar\.config\.json$/,
     ],
   },

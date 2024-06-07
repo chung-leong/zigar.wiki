@@ -174,7 +174,7 @@ provide a .zig path to `require()` or `import()` (instead of a .zigar module pat
 
 **Default:**
 
-`${process.cwd()}/zigar-cache`
+`${process.cwd()}/.zigar-cache`
 
 ## sourceFiles
 

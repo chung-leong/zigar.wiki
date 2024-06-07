@@ -85,11 +85,11 @@ Hello world!
 ## Configuring the app for deployment
 
 When you use `require` on a Zig file, node-zigar will place the resultant library file at a temporary
-location. At the root level of the app you will notice a `zigar-cache` sub-directory with the
+location. At the root level of the app you will notice a `.zigar-cache` sub-directory with the
 following structure:
 
 ```
-📁 zigar-cache
+📁 .zigar-cache
   📁 zig-34cc0bd0
     📁 Debug
       📁 hello.zigar

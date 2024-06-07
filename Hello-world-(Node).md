@@ -121,10 +121,10 @@ npm run start:async
 
 When you use `import` or `require` on a Zig file, node-zigar will save the resulting
 shared library file to a temporary location. At the root level of the app you will
-notice a `zigar-cache` sub-directory with the following structure:
+notice a `.zigar-cache` sub-directory with the following structure:
 
 ```
-📁 zigar-cache
+📁 .zigar-cache
   📁 zig-6c2c904
     📁 Debug
       📁 hello.zigar
