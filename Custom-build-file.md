@@ -13,16 +13,16 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const lib = b.addSharedLibrary(.{
         .name = cfg.module_name,
-        .root_source_file = .{ .path = cfg.stub_path },
+        .root_source_file = .{ .cwd_relative = cfg.stub_path },
         .target = target,
         .optimize = optimize,
     });
     const imports = .{};
     const mod = b.createModule(.{
-        .root_source_file = .{ .path = cfg.module_path },
+        .root_source_file = .{ .cwd_relative = cfg.module_path },
         .imports = &imports,
     });
-    mod.addIncludePath(.{ .path = cfg.module_dir });
+    mod.addIncludePath(.{ .cwd_relative = cfg.module_dir });
     lib.root_module.addImport("module", mod);
     if (cfg.is_wasm) {
         // WASM needs to be compiled as exe

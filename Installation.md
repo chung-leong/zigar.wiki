@@ -11,10 +11,10 @@ After you have installed ZVM, run the following command in a terminal window to 
 version of Zig:
 
 ```sh
-zvm install -D=zls 0.12.0
+zvm install -D=zls 0.13.0
 ```
 
-Zigar 0.12.0 is designed to work with version 0.12.0 of the Zig compiler. If you want to use the
+Zigar 0.13.0 is designed to work with version 0.13.0 of the Zig compiler. If you want to use the
 latest feature set offered by the language, install the development version with the following
 command:
 
@@ -30,7 +30,7 @@ When you're finished, run the following to verify that the compiler is available
 zig version
 ```
 ```
-0.12.0
+0.13.0
 ```
 
 ## Zig in web applications
