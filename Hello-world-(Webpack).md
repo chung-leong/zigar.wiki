@@ -81,7 +81,7 @@ And finally `index.html`:
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebPack + React + Zigar</title>
+    <title>Webpack + React + Zigar</title>
   </head>
   <body>
     <div id="root"></div>
@@ -185,9 +185,9 @@ You can find the complete source code for this example
 ## Conclusion
 
 You have just learned how you can easily make use of
-[WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) in your WebPack project with
+[WebAssembly](https://developer.mozilla.org/en-US/docs/WebAssembly) in your Webpack project with
 the help of Zig and Zigar. The app we built in this example doesn't do anything. Our code will do
 something more useful in the next example.
 
 ---
-[SHA1 digest example](SHA1-digest-(WebPack))
+[SHA1 digest example](SHA1-digest-(Webpack))

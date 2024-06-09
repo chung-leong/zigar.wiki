@@ -79,7 +79,7 @@ And finally `index.html`:
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebPack + React + Zigar</title>
+    <title>Webpack + React + Zigar</title>
   </head>
   <body>
     <div id="root"></div>
@@ -182,4 +182,4 @@ function involved will take more complicated arguments and return something comp
 well.
 
 ---
-[Image filter sample](Image-filter-(WebPack))
+[Image filter sample](Image-filter-(Webpack))
