@@ -55,12 +55,12 @@ Create an empty `build.zig`:
 touch build.zig
 ```
 
-Enter "zig fetch --save " then paste the copied URL:
+Enter "zig fetch --save " then paste the copied URL and press ENTER:
 ```
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.zip
 ```
 
-Replace the `.zip` extension with `.tar.gz` then press ENTER.
+If you're still using Zig 0.12.0, you would need to replace the `.zip` extension with `.tar.gz`:
 ```
 zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.tar.gz
 ```
