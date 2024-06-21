@@ -25,7 +25,7 @@ We'll then add the node-zigar module:
 ```sh
 cd lua
 npm install
-npm install --save node-zigar
+npm install node-zigar
 ```
 
 After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig package that
@@ -34,15 +34,15 @@ you'll need to obtain ziglua from the source. First, go to the
 [project's Github page](https://github.com/natecraddock/ziglua). Click on the SHA of the last
 commit:
 
-![Github - Ziglua](images/github-ziglua-page-1.png)
+![Github - ziglua](images/github-ziglua-page-1.png)
 
 Then click the "Browse files" button:
 
-![Github - Ziglua](images/github-ziglua-page-2.png)
+![Github - ziglua](images/github-ziglua-page-2.png)
 
 Then click the "Code" button, right-click on "Download ZIP", and select "Copy link address":
 
-![Github - Ziglua](images/github-ziglua-page-3.png)
+![Github - ziglua](images/github-ziglua-page-3.png)
 
 Go back to the terminal, create the sub-directory `zig`, and cd to it:
 ```sh
@@ -76,7 +76,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const lib = b.addSharedLibrary(.{
         .name = cfg.module_name,
-        .root_source_file = .{ .path = cfg.stub_path },
+        .root_source_file = .{ .cwd_relative = cfg.stub_path },
         .target = target,
         .optimize = optimize,
     });
@@ -87,10 +87,12 @@ pub fn build(b: *std.Build) void {
     const imports = .{
         .{ .name = "ziglua", .module = ziglua.module("ziglua") },
     };
-    lib.root_module.addImport("module", b.createModule(.{
-        .root_source_file = .{ .path = cfg.module_path },
+    const mod = b.createModule(.{
+        .root_source_file = .{ .cwd_relative = cfg.module_path },
         .imports = &imports,
-    }));
+    });
+    mod.addIncludePath(.{ .cwd_relative = cfg.module_dir });
+    lib.root_module.addImport("module", mod);
     if (cfg.use_libc) {
         lib.linkLibC();
     }
