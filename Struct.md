@@ -1,8 +1,8 @@
 In the Zig language, a **struct** is a composite data type that hold multiple variables
-(referred to as "fields"). It's analogous to 
+(referred to as "fields"). It's analogous to
 [object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object)
-in JavaScript. When a Zig struct is exported, it can be instantiated in JavaScript through its 
-constructor. The constructor would expect an object containing initial values for its fields. 
+in JavaScript. When a Zig struct is exported, it can be instantiated in JavaScript through its
+constructor. The constructor would expect an object containing initial values for its fields.
 Initializers can be omitted for fields with default values.
 
 ```zig
@@ -36,7 +36,7 @@ null
 -1n
 ```
 
-Analogous to the syntax of Zig, you can assign an object literal to a struct field: 
+Analogous to the syntax of Zig, you can assign an object literal to a struct field:
 
 ```zig
 const std = @import("std");
@@ -121,12 +121,12 @@ User.print({
 
 ## Iterating through struct fields
 
-Struct fields are non-enumerable. Passing a struct to 
-[Object.keys()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) 
-or 
-[Object.entries()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) 
-would produce an empty array. If you need to loop through a struct's fields programmatically, use 
-its iterator. It returns key-value pairs in a fashion similar to that of 
+Struct fields are non-enumerable. Passing a struct to
+[Object.keys()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys)
+or
+[Object.entries()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries)
+would produce an empty array. If you need to loop through a struct's fields programmatically, use
+its iterator. It returns key-value pairs in a fashion similar to that of
 [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/@@iterator).
 
 ```zig
@@ -161,10 +161,13 @@ code = 200
 bytes = [object [8]u8]
 ```
 
+The behavior is different when a `next` function is present. The struct itself would be treated as
+an [iterator](Iterator) in that case.
+
 ## Extern struct
 
-An **extern struct** differs from a regular struct in that it has a well-defined memory layout. 
-Individual fields are placed where programs written in the 
+An **extern struct** differs from a regular struct in that it has a well-defined memory layout.
+Individual fields are placed where programs written in the
 [C language](https://en.wikipedia.org/wiki/C_(programming_language)) expect them to be. Consider
 the following code:
 ```zig
@@ -201,18 +204,18 @@ Regular (wrong):
 ```
 
 The Zig compiler places `small_int` of `ExternStruct` at offset 0 because that's how a C compiler
-would do it. `big_int` get placed at offset 8 because `i64` has an alignment of 8 and 8 is the 
-nearest position. 
+would do it. `big_int` get placed at offset 8 because `i64` has an alignment of 8 and 8 is the
+nearest position.
 
 For `RegularStruct`, the Zig compiler follows its own approach, which is to place fields requiring
 larger alignment further up front. `big_int` therefore ends up at offset 0 while `small_int` gets
-offset 8. 
+offset 8.
 
-Extern struct is generally what you need when dealing with binary data stored in a file. 
+Extern struct is generally what you need when dealing with binary data stored in a file.
 
 ## Packed struct
 
-A **packed struct** is commonly used when a struct contains mostly boolean variables: 
+A **packed struct** is commonly used when a struct contains mostly boolean variables:
 ```zig
 pub const PackedStruct = packed struct {
     state_a: bool = false,
@@ -270,7 +273,7 @@ console.log(reg_struct.dataView.byteLength);
 
 A `bool` only really needs a single bit in order to represent true/false. A full byte is typically
 used however. This is why `reg_struct.dataView.byteLength` gives us 7. Meanwhile, `pac_struct` is
-able to keep the same information in just a single byte. 
+able to keep the same information in just a single byte.
 
 Zigar is designed to handle packed structs holding booleans and very small integers. It can do so
 in an efficient manner. It can handle pathological cases too:
@@ -291,10 +294,10 @@ console.log(weird_struct.valueOf());
 { state: false, number: 123456789000000n }
 ```
 
-The code above places a 128-bit integer a single bit from the beginning of the struct. No one in 
-his right mind would use such an arrangement. But as you can see, Zigar is still giving you the 
-expected result. The scenario that Zigar isn't capable of handling is where you place a complex 
-type like [struct](Struct) or [optional](Optional) into a packed union at a non-byte-aligned 
+The code above places a 128-bit integer a single bit from the beginning of the struct. No one in
+his right mind would use such an arrangement. But as you can see, Zigar is still giving you the
+expected result. The scenario that Zigar isn't capable of handling is where you place a complex
+type like [struct](Struct) or [optional](Optional) into a packed union at a non-byte-aligned
 position.
 
 ## Packed struct with backing integer
@@ -367,7 +370,7 @@ console.log(anonymous.valueOf());
 { hello: 123, world: 3.14, type: 'unknown' }
 ```
 
-The fields of an anonymous struct are all [comptime fields](Comptime-fields). These can hold 
+The fields of an anonymous struct are all [comptime fields](Comptime-fields). These can hold
 comptime-only types such as [enum literal](Enum-literal) (as seen in example above).
 
 ---
