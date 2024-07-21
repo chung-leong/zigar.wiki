@@ -594,3 +594,53 @@ const buffer = new PtrVoid('Cześć! Jak się masz?\n');
 fwrite(buffer, buffer.length, 1, f);
 fclose(f);
 ```
+
+`*anyopaque` can point to any Zig data object and any JavaScript object backed by an
+`ArrayBuffer`:
+
+```zig
+const std = @import("std");
+
+pub const Point = struct {
+    x: u32,
+    y: u32,
+};
+pub const Points = []Point;
+
+pub fn memset(ptr: *anyopaque, byte_count: usize, value: u8) void {
+    const bytes: [*]u8 = @ptrCast(ptr);
+    for (0..byte_count) |index| {
+        bytes[index] = value;
+    }
+}
+```
+```js
+import { __zigar, Points, Point, memset } from './anyopaque-pointer-example-3.zig';
+const { sizeOf } = __zigar;
+
+const point = new Point({ x: 0, y: 0 });
+memset(point, sizeOf(Point), 0xFF);
+console.log(point.valueOf());
+
+const points = new Points(8);
+memset(points, points.length * sizeOf(Point), 0xFF);
+console.log(points.valueOf());
+
+const ta = new Uint32Array(4);
+memset(ta, ta.length * 4, 0xFF);
+console.log(ta);
+```
+```
+{ x: 4294967295, y: 4294967295 }
+[
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 },
+  { x: 4294967295, y: 4294967295 }
+]
+Uint32Array(4) [ 4294967295, 4294967295, 4294967295, 4294967295 ]
+```
