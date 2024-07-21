@@ -360,28 +360,237 @@ printPoint(Point(view));
 (3, 4)
 ```
 
-## Many-item and C pointers
+## Resizing pointer target
 
-Data structures pointed to by [C pointers](https://ziglang.org/documentation/master/#C-Pointers)
-and [many-item pointers](https://ziglang.org/documentation/master/#toc-Pointers) lacking
-[sentinel values](https://ziglang.org/documentation/master/#Sentinel-Terminated-Pointers) are not
-accessible in JavaScript. Zigar simply has no way of determining the correct memory range. For
-this reason these pointers are treated as zero-length slices:
+You can change the length of a slice pointer:
+
 ```zig
-var numbers = [_]u32{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 88 };
-pub var ptr1: [*]u32 = &numbers;
-pub var ptr2: [*c]u32 = &numbers;
-pub var ptr3: [*:88]u32 = @ptrCast(&numbers);
+var numbers = [_]u32{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+pub const ptr: []u32 = &numbers;
+```
+```
+import { ptr } from './pointer-example-6.zig';
+
+console.log('Before:', [ ...ptr ]);
+ptr.length = 5;
+console.log('After:', [ ...ptr ]);
+ptr.length = 10;
+console.log('Restored:', [ ...ptr ]);
+```
+```
+Before: [
+  0, 1, 2, 3, 4,
+  5, 6, 7, 8, 9
+]
+After: [ 0, 1, 2, 3, 4 ]
+Restored: [
+  0, 1, 2, 3, 4,
+  5, 6, 7, 8, 9
+]
+```
+
+Changing the length of a pointer changes its target:
+
+```
+import { ptr } from './pointer-example-6.zig';
+
+const before = ptr['*'];
+ptr.length = 5;
+const after = ptr['*'];
+ptr.length = 10;
+const restored = ptr['*'];
+
+console.log(`before === after: `, before === after);
+console.log('before === restored:', before === restored);
+```
+```
+before === after: false
+before === restored: true
+```
+
+You cannot expand a slice pointer to beyond its target's original length:
+
+```
+import { ptr } from './pointer-example-6.zig';
+
+try {
+    ptr.length = 11;
+} catch (err) {
+    console.log(err.message);
+}
+```
+```
+Length of slice can be 10 or less, received 11
+```
+
+## Many-item pointers
+
+Unlike slice pointers (`[]T`),
+[many-item pointers](https://ziglang.org/documentation/master/#Pointers) (`[*]T`) do not have
+explicit lengths. Zigar deals with the situation by assigning an initial length of one. To access
+the complete list you need to manually set the correct length:
+
+```zig
+var numbers = [_]u32{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+pub var ptr: [*]u32 = &numbers;
+
+// export a function so Zigar would link the module
+pub fn dummy() void {}
 ```
 ```js
-import module from './pointer-example-6.zig';
+import module from './many-item-pointer-example-1.zig';
 
-console.log(module.ptr1.length);
-console.log(module.ptr2.length);
-console.log(module.ptr3.length);
+console.log([ ...module.ptr ]);
+module.ptr.length = 10;
+console.log([ ...module.ptr ]);
+```
+```
+[ 0 ]
+[
+  0, 1, 2, 3, 4,
+  5, 6, 7, 8, 9
+]
+```
+
+It's possible to access memory outside the actual range:
+
+```js
+import module from './many-item-pointer-example-1.zig';
+
+console.log([ ...module.ptr ]);
+module.ptr.length = 12;
+console.log([ ...module.ptr ]);
+module.ptr.length = 10_000_000;
+console.log([ ...module.ptr ]);
+```
+```
+[ 0 ]
+[ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 4278845440 ]
+Segmentation fault (core dumped)
+```
+
+When a many-item pointer has a sentinel value, Zigar uses it to determine the initial length:
+
+```zig
+var numbers = [_]u32{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+pub var ptr: [*:5]u32 = @ptrCast(&numbers);
+
+// export a function so Zigar would link the module
+pub fn dummy() void {}
+```
+```js
+import module from './many-item-pointer-example-2.zig';
+
+console.log([ ...module.ptr ]);
+```
+```
+[ 0, 1, 2, 3, 4, 5 ]
+```
+
+## C pointers
+
+C pointers behave like many-item pointers except that they can point at a single item and null:
+
+```zig
+const std = @import("std");
+
+const Point = extern struct {
+    x: f64,
+    y: f64,
+};
+
+pub fn print(ptr: [*c]Point) callconv(.C) void {
+    if (ptr != null) {
+        std.debug.print("{any}\n", .{ptr.*});
+    } else {
+        std.debug.print("{any}\n", .{ptr});
+    }
+}
+```
+```js
+import { print } from './c-pointer-example-1.zig';
+
+print({ x: 123, y: 456 });
+print([ { x: 123, y: 456 }, { x: 200, y: 300 } ]);
+print(null);
+```
+```
+c-pointer-example-1.Point{ .x = 1.23e2, .y = 4.56e2 }
+c-pointer-example-1.Point{ .x = 1.23e2, .y = 4.56e2 }
+c-pointer-example-1.Point@0
+```
+
+The following code does not work as you would expect:
+
+```zig
+const std = @import("std");
+
+pub fn print(ptr: [*c]u32) void {
+    std.debug.print("{any}\n", .{ptr.*});
+}
+```
+```js
+import { print } from './c-pointer-example-2.zig';
+
+print(123);
 ```
 ```
 0
-0
-10
+```
+
+This is because Zigar interprets a number given to a pointer constructor as a request to create
+a slice of that length:
+
+```zig
+pub const CPtrU32 = [*c]u32;
+```
+```js
+import { CPtrU32 } from './c-pointer-example-3.zig';
+
+const slice = new CPtrU32(5);
+console.log([ ...slice ]);
+```
+```
+[ 0, 0, 0, 0, 0 ]
+```
+
+Since you would never pass a single int or float by pointer, this quirk is just something to keep in
+mind.
+
+## Pointer to anyopaque
+
+`*anyopaque` (or `void*` in C) behaves like `[*]u8`:
+
+```zig
+pub const PtrVoid = *anyopaque;
+```
+```js
+import { PtrVoid } from './anyopaque-pointer-example-1.zig';
+
+const buffer = new PtrVoid(5);
+
+console.log([ ...buffer ]);
+console.log(buffer.typedArray);
+```
+
+The constructor of `*anyopaque` will accept a string as argument:
+
+```zig
+const c = @cImport(
+    @cInclude("stdio.h"),
+);
+
+pub const PtrVoid = *anyopaque;
+
+pub const fopen = c.fopen;
+pub const fclose = c.fclose;
+pub const fwrite = c.fwrite;
+```
+```js
+import { fopen, fclose, fwrite, PtrVoid } from './anyopaque-pointer-example-2.zig';
+
+const f = fopen('anyopaque-pointer-example-2-out.txt', 'w');
+const buffer = new PtrVoid('Cześć! Jak się masz?\n');
+fwrite(buffer, buffer.length, 1, f);
+fclose(f);
 ```
