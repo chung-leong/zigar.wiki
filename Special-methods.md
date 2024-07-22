@@ -1,14 +1,19 @@
-Each Zig object has a number of special methods: 
+Each Zig object has a number of special methods:
 
 * [valueOf()](#valueof)
 * [toJSON()](#tojson)
 * [delete()](#delete)
 
+Multi-item pointers have the following methods:
+
+* [slice(start, end)](#slicestart-end)
+* [subarray(start, end)](#subarraystart-end)
+
 ## valueOf()
 
-This method creates a "JavaScript version" of a Zig data object. [Structs](Struct) become regular 
-JavaScript objects. [Arrays](Array) and [vectors](Vector) become regular JavaScript arrays. 
-[Enums](Enum) become strings. [Pointers](Pointer) become the `valueOf()` of their targets. 
+This method creates a "JavaScript version" of a Zig data object. [Structs](Struct) become regular
+JavaScript objects. [Arrays](Array) and [vectors](Vector) become regular JavaScript arrays.
+[Enums](Enum) become strings. [Pointers](Pointer) become the `valueOf()` of their targets.
 
 This function is able to handle recursive references. Example:
 
@@ -59,12 +64,12 @@ This method is useful when you need to dump an object into the development conso
 
 ## toJSON()
 
-This method is called when 
+This method is called when
 [`JSON.stringify()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
 is used on an object. It behaves mostly like [`valueOf()`](#valueof) except for treatment of error
 objects and big integers. While `valueOf()` returns these as-is, `toJSON()` tries to make them fit
-the JSON format. Errors are converted to `{ error: "[MESSAGE]" }`. Big integers, provided that 
-they're between 
+the JSON format. Errors are converted to `{ error: "[MESSAGE]" }`. Big integers, provided that
+they're between
 [`Number.MIN_SAFE_INTEGER`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MIN_SAFE_INTEGER)
 and
 [`Number.MAX_SAFE_INTEGER`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER),
@@ -90,8 +95,8 @@ console.log(jedi.toJSON());
 
 ## delete()
 
-This method frees any fixed memory allocated for a Zig data object. Allocation of fixed memory 
-happens when an object is created using the `fixed: true` option of the constructor or when 
+This method frees any fixed memory allocated for a Zig data object. Allocation of fixed memory
+happens when an object is created using the `fixed: true` option of the constructor or when
 it comes into being through [auto-vivification](Pointer#auto-vivification) during assignment to
 a fixed memory pointer.
 
@@ -133,6 +138,87 @@ try {
 Cannot read properties of null (reading 'byteOffset')
 Cannot read properties of null (reading 'byteOffset')
 ```
+
+## slice(start, end)
+
+This method creates a copy of a particular portion of the pointer's target, indicated by `start`
+and `end` (not inclusive). Negative indices are counted from the end of the parent slice. Example:
+
+```zig
+pub const PtrI32 = []i32;
+```
+```js
+import { PtrI32 } from './slice-example-1.zig';
+
+const sliceO = new PtrI32([ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ]);
+const sliceA = sliceO.slice(1, 5);
+console.log('SliceA before:', [ ...sliceA ]);
+sliceA[0] = 100;
+console.log('SliceA after:', [ ...sliceA ]);
+console.log('SliceO after:', [ ...sliceO ]);
+
+const sliceB = sliceO.slice(-9, -1);
+console.log('SliceB:', [ ...sliceB ]);
+
+const sliceC = sliceO.slice();
+console.log('SliceC:', [ ...sliceC ]);
+```
+```
+sliceA before: [ 1, 2, 3, 4 ]
+sliceA after: [ 100, 2, 3, 4 ]
+sliceO after: [
+  0, 1, 2, 3, 4,
+  5, 6, 7, 8, 9
+]
+sliceB: [
+  1, 2, 3, 4,
+  5, 6, 7, 8
+]
+sliceC: [
+  0, 1, 2, 3, 4,
+  5, 6, 7, 8, 9
+]
+```
+
+## subarray(start, end)
+
+This method returns a portion of the pointer's target, indicated by `start`and `end` (not
+inclusive). Negative indices are counted from the end of the parent slice. Example:
+
+```zig
+pub const PtrI32 = []i32;
+```
+```js
+import { PtrI32 } from './subarray-example-1.zig';
+
+const sliceO = new PtrI32([ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ]);
+const sliceA = sliceO.subarray(1, 5);
+console.log('sliceA before:', [ ...sliceA ]);
+sliceA[0] = 100;
+console.log('sliceA after:', [ ...sliceA ]);
+console.log('sliceO after:', [ ...sliceO ]);
+
+const sliceB = sliceO.subarray(-9, -1);
+console.log('sliceB:', [ ...sliceB ]);
+
+const sliceC = sliceO.subarray();
+console.log('sliceC:', [ ...sliceC ]);
+```
+```
+sliceA before: [ 1, 2, 3, 4 ]
+sliceA after: [ 100, 2, 3, 4 ]
+sliceO after: [
+  0, 100, 2, 3, 4,
+  5,   6, 7, 8, 9
+]
+sliceB: [
+  100, 2, 3, 4,
+    5, 6, 7, 8
+]
+sliceC: [
+  0, 100, 2, 3, 4,
+  5,   6, 7, 8, 9
+]```
 
 ---
 [Special properites](Special-properties)
