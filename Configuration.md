@@ -157,6 +157,15 @@ The root directory where temporary build directories are placed.
 
 `${os.tmpdir()}/zigar-build`
 
+## buildDirSize
+
+Limit in byte on the directory holding temporary build directories. When exceeded, Zigar will
+start purging old files.
+
+**Default:**
+
+`1_000_000_000`
+
 ## clean
 
 When enabled, the temporary build directory will be removed once the library has been built. This
