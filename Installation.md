@@ -14,7 +14,7 @@ version of Zig:
 zvm install -D=zls 0.13.0
 ```
 
-Zigar 0.13.0 is designed to work with version 0.13.0 of the Zig compiler. If you want to use the
+Zigar 0.13.1 is designed to work with version 0.13.0 of the Zig compiler. If you want to use the
 latest feature set offered by the language, install the development version with the following
 command:
 
