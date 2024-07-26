@@ -1,3 +1,5 @@
 * [HTTP server](HTTP-server) (Node.js)
 * [Cowsay](Cowsay) (Vite/React)
 * [Lua interpreter](Lua-interpreter) (Electron)
+* [SQLite](SQLite) (Electron)
+* [Using snprintf](Snprintf) (Node.js and Vite/React)

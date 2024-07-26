@@ -193,7 +193,7 @@ pub const Album = struct {
 Then the following function:
 
 ```zig
-pub fn printAlbums(db_op: SqliteOpaquePtr, title: []const u8) !void {
+pub fn printAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !void {
     const db_ptr: *sqlite.Db = @ptrCast(db_op);
     const query =
         \\SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
@@ -209,7 +209,7 @@ pub fn printAlbums(db_op: SqliteOpaquePtr, title: []const u8) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     // create iterator
-    var iterator = try stmt.iteratorAlloc(Album, arena.allocator(), .{title});
+    var iterator = try stmt.iteratorAlloc(Album, arena.allocator(), .{search_str});
     while (try iterator.nextAlloc(arena.allocator(), .{})) |row| {
         std.debug.print("{d} {s}\n", .{ row.AlbumId, row.Title });
     }
@@ -324,8 +324,8 @@ const FindAlbumsIterator = Iterator(Album,
     \\WHERE a.Title LIKE '%' || ? || '%'
 );
 
-pub fn findAlbums(db_op: SqliteOpaquePtr, title: []const u8) !FindAlbumsIterator {
-    return try FindAlbumsIterator.init(db_op, .{title});
+pub fn findAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !FindAlbumsIterator {
+    return try FindAlbumsIterator.init(db_op, .{search_str});
 }
 ```
 
@@ -394,5 +394,229 @@ Shakes and Ladders
 No Sign of Yesterday
 ```
 
-Now that we have backend functions, it's time to create the UI for our app.
+Now that we have a few backend functions, it's time to create the UI for our app. First we need to
+set up the basic plumbing. We'll move these lines of code to the top of `index.js`:
 
+```js
+require ('node-zigar/cjs');
+const { openDb, closeDb, findAlbums, getTracks } = require('../../zig/sqlite.zig');
+
+const path = resolve(__dirname, '../../chinook.db');
+const db = openDb(path);
+```
+
+The call to `closeDb()` gets moved into an event handle:
+
+```js
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})
+app.on('quit', () => closeDb(db))
+```
+
+We replace the following:
+```js
+  // IPC test
+  ipcMain.on('ping', () => console.log('pong'))
+```
+
+with:
+
+```js
+  ipcMain.handle('findAlbums', (_, searchStr) => toArray(findAlbums(db, searchStr)))
+  ipcMain.handle('getTracks', (_, albumId) => toArray(getTracks(db, albumId)))
+```
+
+That allows the frontend to invoke our backend functions. `toArray()` is a function that takes
+an iterator and places its contents into an array:
+
+```js
+function toArray(iterator) {
+  return [ ...iterator ].map(row => {
+    const object = {};
+    for (const [ name, value ] of row) {
+      object[name] = (typeof(value) === 'object') ? value.string : value;
+    }
+    return object;
+  });
+}
+```
+
+In the future, we will be able to simplify the above code to this:
+
+```js
+function toArray(iterator) {
+  return [ ...iterator ].map(r => r.valueOf());
+}
+```
+
+As of 0.13.0, Zig does not provide a mean to indicate that `[]const u8` is a string. A
+call to `valueOf()` would therefore produce something like this:
+
+```js
+{
+  AlbumId: 215,
+  Title: [
+     84, 104, 101,  32,  80, 111, 108,
+    105,  99, 101,  32,  71, 114, 101,
+     97, 116, 101, 115, 116,  32,  72,
+    105, 116, 115
+  ],
+  ArtistId: 141,
+  Artist: [
+    84, 104, 101,  32,
+    80, 111, 108, 105,
+    99, 101
+  ]
+}
+```
+
+In any event, the plumbing is done and it's time to work on the React part. Open
+`src/renderer/src/App.jsx` and replace the code with the following:
+
+```js
+import { useCallback, useDeferredValue, useEffect, useState } from 'react';
+
+function App() {
+  const [ albums, setAlbums ] = useState([])
+  const [ tracks, setTracks ] = useState([])
+  const [ searchString, setSearchString ] = useState('')
+  const [ selectedAlbumId, setSelectedAlbumId ] = useState()
+  const deferredSearchString = useDeferredValue(searchString)
+
+  const onSearchChange = useCallback((evt) => {
+    setSearchString(evt.target.value);
+  }, []);
+  const onAlbumClick = useCallback((evt) => {
+    if (evt.target.tagName === 'LI') {
+      setSelectedAlbumId(parseInt(evt.target.dataset.albumId));
+    }
+  }, []);
+  useEffect(() => {
+    window.electron.ipcRenderer.invoke('findAlbums', deferredSearchString).then(setAlbums)
+  }, [ deferredSearchString ])
+  useEffect(() => {
+    if (selectedAlbumId !== undefined) {
+      window.electron.ipcRenderer.invoke('getTracks', selectedAlbumId).then(setTracks)
+    } else {
+      setTracks([])
+    }
+  }, [ selectedAlbumId ])
+  useEffect(() => {
+    if (selectedAlbumId) {
+      if (!albums.find(a => a.AlbumId === selectedAlbumId)) {
+        setSelectedAlbumId(undefined);
+      }
+    }
+  }, [ albums ]);
+
+  return (
+    <>
+      <div id="header">
+        <input id="search" value={searchString} onChange={onSearchChange} />
+        <div id="toolbar"></div>
+      </div>
+      <div id="content">
+        <ul id="album-list" onClick={onAlbumClick}>
+          {albums.map(album =>
+            <li className={album.AlbumId === selectedAlbumId ? 'selected' : ''} data-album-id={album.AlbumId}>{album.Title}</li>)
+          }
+        </ul>
+        <ul id="track-list">
+          {tracks.map(track =>
+            <li data-track-id={track.TrackId}>[{formatTime(track.Milliseconds)}] {track.Name}</li>)
+          }
+        </ul>
+      </div>
+    </>
+  )
+}
+
+function formatTime(ms) {
+  const min = Math.floor(ms / 60000).toString();
+  let sec = Math.floor((ms % 60000) / 1000).toString();
+  if (sec.length == 1) {
+    sec = '0' + sec;
+  }
+  return `${min}:${sec}`;
+}
+
+export default App
+```
+
+Then `src/renderer/src/assets/main.css`:
+
+```css
+@import './base.css';
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-image: url('./wavy-lines.svg');
+  background-size: cover;
+  user-select: none;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+#header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  padding: .5em .5em .5em 1em;
+}
+
+#content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+#search {
+  flex: 1 1 50%;
+  display: block;
+}
+
+#toolbar {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: row;
+  justify-content: end;
+}
+
+#album-list {
+  flex: 1 1 50%;
+  overflow: auto;
+  height: 100%;
+  margin-left: 0;
+  padding-left: 1em;
+  list-style:none;
+}
+
+#album-list LI {
+  cursor: pointer;
+  padding-left: 2px;
+}
+
+#album-list LI.selected {
+  color: #000000;
+  background-color: #FFFFAA;
+}
+
+#track-list {
+  flex: 1 1 50%;
+  overflow: auto;
+  padding-left: 1em;
+  list-style:none;
+}
+```
