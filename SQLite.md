@@ -104,7 +104,6 @@ Download [chinook.zip](https://www.sqlitetutorial.net/wp-content/uploads/2018/03
 and unzip the file into the `sqlite` directory.
 
 In your text editor, create `sqlite.zig` in the `zig` sub-directory. Add the following code:
-
 ```
 const std = @import("std");
 const sqlite = @import("sqlite");
@@ -143,7 +142,6 @@ so we aren't leaking zig-sqlite's implementation details to the JavaScript side.
 
 After, creating the zig file, open `index.js` in `src/main`. Scroll to the bottom and add the
 following lines:
-
 ```js
 // In this file you can include the rest of your app"s specific main process
 // code. You can also put them in separate files and require them here.
@@ -156,7 +154,6 @@ closeDb(db);
 ```
 
 Start Electron-Vite in dev mode:
-
 ```sh
 npm run dev
 ```
@@ -167,7 +164,6 @@ our code does is open and close the database file. Let us create a function that
 database.
 
 Our function is going to run the following query:
-
 ```sql
 SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
 FROM albums a
@@ -180,7 +176,6 @@ can occur anywhere within `Title`.
 
 We add the following struct to `sqlite.zig`, which is used to store the columns returned by the
 query:
-
 ```zig
 pub const Album = struct {
     AlbumId: u32,
@@ -191,7 +186,6 @@ pub const Album = struct {
 ```
 
 Then the following function:
-
 ```zig
 pub fn printAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !void {
     const db_ptr: *sqlite.Db = @ptrCast(db_op);
@@ -220,7 +214,6 @@ The code above should be largely self-explanatory. We prepare a statement, obtai
 then loop through it.
 
 In `index.js`, we call this function:
-
 ```js
 const db = openDb(path);
 printAlbums(db, 'best');
@@ -261,7 +254,6 @@ statement and the arena allocator would get deinit'ed, rendering the iterator in
 
 What we need to do is create a wrapper iterator that hangs onto `stmt` and `arena` until `iterator`
 is done:
-
 ```zig
 fn Iterator(comptime T: type, query: []const u8) type {
     const IteratorData = struct {
@@ -315,7 +307,6 @@ fn Iterator(comptime T: type, query: []const u8) type {
 
 Now it's just a matter of defining a specific iterator for our query and write a function that
 initiatizes and returns it:
-
 ```zig
 const FindAlbumsIterator = Iterator(Album,
     \\SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
@@ -330,7 +321,6 @@ pub fn findAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !FindAlbumsIte
 ```
 
 In `index.js` we replace the call to `printAlbums()` with the following:
-
 ```js
 for(const album of findAlbums(db, 'best')) {
   console.log(`${album.AlbumId} ${album.Title.string}`);
@@ -341,7 +331,6 @@ And you restart Electron, you should see the same output as before.
 
 Now let us write a second function, one that retrieves the tracks in an album. Most of the hard
 work is done already. We just need to define a struct and an iterator for the query:
-
 ```zig
 pub const Track = struct {
     TrackId: u32,
@@ -365,7 +354,6 @@ pub fn getTracks(db_op: SqliteOpaquePtr, album_id: u32) !GetTracksIterator {
 ```
 
 We replace the previous code in `index.js` with what follows:
-
 ```js
 for (const track of getTracks(db, 147)) {
   console.log(`${track.Name.string}`);
@@ -373,7 +361,6 @@ for (const track of getTracks(db, 147)) {
 ```
 
 And here's the new output:
-
 ```
 dev server running for the electron renderer process at:
 
@@ -396,7 +383,6 @@ No Sign of Yesterday
 
 Now that we have a few backend functions, it's time to create the UI for our app. First we need to
 set up the basic plumbing. We'll move these lines of code to the top of `index.js`:
-
 ```js
 require ('node-zigar/cjs');
 const { openDb, closeDb, findAlbums, getTracks } = require('../../zig/sqlite.zig');
@@ -406,7 +392,6 @@ const db = openDb(path);
 ```
 
 The call to `closeDb()` gets moved into an event handle:
-
 ```js
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
@@ -423,7 +408,6 @@ We replace the following:
 ```
 
 with:
-
 ```js
   ipcMain.handle('findAlbums', (_, searchStr) => toArray(findAlbums(db, searchStr)))
   ipcMain.handle('getTracks', (_, albumId) => toArray(getTracks(db, albumId)))
@@ -431,7 +415,6 @@ with:
 
 That allows the frontend to invoke our backend functions. `toArray()` is a function that takes
 an iterator and places its contents into an array:
-
 ```js
 function toArray(iterator) {
   return [ ...iterator ].map(row => {
@@ -445,7 +428,6 @@ function toArray(iterator) {
 ```
 
 In the future, we will be able to simplify the above code to this:
-
 ```js
 function toArray(iterator) {
   return [ ...iterator ].map(r => r.valueOf());
@@ -454,7 +436,6 @@ function toArray(iterator) {
 
 As of 0.13.0, Zig does not provide a mean to indicate that `[]const u8` is a string. A
 call to `valueOf()` would therefore produce something like this:
-
 ```js
 {
   AlbumId: 215,
@@ -475,7 +456,6 @@ call to `valueOf()` would therefore produce something like this:
 
 In any event, the plumbing is done and it's time to work on the React part. Open
 `src/renderer/src/App.jsx` and replace the code with the following:
-
 ```js
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 
@@ -547,7 +527,6 @@ export default App
 ```
 
 Then `src/renderer/src/assets/main.css`:
-
 ```css
 @import './base.css';
 
@@ -618,5 +597,198 @@ body {
   overflow: auto;
   padding-left: 1em;
   list-style:none;
+}
+```
+
+Start Electron-Vite in dev mode again:
+```sh
+npm run dev
+```
+
+You should see the new UI:
+
+![Electron](images/electron-sqlite-main.png)
+
+It's fairly simple but functional. You can search for a album by name and you can see the tracks
+the album contains.
+
+Let us now implement a last extra bit of functionality to the app: the ability to add an album.
+Since we've our React code in front of us already, we'll start from the front-end this time. We
+alter `App.jsx` so that it would bring up a form:
+
+```js
+import { useCallback, useDeferredValue, useEffect, useState } from 'react';
+
+function App() {
+  const [ screen, setScreen ] = useState('main');
+  const [ albums, setAlbums ] = useState([])
+  const [ tracks, setTracks ] = useState([])
+  const [ searchString, setSearchString ] = useState('')
+  const [ title, setTitle ] = useState('');
+  const [ artist, setArtist ] = useState('');
+  const [ selectedAlbumId, setSelectedAlbumId ] = useState()
+  const deferredSearchString = useDeferredValue(searchString)
+
+  const onSearchChange = useCallback((evt) => {
+    setSearchString(evt.target.value)
+  }, [])
+  const onAlbumClick = useCallback((evt) => {
+    if (evt.target.tagName === 'LI') {
+      setSelectedAlbumId(parseInt(evt.target.dataset.albumId))
+    }
+  }, [])
+  const onAddClick = useCallback((evt) => {
+    setScreen('add')
+  })
+  const onTitleChange = useCallback((evt) => {
+    setTitle(evt.target.value)
+  })
+  const onArtistChange = useCallback((evt) => {
+    setArtist(evt.target.value)
+  })
+  const onSaveClick = useCallback(async (evt) => {
+    await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
+    setScreen('main')
+    setTitle('')
+    setArtist('')
+  })
+  const onCancelClick = useCallback((evt) => {
+    setScreen('main')
+  })
+  useEffect(() => {
+    window.electron.ipcRenderer.invoke('findAlbums', deferredSearchString).then(setAlbums)
+  }, [ deferredSearchString ])
+  useEffect(() => {
+    if (selectedAlbumId !== undefined) {
+      window.electron.ipcRenderer.invoke('getTracks', selectedAlbumId).then(setTracks)
+    } else {
+      setTracks([])
+    }
+  }, [ selectedAlbumId ])
+  useEffect(() => {
+    if (selectedAlbumId) {
+      if (!albums.find(a => a.AlbumId === selectedAlbumId)) {
+        setSelectedAlbumId(undefined)
+      }
+    }
+  }, [ albums ]);
+  switch (screen) {
+    case 'add':
+      return (
+        <div id="form-add">
+          <section>
+            <label htmlFor="title">Title:</label>
+            <input id="title" value={title} onChange={onTitleChange} />
+          </section>
+          <section>
+            <label htmlFor="title">Artist:</label>
+            <input id="artist" value={artist} onChange={onArtistChange} />
+          </section>
+          <section>
+            <button onClick={onSaveClick}>Save</button>
+            <button onClick={onCancelClick}>Cancel</button>
+          </section>
+        </div>
+      )
+    default:
+      return (
+        <>
+          <div id="header">
+            <input id="search" value={searchString} onChange={onSearchChange} />
+            <div id="toolbar">
+              <button onClick={onAddClick}>Add</button>
+            </div>
+          </div>
+          <div id="content">
+            <ul id="album-list" onClick={onAlbumClick}>
+              {albums.map(album =>
+                <li className={album.AlbumId === selectedAlbumId ? 'selected' : ''} data-album-id={album.AlbumId}>{album.Title}</li>)
+              }
+            </ul>
+            <ul id="track-list">
+              {tracks.map(track =>
+                <li data-track-id={track.TrackId}>[{formatTime(track.Milliseconds)}] {track.Name}</li>)
+              }
+            </ul>
+          </div>
+        </>
+      )
+  }
+}
+
+function formatTime(ms) {
+  const min = Math.floor(ms / 60000).toString();
+  let sec = Math.floor((ms % 60000) / 1000).toString();
+  if (sec.length == 1) {
+    sec = '0' + sec;
+  }
+  return `${min}:${sec}`;
+}
+
+export default App
+```
+
+When the "Save" button is clicked, the following code is invoked:
+```
+    await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
+    setScreen('main')
+    setTitle('')
+    setArtist('')
+```
+
+Open `src/index.js` and add the handler to the main process:
+
+```js
+  ipcMain.handle('addAlbum', (_, album) => addAlbum(db, album))
+```
+
+We need to add the function to the import statement asd well:
+```js
+const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../zig/sqlite.zig');
+```
+
+Finally, we'll define the `addAlbum()` itself in `zig/sqlite.zig`. First, we need to change
+`openDb()` so that the database is writable:
+```zig
+pub fn openDb(path: [:0]const u8) !SqliteOpaquePtr {
+    const allocator = gpa.allocator();
+    const db_ptr = try allocator.create(sqlite.Db);
+    errdefer allocator.destroy(db_ptr);
+    db_ptr.* = try sqlite.Db.init(.{
+        .mode = .{ .File = path },
+        .open_flags = .{ .write = true },   // <--
+        .threading_mode = .MultiThread,
+    });
+    return @ptrCast(db_ptr);
+}
+```
+
+We also need to change the `Album` struct so that the ids it contains are optional:
+```zig
+pub const Album = struct {
+    AlbumId: ?u32 = null,
+    Title: []const u8,
+    ArtistId: ?u32 = null,
+    Artist: []const u8,
+};
+```
+
+And here the function:
+```zig
+pub fn addAlbum(db_op: SqliteOpaquePtr, album: *Album) !void {
+    const db_ptr: *sqlite.Db = @ptrCast(db_op);
+    if (album.ArtistId == null) {
+        const find_artist = "SELECT ArtistId FROM artists WHERE Name = ?";
+        if (try db_ptr.one(u32, find_artist, .{}, .{album.Artist})) |id| {
+            album.ArtistId = id;
+        } else {
+            const insert_artist = "INSERT INTO artists (Name) VALUES (?)";
+            try db_ptr.exec(insert_artist, .{}, .{album.Artist});
+            album.ArtistId = @intCast(db_ptr.getLastInsertRowID());
+        }
+    }
+    const insert_album = "INSERT INTO albums (Title, ArtistId) VALUES (?, ?)";
+    try db_ptr.exec(insert_album, .{}, .{ album.Title, album.ArtistId });
+    album.AlbumId = @intCast(db_ptr.getLastInsertRowID());
 }
 ```
