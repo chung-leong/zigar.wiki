@@ -179,3 +179,296 @@ pub fn stream(num: i32) ?*c.FILE {
     }
 }
 ```
+
+## React app
+
+Now let us create a web app that uses `snprintf()`. First, create a boilerplate Vite project:
+```sh
+npm create vite@latest
+```
+```
+Need to install the following packages:
+create-vite@5.4.0
+Ok to proceed? (y) y
+✔ Project name: … snprintf
+✔ Select a framework: › React
+✔ Select a variant: › JavaScript + SWC
+```
+```sh
+cd snprintf
+npm install
+npm install --save-dev rollup-plugin-zigar
+mkdir zig
+```
+
+Then create `snprintf.zig` in the `zig` sub-directory:
+
+```zig
+const c = @cImport(
+    @cInclude("stdio.h"),
+);
+
+pub const snprintf = c.snprintf;
+
+pub const I8 = i8;
+pub const U8 = u8;
+pub const I16 = i16;
+pub const U16 = u16;
+pub const I32 = i32;
+pub const U32 = u32;
+pub const I64 = i64;
+pub const U64 = u64;
+pub const Usize = usize;
+pub const F64 = f64;
+pub const CStr = [*:0]const u8;
+```
+
+Open `vite.config.js` and add rollup-plugin-zigar to the list of plugin:
+
+```js
+import react from '@vitejs/plugin-react-swc';
+import zigar from 'rollup-plugin-zigar';
+import { defineConfig } from 'vite';
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react(), zigar({ useLibc: true })],
+  build: {
+    target: 'es2022',
+  }
+})
+```
+
+Open `src/app.jsx` and replace the content with the following:
+
+```js
+import { useCallback, useMemo, useState } from 'react'
+import {
+  CStr, F64, I16, I32, I64, I8, U16, U32, U64, U8, Usize, snprintf
+} from '../zig/snprintf.zig'
+import './App.css'
+
+function App() {
+  const [format, setFormat] = useState('')
+  const [argStr, setArgStr] = useState('')
+  const argTypes = useMemo(() => {
+    const list = []
+    const re = /%(.*?)([diuoxfegacspn%])/gi
+    let m
+    while (m = re.exec(format)) {
+      let type
+      switch (m[2].toLowerCase()) {
+        case 'n':
+        case 'i':
+        case 'd': {
+          if (m[1].includes('hh')) type = I8
+          else if (m[1].includes('h')) type = I16
+          else if (m[1].includes('ll') || m[1].includes('j')) type = I64
+          else if (m[1].includes('z')) type = Usize
+          else type = I32
+        } break
+        case 'u':
+        case 'x':
+        case 'o': {
+          if (m[1].includes('hh')) type = U8
+          else if (m[1].includes('h')) type = U16
+          else if (m[1].includes('ll') || m[1].includes('j')) type = U64
+          else if (m[1].includes('z')) type = Usize
+          else type = U32
+        } break
+        case 'a':
+        case 'f':
+        case 'e':
+        case 'g': type = F64; break;
+        case 'c': type = U8; break
+        case 's': type = CStr; break
+        case 'p': type = Usize; break
+      }
+      if (type) {
+        list.push(type)
+      }
+    }
+    return list
+  }, [format])
+  const args = useMemo(() => {
+    try {
+      return eval(`[${argStr}]`)
+    } catch (err) {
+      return err
+    }
+  }, [argStr])
+  const result = useMemo(() => {
+    try {
+      if (args instanceof Error) throw args
+      const vargs = []
+      for (const [ index, arg ] of args.entries()) {
+        const type = argTypes[index]
+        if (!type) throw new Error(`No specifier for argument #${index + 1}: ${arg}`)
+        vargs.push(new type(arg))
+      }
+      const len = snprintf(null, 0, format, ...vargs)
+      if (len < 0) throw new Error('Invalid format string')
+      const buffer = new CStr(len + 1)
+      snprintf(buffer, buffer.length, format, ...vargs)
+      return buffer.string
+    } catch (err) {
+      return err
+    }
+  }, [args, format, argTypes])
+  const onFormatChange = useCallback((evt) => {
+    setFormat(evt.target.value)
+  }, [])
+  const onArgStrChange = useCallback((evt) => {
+    setArgStr(evt.target.value)
+  }, [])
+  const categorize = function(t) {
+    if (t.name.startsWith('i')) return 'signed'
+    else if (t.name.startsWith('u')) return 'unsigned'
+    else if (t.name.startsWith('f')) return 'float'
+    else return 'other'
+  }
+
+  return (
+    <>
+      <div id="call">
+        snprintf(buffer, size,
+          <input id="format" value={format} onChange={onFormatChange} />,
+          <div id="arg-container">
+            <input id="arg-str" value={argStr} onChange={onArgStrChange} />
+            <div id="arg-types">
+              {argTypes.map((t) => <label className={categorize(t)}>{t.name}</label>)}
+            </div>
+          </div>
+        );
+      </div>
+      <div id="result" className={result instanceof Error ? 'error' : ''}>
+        {result.toString()}
+      </div>
+    </>
+  )
+}
+
+export default App
+```
+
+While the code abive is longish, our app is actually quite simple. It's just a form with two
+inputs: one for the format string and the other the list of arguments. We scan the format string
+to find the expected Zig types. If we see `%lld`, we know we need an `i64`. If it's just `%d`, then
+we use `i32` and so on.
+
+With the help of
+[`eval()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval)
+we convert the argument string into an array of values. We converts them to Zig data objects and
+pass them to `snprintf()` in a `useMemo` hook:
+
+```js
+      const len = snprintf(null, 0, format, ...vargs)
+      if (len < 0) throw new Error('Invalid format string')
+      const buffer = new CStr(len + 1)
+      snprintf(buffer, buffer.length, format, ...vargs)
+      return buffer.string
+```
+
+As a final step we need to add the following styles to `src/App.css`:
+
+```css
+#root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+#call {
+  text-align: center;
+}
+
+#format {
+  margin-left: .5em;
+  width: 15em;
+}
+
+#arg-str {
+  margin-left: .5em;
+  width: 20em;
+}
+
+#arg-container {
+  display: inline-block;
+  position: relative;
+}
+
+#arg-types {
+  position: absolute;
+  left: .5em;
+  top: 1.75em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#arg-types LABEL {
+  font-size: 80%;
+  padding: 1px 2px 1px 2px;
+  margin-right: 3px;
+  border: 1px solid black;
+}
+
+#arg-types LABEL.signed {
+  background-color: #CCFFFF;
+}
+
+#arg-types LABEL.unsigned {
+  background-color: #FFCCFF;
+}
+
+#arg-types LABEL.float {
+  background-color: #FFCCCC;
+}
+
+#arg-types LABEL.other {
+  background-color: #FFFFCC;
+}
+
+#result {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 110%;
+  margin-top: 3em;
+  padding: .5em .5em .5em .5em;
+  border: 2px dashed #999999;
+  width: fit-content;
+  white-space: pre;
+}
+
+#result.error {
+  border-color: #FF0000;
+  color: #FF0000;
+}
+```
+
+Now start up Vite in dev mode and open the link:
+
+```sh
+npm run dev
+```
+
+The following should appear after a brief moment:
+
+![Browser](images/vite-snprintf-before.png)
+
+As you type in the format string, tags will appear under the other input, indicating the type
+of the expected argument:
+
+![Browser](images/vite-snprintf-after.png)
+
+## Live demo
+
+You can see the web app in action [here](https://chung-leong.github.io/zigar/demos/vite/snprintf/).
+
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/snprintf)
+and [here](../tree/main/rollup-plugin-zigar/demos/vite/snprintf).
+
+## Conclusion
+
