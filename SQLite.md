@@ -101,7 +101,7 @@ For this example we're going to the sample database provided by
 ![Database schema](https://www.sqlitetutorial.net/wp-content/uploads/2015/11/sqlite-sample-database-color.jpg)
 
 Download [chinook.zip](https://www.sqlitetutorial.net/wp-content/uploads/2018/03/chinook.zip)
-and unzip the file into the `sqlite` directory.
+and unzip the file into `sqlite/resources`.
 
 In your text editor, create `sqlite.zig` in the `zig` sub-directory. Add the following code:
 ```
@@ -148,7 +148,7 @@ following lines:
 require ('node-zigar/cjs');
 const { openDb, closeDb } = require('../../zig/sqlite.zig');
 
-const path = resolve(__dirname, '../../chinook.db');
+const path = resolve(__dirname, '../../resources/chinook.db');
 const db = openDb(path);
 closeDb(db);
 ```
@@ -773,7 +773,7 @@ pub const Album = struct {
 };
 ```
 
-And here the function:
+And here's the function:
 ```zig
 pub fn addAlbum(db_op: SqliteOpaquePtr, album: *Album) !void {
     const db_ptr: *sqlite.Db = @ptrCast(db_op);
@@ -792,3 +792,102 @@ pub fn addAlbum(db_op: SqliteOpaquePtr, album: *Album) !void {
     album.AlbumId = @intCast(db_ptr.getLastInsertRowID());
 }
 ```
+
+Basically, it insert a new row into the table `artists` if an existing row is not found. Then
+it insert a row into the table `albums`. The struct passed into the function is updated with
+the new ids in the event the caller needs the information.
+
+## Configuring the app for deployment
+
+The first step is to change the require statement so that it loads a module instead of a source
+file:
+```js
+const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../lib/sqlite.zigar');
+```
+
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "out/lib/sqlite.zigar": "zig/sqlite.zig"
+  },
+  "targets": [
+    { "platform": "win32", "arch": "x64" },
+    { "platform": "win32", "arch": "arm64" },
+    { "platform": "win32", "arch": "ia32" },
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" },
+    { "platform": "darwin", "arch": "x64" },
+    { "platform": "darwin", "arch": "arm64" }
+  ]
+}
+```
+
+Run the following command to generate the library files for the desired platform:
+```sh
+npx node-zigar build
+```
+
+In `electron-builder.yml`, add the following rules to the `files` section:
+```yaml
+files:
+  #  ...
+  - '!zig/*'
+  - '!zig-cache/*'
+  - '!node-zigar.config.json'
+```
+
+Then add an additional rule to the `asarUnpacked` section:
+```yaml
+asarUnpack:
+  #  ...
+  - out/lib/**
+```
+
+And finally, because we want to create packages supporting different CPU architectures, we want
+the `arch` variable in the package name:
+```yaml
+nsis:
+  artifactName: ${name}-${version}-${arch}-setup.${ext}
+```
+```yaml
+dmg:
+  artifactName: ${name}-${version}-${arch}.${ext}
+```
+```yaml
+appImage:
+  artifactName: ${name}-${version}-${arch}.${ext}
+```
+
+To build for Linux, run the following commands:
+```sh
+npm run build:linux --x64
+npm run build:linux --arm64
+```
+
+For Windows:
+```sh
+npm run build:win --ia32
+npm run build:win --x64
+npm run build:win --arm64
+```
+
+![Example running on Windows 10](images/electron-sqlite-win10.png)
+
+And Mac OS:
+```sh
+npm run build:mac --x64
+npm run build:mac --arm64
+```
+
+![Example running on Mac OS](images/electron-sqlite-macos.png)
+
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/electron/sqlite).
+
+
+
+
+

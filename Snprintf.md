@@ -180,6 +180,75 @@ pub fn stream(num: i32) ?*c.FILE {
 }
 ```
 
+### Deployment
+
+To deploy precompiled modules to a server where the Zig compiler is absent, we need to first change
+the require statement so that it references a `.zigar` instead of a `.zig`:
+
+```js
+require('node-zigar/cjs');
+const { snprintf, I32, F64, CStr } = require('../lib/functions.zigar');
+```
+
+We also need to create `node-zigar.config.json`, which contains information about the targetted
+platform(s):
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "lib/functions.zigar": "zig/functions.zig"
+  },
+  "targets": [
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" },
+    { "platform": "linux", "arch": "ppc64" }
+  ]
+}
+```
+
+Then we run the build command:
+```sh
+npx node-zigar build
+```
+
+The following is the result:
+```
+📁 lib
+  📁 functions.zigar
+    📗 linux.arm64.so
+    📗 linux.ppc64.so
+    📗 linux.x64.so
+  📁 node-zigar-addon
+    📗 linux.arm64.node
+    📗 linux.ppc64.node
+    📗 linux.x64.node
+```
+
+If you have Docker and QEMU installed on your computer, you can try running a test script in one of
+the other platforms:
+```sh
+docker run --platform linux/arm64 --rm -v $(pwd):$(pwd) -w $(pwd) node:latest node src/snprintf.js
+```
+```
+Unable to find image 'node:latest' locally
+latest: Pulling from library/node
+Digest: sha256:86915971d2ce1548842315fcce7cda0da59319a4dab6b9fc0827e762ef04683a
+Status: Downloaded newer image for node:latest
+hello world 1234 3.141592654 donut
+```
+
+On PowerPC 8:
+```sh
+docker run --platform linux/ppc64le --rm -v $(pwd):$(pwd) -w $(pwd) node:latest node src/snprintf.js
+```
+```
+Unable to find image 'node:latest' locally
+latest: Pulling from library/node
+Digest: sha256:86915971d2ce1548842315fcce7cda0da59319a4dab6b9fc0827e762ef04683a
+Status: Downloaded newer image for node:latest
+hello world 1234 3.141592654 donut
+```
+
 ## React app
 
 Now let us create a web app that uses `snprintf()`. First, create a boilerplate Vite project:
