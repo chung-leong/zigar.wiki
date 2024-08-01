@@ -101,7 +101,7 @@ For this example we're going to the sample database provided by
 ![Database schema](https://www.sqlitetutorial.net/wp-content/uploads/2015/11/sqlite-sample-database-color.jpg)
 
 Download [chinook.zip](https://www.sqlitetutorial.net/wp-content/uploads/2018/03/chinook.zip)
-and unzip the file into `sqlite/resources`.
+and unzip the file into `sqlite`.
 
 In your text editor, create `sqlite.zig` in the `zig` sub-directory. Add the following code:
 ```
@@ -145,12 +145,12 @@ following lines:
 ```js
 // In this file you can include the rest of your app"s specific main process
 // code. You can also put them in separate files and require them here.
-require ('node-zigar/cjs');
-const { openDb, closeDb } = require('../../zig/sqlite.zig');
+require ('node-zigar/cjs')
+const { openDb, closeDb } = require('../../zig/sqlite.zig')
 
-const path = resolve(__dirname, '../../resources/chinook.db');
-const db = openDb(path);
-closeDb(db);
+const path = resolve(__dirname, '../../chinook.db')
+const db = openDb(path)
+closeDb(db)
 ```
 
 Start Electron-Vite in dev mode:
@@ -215,9 +215,9 @@ then loop through it.
 
 In `index.js`, we call this function:
 ```js
-const db = openDb(path);
-printAlbums(db, 'best');
-closeDb(db);
+const db = openDb(path)
+printAlbums(db, 'best')
+closeDb(db)
 ```
 
 When you restart Electron-Vite, you should see the following:
@@ -323,7 +323,7 @@ pub fn findAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !FindAlbumsIte
 In `index.js` we replace the call to `printAlbums()` with the following:
 ```js
 for(const album of findAlbums(db, 'best')) {
-  console.log(`${album.AlbumId} ${album.Title.string}`);
+  console.log(`${album.AlbumId} ${album.Title.string}`)
 }
 ```
 
@@ -356,7 +356,7 @@ pub fn getTracks(db_op: SqliteOpaquePtr, album_id: u32) !GetTracksIterator {
 We replace the previous code in `index.js` with what follows:
 ```js
 for (const track of getTracks(db, 147)) {
-  console.log(`${track.Name.string}`);
+  console.log(`${track.Name.string}`)
 }
 ```
 
@@ -384,11 +384,11 @@ No Sign of Yesterday
 Now that we have a few backend functions, it's time to create the UI for our app. First we need to
 set up the basic plumbing. We'll move these lines of code to the top of `index.js`:
 ```js
-require ('node-zigar/cjs');
-const { openDb, closeDb, findAlbums, getTracks } = require('../../zig/sqlite.zig');
+require ('node-zigar/cjs')
+const { openDb, closeDb, findAlbums, getTracks } = require('../../zig/sqlite.zig')
 
-const path = resolve(__dirname, '../../chinook.db');
-const db = openDb(path);
+const path = resolve(__dirname, '../../chinook.db')
+const db = openDb(path)
 ```
 
 The call to `closeDb()` gets moved into an event handle:
@@ -422,15 +422,15 @@ function toArray(iterator) {
     for (const [ name, value ] of row) {
       object[name] = (typeof(value) === 'object') ? value.string : value;
     }
-    return object;
-  });
+    return object
+  })
 }
 ```
 
 In the future, we will be able to simplify the above code to this:
 ```js
 function toArray(iterator) {
-  return [ ...iterator ].map(r => r.valueOf());
+  return [ ...iterator ].map(r => r.valueOf())
 }
 ```
 
@@ -467,13 +467,13 @@ function App() {
   const deferredSearchString = useDeferredValue(searchString)
 
   const onSearchChange = useCallback((evt) => {
-    setSearchString(evt.target.value);
-  }, []);
+    setSearchString(evt.target.value)
+  }, [])
   const onAlbumClick = useCallback((evt) => {
     if (evt.target.tagName === 'LI') {
-      setSelectedAlbumId(parseInt(evt.target.dataset.albumId));
+      setSelectedAlbumId(parseInt(evt.target.dataset.albumId))
     }
-  }, []);
+  }, [])
   useEffect(() => {
     window.electron.ipcRenderer.invoke('findAlbums', deferredSearchString).then(setAlbums)
   }, [ deferredSearchString ])
@@ -487,10 +487,10 @@ function App() {
   useEffect(() => {
     if (selectedAlbumId) {
       if (!albums.find(a => a.AlbumId === selectedAlbumId)) {
-        setSelectedAlbumId(undefined);
+        setSelectedAlbumId(undefined)
       }
     }
-  }, [ albums ]);
+  }, [ albums ])
 
   return (
     <>
@@ -515,12 +515,12 @@ function App() {
 }
 
 function formatTime(ms) {
-  const min = Math.floor(ms / 60000).toString();
-  let sec = Math.floor((ms % 60000) / 1000).toString();
+  const min = Math.floor(ms / 60000).toString()
+  let sec = Math.floor((ms % 60000) / 1000).toString()
   if (sec.length == 1) {
     sec = '0' + sec;
   }
-  return `${min}:${sec}`;
+  return `${min}:${sec}`
 }
 
 export default App
@@ -612,20 +612,20 @@ You should see the new UI:
 It's fairly simple but functional. You can search for a album by name and you can see the tracks
 the album contains.
 
-Let us now implement a last extra bit of functionality to the app: the ability to add an album.
-Since we've our React code in front of us already, we'll start from the front-end this time. We
-alter `App.jsx` so that it would bring up a form:
-
+Let us now implement an extra bit of functionality to the app: the ability to add an album. Since
+we've our React code in front of us already, we'll start from the front-end this time. We alter
+`App.jsx` so that it would bring up a form when a button is pressed:
 ```js
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 
 function App() {
-  const [ screen, setScreen ] = useState('main');
+  const [ screen, setScreen ] = useState('main')
   const [ albums, setAlbums ] = useState([])
   const [ tracks, setTracks ] = useState([])
   const [ searchString, setSearchString ] = useState('')
-  const [ title, setTitle ] = useState('');
-  const [ artist, setArtist ] = useState('');
+  const [ title, setTitle ] = useState('')
+  const [ artist, setArtist ] = useState('')
+  const [ error, setError ] = useState('')
   const [ selectedAlbumId, setSelectedAlbumId ] = useState()
   const deferredSearchString = useDeferredValue(searchString)
 
@@ -647,10 +647,14 @@ function App() {
     setArtist(evt.target.value)
   })
   const onSaveClick = useCallback(async (evt) => {
-    await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
-    setScreen('main')
-    setTitle('')
-    setArtist('')
+    try {
+      await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
+      setScreen('main')
+      setTitle('')
+      setArtist('')
+    } catch (err) {
+      setError(err.message)
+    }
   })
   const onCancelClick = useCallback((evt) => {
     setScreen('main')
@@ -671,7 +675,7 @@ function App() {
         setSelectedAlbumId(undefined)
       }
     }
-  }, [ albums ]);
+  }, [ albums ])
   switch (screen) {
     case 'add':
       return (
@@ -683,6 +687,9 @@ function App() {
           <section>
             <label htmlFor="title">Artist:</label>
             <input id="artist" value={artist} onChange={onArtistChange} />
+          </section>
+          <section>
+            <div id="error">{error}</div>
           </section>
           <section>
             <button onClick={onSaveClick}>Save</button>
@@ -717,38 +724,73 @@ function App() {
 }
 
 function formatTime(ms) {
-  const min = Math.floor(ms / 60000).toString();
-  let sec = Math.floor((ms % 60000) / 1000).toString();
+  const min = Math.floor(ms / 60000).toString()
+  let sec = Math.floor((ms % 60000) / 1000).toString()
   if (sec.length == 1) {
     sec = '0' + sec;
   }
-  return `${min}:${sec}`;
+  return `${min}:${sec}`
 }
 
 export default App
 ```
 
+Styles for the form elements:
+```css
+#form-add {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#form-add SECTION {
+  padding: 5px 5px 5px 5px;
+}
+
+#form-add LABEL {
+  display: block;
+  padding-bottom: 0;
+}
+
+#form-add INPUT {
+  width: 50vw;
+}
+
+#form-add BUTTON {
+  margin-left: 5px;
+}
+
+#error {
+  color: #ff0000;
+}
+```
+
 When the "Save" button is clicked, the following code is invoked:
-```
-    await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
-    setScreen('main')
-    setTitle('')
-    setArtist('')
+```js
+    try {
+      await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
+      setScreen('main')
+      setTitle('')
+      setArtist('')
+    } catch (err) {
+      setError(err.message)
+    }
 ```
 
-Open `src/index.js` and add the handler to the main process:
-
+We add the handler to `src/index.js`, which simply invokes the Zig function `addAlbum()`:
 ```js
   ipcMain.handle('addAlbum', (_, album) => addAlbum(db, album))
 ```
 
-We need to add the function to the import statement asd well:
+We need to add this function to the import statement:
 ```js
-const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../zig/sqlite.zig');
+const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../zig/sqlite.zig')
 ```
 
-Finally, we'll define the `addAlbum()` itself in `zig/sqlite.zig`. First, we need to change
-`openDb()` so that the database is writable:
+We then define `addAlbum()` itself in `zig/sqlite.zig`. First, we need to change `openDb()`
+so that the database is writable:
 ```zig
 pub fn openDb(path: [:0]const u8) !SqliteOpaquePtr {
     const allocator = gpa.allocator();
@@ -793,16 +835,32 @@ pub fn addAlbum(db_op: SqliteOpaquePtr, album: *Album) !void {
 }
 ```
 
-Basically, it insert a new row into the table `artists` if an existing row is not found. Then
-it insert a row into the table `albums`. The struct passed into the function is updated with
-the new ids in the event the caller needs the information.
+It inserts a new row into the table `artists` if an existing row is not found. Then it inserts a
+row into the table `albums`. The struct passed into the function is updated with the new ids in
+the event the caller needs that information.
+
+Finally, we need to create a writable copy of the database. Go back to `main/index.js` and replace
+the DB opening code with following:
+```js
+const path = join(app.getPath('documents'), 'chinook.db')
+if (!existsSync(path)) {
+  const src = resolve(__dirname, '../../chinook.db')
+  copyFileSync(src, path)
+}
+const db = openDb(path)
+```
+
+And add the necessary imports:
+```js
+import { copyFileSync, existsSync } from 'fs';
+```
 
 ## Configuring the app for deployment
 
 The first step is to change the require statement so that it loads a module instead of a source
 file:
 ```js
-const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../lib/sqlite.zigar');
+const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../lib/sqlite.zigar')
 ```
 
 ```json
@@ -882,12 +940,12 @@ npm run build:mac --arm64
 
 ![Example running on Mac OS](images/electron-sqlite-macos.png)
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/electron/sqlite).
 
-
+## Conclusion
 
 
 
