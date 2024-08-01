@@ -947,5 +947,10 @@ You can find the complete source code for this example
 
 ## Conclusion
 
+I hope this example gave you a pretty good idea on what you can and cannot do with zig-sqlite.
+The library is very much designed with Zig programming in mind. A lot of things happen at
+comptime. As such, using it only makes sense if you're going to write the most of your backend
+code in Zig. You can't really expose its functionalities piecemeal to the JavaScript side.
 
-
+In a future example, we'll explore the possibility of utilizing SQLite's C API directly. Stay
+tuned!
