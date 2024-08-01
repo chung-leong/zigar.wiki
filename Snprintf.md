@@ -11,7 +11,6 @@ In the second part, we'd create a React app that uses libc in WebAssembly.
 ## Node.js test scripts
 
 We'll first initialize the test project and create a couple sub-directories:
-
 ```sh
 mkdir snprintf
 cd snprintf
@@ -21,7 +20,6 @@ mkdir src zig
 ```
 
 In `zig`, we add the file `functions.zig`:
-
 ```zig
 const c = @cImport(
     @cInclude("stdio.h"),
@@ -44,12 +42,11 @@ pub const CStr = [*:0]const u8;
 ```
 
 Basically, we're exporting a number of function from
-[stdio.h](https://cplusplus.com/reference/cstdio/) along with some standard types.
+[stdio.h](https://cplusplus.com/reference/cstdio/), along with some standard types.
 
 ### Using snprintf
 
 In `src`, we add the file `snprintf.js`:
-
 ```js
 require('node-zigar/cjs');
 const { snprintf, I32, F64, CStr } = require('../zig/functions.zig');
@@ -86,7 +83,6 @@ hello world 1234 3.141592654 donut
 [`sprintf()`](https://cplusplus.com/reference/cstdio/sprintf/) is an older, unsafe version of
 `snprintf()`. Just for fun we'll test what happens when we pass a buffer insufficiently large for
 the output string:
-
 ```js
 require('node-zigar/cjs');
 const { sprintf, I32, F64, CStr } = require('../zig/functions.zig');
@@ -109,7 +105,6 @@ As expected, we get a buffer overflow error.
 
 [`printf()`](https://cplusplus.com/reference/cstdio/printf/) outputs a formatted string to
 `stdout`:
-
 ```js
 require('node-zigar/cjs');
 const { printf, I8, I16, Usize } = require('../zig/functions.zig');
@@ -134,7 +129,6 @@ called.
 
 [`fprintf()`](https://cplusplus.com/reference/cstdio/fprintf/) outputs a formatted string to a
 file:
-
 ```js
 require('node-zigar/cjs');
 const { fopen, fclose, fprintf, I8, I16, Usize } = require('../zig/functions.zig');
@@ -161,7 +155,6 @@ isn't `stdout` or `stderr`, it would call
 On certain platforms, `stdin`, `stdout`, and `stderr` aren't actual variables. They're macros that
 expands to function calls. You can't export them in the normal way. Use the following function to
 obtain the standard streams instead:
-
 ```zig
 pub fn stream(num: i32) ?*c.FILE {
     if (comptime @hasDecl(c, "__acrt_iob_func")) {
@@ -182,9 +175,8 @@ pub fn stream(num: i32) ?*c.FILE {
 
 ### Deployment
 
-To deploy precompiled modules to a server where the Zig compiler is absent, we need to first change
-the require statement so that it references a `.zigar` instead of a `.zig`:
-
+To deploy precompiled modules to a server where the Zig compiler would be absent, we need to first
+change the require statement so that it references a `.zigar` instead of a `.zig`:
 ```js
 require('node-zigar/cjs');
 const { snprintf, I32, F64, CStr } = require('../lib/functions.zigar');
@@ -222,10 +214,12 @@ The following is the result:
     📗 linux.arm64.node
     📗 linux.ppc64.node
     📗 linux.x64.node
+📁 src
+📁 zig
 ```
 
-If you have Docker and QEMU installed on your computer, you can try running a test script in one of
-the other platforms:
+If you have Docker and QEMU installed on your computer, you can try running one of the test scripts
+in a different platform. The command for ARM64:
 ```sh
 docker run --platform linux/arm64 --rm -v $(pwd):$(pwd) -w $(pwd) node:latest node src/snprintf.js
 ```
@@ -237,7 +231,7 @@ Status: Downloaded newer image for node:latest
 hello world 1234 3.141592654 donut
 ```
 
-On PowerPC 8:
+For PowerPC 8:
 ```sh
 docker run --platform linux/ppc64le --rm -v $(pwd):$(pwd) -w $(pwd) node:latest node src/snprintf.js
 ```
@@ -271,7 +265,6 @@ mkdir zig
 ```
 
 Then create `snprintf.zig` in the `zig` sub-directory:
-
 ```zig
 const c = @cImport(
     @cInclude("stdio.h"),
@@ -293,7 +286,6 @@ pub const CStr = [*:0]const u8;
 ```
 
 Open `vite.config.js` and add rollup-plugin-zigar to the list of plugin:
-
 ```js
 import react from '@vitejs/plugin-react-swc';
 import zigar from 'rollup-plugin-zigar';
@@ -308,8 +300,10 @@ export default defineConfig({
 })
 ```
 
-Open `src/app.jsx` and replace the content with the following:
+For simplicity sake we're not going to disable top-level await. That requires a more recent target
+than the default.
 
+Open `src/app.jsx` and replace the content with the following:
 ```js
 import { useCallback, useMemo, useState } from 'react'
 import {
@@ -429,7 +423,6 @@ With the help of
 [`eval()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval)
 we convert the argument string into an array of values. We converts them to Zig data objects and
 pass them to `snprintf()` in a `useMemo` hook:
-
 ```js
       const len = snprintf(null, 0, format, ...vargs)
       if (len < 0) throw new Error('Invalid format string')
@@ -438,8 +431,7 @@ pass them to `snprintf()` in a `useMemo` hook:
       return buffer.string
 ```
 
-As a final step we need to add the following styles to `src/App.css`:
-
+As a final step we need to add styles of the UI elements to `src/App.css`:
 ```css
 #root {
   display: flex;
@@ -515,7 +507,6 @@ As a final step we need to add the following styles to `src/App.css`:
 ```
 
 Now start up Vite in dev mode and open the link:
-
 ```sh
 npm run dev
 ```
@@ -541,3 +532,10 @@ and [here](../tree/main/rollup-plugin-zigar/demos/vite/snprintf).
 
 ## Conclusion
 
+`snprintf()` and friends aren't particular useful functions. The purpose of this demo is to show
+how easy it's to make sure of C code in a JavaScript app, whether it's on the server side or on
+the browser. I hope you're convinced. Should an occasion arise where you need to do something
+low-level or you have an algorithm that only exists in C, now you know what you can use.
+
+---
+[Additional examples](Additional-examples).
