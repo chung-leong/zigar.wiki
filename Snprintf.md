@@ -150,29 +150,6 @@ Like `printf()`, calls to `fprintf()` are intercepted by Zigar. After checking t
 isn't `stdout` or `stderr`, it would call
 [`vfprintf()`](https://cplusplus.com/reference/cstdio/vfprintf/) to write to the file.
 
-### Obtaining stdin, stdout, and stderr
-
-On certain platforms, `stdin`, `stdout`, and `stderr` aren't actual variables. They're macros that
-expands to function calls. You can't export them in the normal way. Use the following function to
-obtain the standard streams instead:
-```zig
-pub fn stream(num: i32) ?*c.FILE {
-    if (comptime @hasDecl(c, "__acrt_iob_func")) {
-        // msvcrt
-        return c.__acrt_iob_func(@intCast(num));
-    } else {
-        const names = .{ "stdin", "stdout", "stderr" };
-        return inline for (names, 0..) |name, index| {
-            if (num == index) {
-                // on the Mac we get a function returning the stream instead of the stream
-                const s = @field(c, name);
-                return if (@typeInfo(@TypeOf(s)) == .Fn) s() else s;
-            }
-        } else null;
-    }
-}
-```
-
 ### Deployment
 
 To deploy precompiled modules to a server where the Zig compiler would be absent, we need to first
