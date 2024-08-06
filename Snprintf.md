@@ -1,11 +1,11 @@
-This example will show you how you can use `snprintf()`, a function from the C standard library,
+This example shows how you can use `snprintf()`, a function from the C standard library,
 in Javascript. "Why on earth would I want to do that?" might be your immediate question. The
 answer is "because it's there". This example is meant to demonstrate the power of Zig, how it
-allows you to do things that you can't do in C. It's meant to show how, thanks to the Zig compiler,
-you can employ C code in situations where you'd never imagine.
+allows you to do things that you can't in C. It's meant to show how, thanks to the Zig compiler,
+you can employ C code in situations where you would never imagine.
 
 Thie example comes in two parts. In the first part, we'd be using `snprintf()` (and friends) in
-Node.js. The actual function in glibc or msvcrt would actually be invoked from JavaScript.
+Node.js. The actual function in glibc or msvcrt would be invoked from JavaScript.
 In the second part, we'd create a React app that uses libc in WebAssembly.
 
 ## Node.js test scripts
@@ -61,17 +61,17 @@ console.log(buffer.toString());
 
 The example code calls
 [`snprintf()`](https://cplusplus.com/reference/cstdio/snprintf/)
-twice: the first time to calculate the number of bytes require and a second time
+twice: the first time to calculate the number of bytes required and a second time
 to write into the buffer.
 
-In the array `args` we have our variable arguments. These must be Zig data objects, since type
+In the array `args` we have our variadic arguments. These must be Zig data objects, since type
 info for them is not available from the function the declaration. They must match the specifiers
 in the format string. `%d` means 32-bit signed integer. `%f` means 64-bit floating point number.
 `%s` means zero-terminated string.
 
 In the terminal, we run the script with the following command:
 
-```
+```sh
 node src/snprintf.js
 ```
 ```
@@ -81,8 +81,8 @@ hello world 1234 3.141592654 donut
 ### Using sprintf
 
 [`sprintf()`](https://cplusplus.com/reference/cstdio/sprintf/) is an older, unsafe version of
-`snprintf()`. Just for fun we'll test what happens when we pass a buffer insufficiently large for
-the output string:
+`snprintf()`. Just for fun we'll test what would happens when we pass a buffer insufficiently large
+for the output string:
 ```js
 require('node-zigar/cjs');
 const { sprintf, I32, F64, CStr } = require('../zig/functions.zig');
@@ -160,7 +160,7 @@ const { snprintf, I32, F64, CStr } = require('../lib/functions.zigar');
 ```
 
 We also need to create `node-zigar.config.json`, which contains information about the targetted
-platform(s):
+platforms:
 ```json
 {
   "optimize": "ReleaseSmall",
@@ -262,7 +262,7 @@ pub const F64 = f64;
 pub const CStr = [*:0]const u8;
 ```
 
-Open `vite.config.js` and add rollup-plugin-zigar to the list of plugin:
+Open `vite.config.js` and add rollup-plugin-zigar to the list of plugins:
 ```js
 import react from '@vitejs/plugin-react-swc';
 import zigar from 'rollup-plugin-zigar';
@@ -391,10 +391,10 @@ function App() {
 export default App
 ```
 
-While the code abive is longish, our app is actually quite simple. It's just a form with two
+While the code above is longish, our app is actually quite simple. It's just a form with two
 inputs: one for the format string and the other the list of arguments. We scan the format string
-to find the expected Zig types. If we see `%lld`, we know we need an `i64`. If it's just `%d`, then
-we use `i32` and so on.
+to look for expected Zig types. When we see `%lld`, we know we need an `i64`. When it's just `%d`,
+then we use `i32`, and so on.
 
 With the help of
 [`eval()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval)
@@ -408,7 +408,7 @@ pass them to `snprintf()` in a `useMemo` hook:
       return buffer.string
 ```
 
-As a final step we need to add styles of the UI elements to `src/App.css`:
+As a final step we need to add styles of our app's UI elements to `src/App.css`:
 ```css
 #root {
   display: flex;
@@ -492,14 +492,15 @@ The following should appear after a brief moment:
 
 ![Browser](images/vite-snprintf-before.png)
 
-As you type in the format string, tags will appear under the other input, indicating the type
-of the expected argument:
+As you type in the format string, tags will appear under the other input, each indicating the type
+of an expected argument:
 
 ![Browser](images/vite-snprintf-after.png)
 
 ## Live demo
 
-You can see the web app in action [here](https://chung-leong.github.io/zigar/demos/vite/snprintf/).
+You can see the web app in action
+[here](https://chung-leong.github.io/zigar/demos/vite/snprintf/?format=Hello%20%25s%2C%20employee%20%2509d!&args=%22Bob%22%2C%2024601).
 
 ## Source dode
 
@@ -509,9 +510,9 @@ and [here](../tree/main/rollup-plugin-zigar/demos/vite/snprintf).
 
 ## Conclusion
 
-`snprintf()` and friends aren't particular useful functions. The purpose of this demo is to show
-how easy it's to make sure of C code in a JavaScript app, whether it's on the server side or on
-the browser. I hope you're convinced. Should an occasion arise where you need to do something
+`snprintf()` and its friends aren't particular useful functions. The purpose of this demo is to
+show how easy it's to make use of C code in a JavaScript app, whether it's on the server side or
+in the browser. I hope you're convinced. Should an occasion arise where you need to do something
 low-level or you have an algorithm that only exists in C, now you know what you can use.
 
 ---
