@@ -339,7 +339,7 @@ in `out/lib`. This is the `node-zigar.config.json` we need:
 }
 ```
 
-Run the following command to generate the library files for the desired platform:
+Run the following command to generate library files for the desired platforms:
 ```sh
 npx node-zigar build
 ```

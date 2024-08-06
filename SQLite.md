@@ -1,3 +1,6 @@
+This example shows how you can use [zig-sqlite](https://github.com/vrischmann/zig-sqlite) to
+retrieve and store data in a [SQLite database](https://www.sqlite.org/).
+
 ## Creating the app
 
 We'll start by creating an Electron-Vite boilerplate app:
@@ -15,14 +18,14 @@ Ok to proceed? (y)
 ✔ Enable Electron download mirror proxy? … [No] / Yes
 ```
 
-We'll then add the node-zigar module:
+Then we add the node-zigar module:
 ```sh
 cd sqlite
 npm install
 npm install node-zigar
 ```
 
-After that we'll install [zig-sqlite](https://github.com/vrischmann/zig-sqlite), a Zig package that
+After that we install [zig-sqlite](https://github.com/vrischmann/zig-sqlite), a Zig package that
 provides a wrapper around the SQLite C API. As there is currently no central repository for Zig
 packages, you'll need to obtain zig-sqlite from the source. First, go to the
 [project's Github page](https://github.com/vrischmann/zig-sqlite). Click on the SHA of the last
@@ -132,15 +135,15 @@ pub fn closeDb(db_op: SqliteOpaquePtr) void {
 }
 ```
 
-`openDb()` allocates a memory from the heap to hold the `Db` struct from zig-sqlite.
+`openDb()` allocates memory from the heap to hold the `Db` struct from zig-sqlite.
 It then calls [`Db.init()`](https://github.com/vrischmann/zig-sqlite/tree/master#initialization)
 to open the database file specified by `path`. We return the pointer to `Db` as an opaque pointer
 so we aren't leaking zig-sqlite's implementation details to the JavaScript side.
 
 `closeDb()` takes a opaque pointer and casts it back into a pointer to `Db`. It calls
-`Db.deinit()` then frees the struct.
+`Db.deinit()`, then frees the struct.
 
-After, creating the zig file, open `index.js` in `src/main`. Scroll to the bottom and add the
+After creating the zig file, open `index.js` in `src/main`. Scroll to the bottom and add the
 following lines:
 ```js
 // In this file you can include the rest of your app"s specific main process
@@ -327,7 +330,7 @@ for(const album of findAlbums(db, 'best')) {
 }
 ```
 
-And you restart Electron, you should see the same output as before.
+When you restart Electron, you should see the same output as before.
 
 Now let us write a second function, one that retrieves the tracks in an album. Most of the hard
 work is done already. We just need to define a struct and an iterator for the query:
@@ -612,7 +615,7 @@ You should see the new UI:
 It's fairly simple but functional. You can search for a album by name and you can see the tracks
 the album contains.
 
-Let us now implement an extra bit of functionality to the app: the ability to add an album. Since
+Let us now implement an extra bit of functionality to our app: the ability to add an album. Since
 we've our React code in front of us already, we'll start from the front-end this time. We alter
 `App.jsx` so that it would bring up a form when a button is pressed:
 ```js
@@ -863,6 +866,8 @@ file:
 const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../lib/sqlite.zigar')
 ```
 
+Then we add the config file `node-zigar.config.json`, which contains information regarding our
+source files and platforms we intend to support:
 ```json
 {
   "optimize": "ReleaseSmall",
@@ -881,7 +886,7 @@ const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../lib/
 }
 ```
 
-Run the following command to generate the library files for the desired platform:
+Run the following command to generate library files for the said platforms:
 ```sh
 npx node-zigar build
 ```
@@ -949,8 +954,11 @@ You can find the complete source code for this example
 
 I hope this example gave you a pretty good idea on what you can and cannot do with zig-sqlite.
 The library is very much designed with Zig programming in mind. A lot of things happen at
-comptime. As such, using it only makes sense if you're going to write the most of your backend
-code in Zig. You can't really expose its functionalities piecemeal to the JavaScript side.
+comptime. As such, using it only makes sense if you're going to write most of your backend code in
+Zig. You can't really expose zig-sqlite's functionalities piecemeal to the JavaScript side.
 
 In a future example, we'll explore the possibility of utilizing SQLite's C API directly. Stay
 tuned!
+
+---
+[Additional examples](Additional-examples).
