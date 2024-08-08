@@ -2,24 +2,23 @@ This example demonstrates how to use Zigar to apply a sepia filter on an image. 
 code written original for [Adobe Flash](https://en.wikipedia.org/wiki/Adobe_Flash_Player) that has
 been translated into Zig using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 
-The working principle of the filter in question is quite simple. We transform each pixel of the 
-image from [RGB](https://en.wikipedia.org/wiki/RGB_color_spaces) color space into 
-[YIQ](https://en.wikipedia.org/wiki/YIQ), the color space used for 
-[NTSC](https://en.wikipedia.org/wiki/NTSC) broadcast. Acting like an old television set, we toss 
+The working principle of the filter in question is quite simple. We transform each pixel of the
+image from [RGB](https://en.wikipedia.org/wiki/RGB_color_spaces) color space into
+[YIQ](https://en.wikipedia.org/wiki/YIQ), the color space used for
+[NTSC](https://en.wikipedia.org/wiki/NTSC) broadcast. Acting like an old television set, we toss
 away the chromatic components (I and Q). Then we add a yellowish tint by assigning a specific value
 to I.
 
 ![Color transform](images/filter-transform.png)
 
-As you can see in the picture below depicting the YIQ color space at Y = 0.5, the I channel 
+As you can see in the picture below depicting the YIQ color space at Y = 0.5, the I channel
 represents the reddish orange color:
 
 ![YIQ color space](images/filter-qiy.png)
 
-The original Pixel Bender code can be found 
+The original Pixel Bender code can be found
 [here](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk). The key
 function is listed below:
-
 ```c
     // evaluatePixel(): The function of the filter that actually does the
     //                  processing of the image.  This function is called once
@@ -91,6 +90,7 @@ And here's the critical part in Zig:
 This example is available for multiple JavaScript ecosystems. Choose the one you're interested in:
 
 * [Node](Image-filter-(Node))
+* [Bun](Image-filter-(Bun))
 * [Electron](Image-filter-(Electron))
 * [NW.js](Image-filter-(NW.js))
 * [Vite](Image-filter-(Vite))
