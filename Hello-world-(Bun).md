@@ -152,14 +152,6 @@ bunx bun-zigar build
 
 Run `bun src/index.js` again to confirm that the configuration is correct.
 
-Inclusion of `linux-musl` in the configuration above enables our app to work in a Linux
-environment where glibc is absent like Alpine. If you have Docker installed, you can verify that
-it does indeed work with the following command:
-
-```sh
-docker run --rm -v ./:/test -w /test oven/bun:alpine bun src/index.js
-```
-
 When you upload the app to a server, omit files in the `zig` directory and `bun-zigar.toml`
 so that bun-zigar will never attempt recompilation.
 

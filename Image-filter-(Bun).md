@@ -647,11 +647,6 @@ And build the libraries:
 bunx bun-zigar build
 ```
 
-If you have Docker installed, run the following command to test the server in a cloud environment:
-```
-docker run --rm -v ./:/test -w /test -p 3000 over/bun:alpine bun src/index.js
-```
-
 ## Source dode
 
 You can find the complete source code for this example
