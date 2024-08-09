@@ -101,7 +101,7 @@ bunx bun-zigar build
 ## Source dode
 
 You can find the complete source code for this example
-[here](../tree/main/bun-zigar/demos/bun/sha1).
+[here](../tree/main/bun-zigar/demos/sha1).
 
 ## Conclusion
 

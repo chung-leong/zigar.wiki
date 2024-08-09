@@ -90,7 +90,7 @@ code works.
 
 Finally, download the following image into `img` as `sample.png` (or choose an image of your own):
 
-![Sample image](https://raw.githubusercontent.com/chung-leong/zigar/main/bun-zigar/demos/bun/filter/img/sample.png)
+![Sample image](https://raw.githubusercontent.com/chung-leong/zigar/main/bun-zigar/demos/filter/img/sample.png)
 
 We are ready to start the server:
 ```
@@ -655,7 +655,7 @@ docker run --rm -v ./:/test -w /test -p 3000 over/bun:alpine bun src/index.js
 ## Source dode
 
 You can find the complete source code for this example
-[here](../tree/main/bun-zigar/demos/bun/filter).
+[here](../tree/main/bun-zigar/demos/filter).
 
 ## Conclusion
 

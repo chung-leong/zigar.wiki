@@ -166,7 +166,7 @@ so that bun-zigar will never attempt recompilation.
 ## Source dode
 
 You can find the complete source code for this example
-[here](../tree/main/bun-zigar/demos/bun/hello).
+[here](../tree/main/bun-zigar/demos/hello).
 
 ## Conclusion
 
