@@ -1,7 +1,9 @@
-## Configuration file for node-zigar
+## Configuration file for node-zigar and bun-zigar
 
 Node-zigar looks for `node-zigar.config.json` in the parent directories of a Zig file. The config
 file is used during development only. You should omit it when deploying an app.
+
+For bun-zigar, the configuration is stored in `bun-zigar.toml` instead.
 
 ## Configuration for zigar-loader
 
@@ -65,7 +67,7 @@ import { sha1 } from '../zig/sha1.zig?optimize=release-fast&embed-wasm=1';
 Options specified in this manner take precedence. Names in kebab-case and snake_case, in addition
 to camelCase ones, are recognized.
 
-## Options for node-zigar, zigar-loader, and rollup-plugin-zigar
+## Options for node-zigar, bun-zigar, zigar-loader, and rollup-plugin-zigar
 
 * [`optimize`](#optimize)
 * [`omitFunctions`](#omitfunctions)
@@ -76,7 +78,7 @@ to camelCase ones, are recognized.
 * [`buildDir`](#builddir)
 * [`clean`](#clean)
 
-## Additional options for node-zigar
+## Additional options for node-zigar and bun-zigar
 
 * [`cacheDir`](#cachedir)
 * [`sourceFiles`](#sourcefiles)
