@@ -63,5 +63,20 @@ To install, run the following command in the project directory:
 ```sh
 npm install node-zigar
 ```
+
+## Zig in Bun.js
+
+[Bun.js](https://bun.sh/) is not compatible with node-zigar. You need to use a separate module
+instead: **bun-zigar**.
+
+To install, run the following commands in the project directory:
+
+```sh
+bun install bun-zigar
+bunx bun-zigar preload
+```
+
+The second command inserts `bun-zigar` into the list of preloads in `bunfig.toml`.
+
 ---
 [Configuration](Configuration)

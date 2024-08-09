@@ -19,6 +19,7 @@ entry point (index.ts): src/index.js
 Next, we install bun-zigar and add a sub-directory for zig files:
 ```sh
 bun install bun-zigar
+bunx bun-zigar preload
 mkdir zig
 ```
 

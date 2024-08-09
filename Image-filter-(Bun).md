@@ -21,6 +21,7 @@ entry point (index.ts): src/index.js
 Then we install modules that we need:
 ```sh
 bun install fastify sharp bun-zigar
+bunx bun-zigar preload
 mkdir zig img
 ```
 
