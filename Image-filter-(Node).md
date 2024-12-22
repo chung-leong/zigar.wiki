@@ -105,7 +105,7 @@ Okay, now it's the time to implement the image filtering functionality. Download
 [`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/node-zigar/demos/node/filter/zig/sepia.zig)
 into the `zig` directory:
 
-The above code was translated from a
+The code in question was translated from a
 [Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
 using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
