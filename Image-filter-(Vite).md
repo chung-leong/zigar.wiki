@@ -88,13 +88,13 @@ function App() {
       const srcCTX = srcCanvas.getContext('2d', { willReadFrequently: true });
       const { width, height } = srcCanvas;
       const srcImageData = srcCTX.getImageData(0, 0, width, height);
+      const dstImageData = srcImageData;
       dstCanvas.width = width;
       dstCanvas.height = height;
       const dstCTX = dstCanvas.getContext('2d');
-      dstCTX.putImageData(srcImageData, 0, 0);
+      dstCTX.putImageData(dstImageData, 0, 0);
     }
   }, [ bitmap, intensity ]);
-
   return (
     <div className="App">
       <div className="nav">
@@ -137,7 +137,7 @@ state variable `bitmap`:
   }, []);
 ```
 
-The async iife is necessary here, as `useEffect` does not expect a promise from the callback function.
+The async iife is necessary here, as `useEffect` doesn't expect a promise from the callback function.
 
 The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:
 ```js
@@ -317,13 +317,14 @@ The code in question was translated from a
 using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
 
-Then insert this import statement at the top of `App.jsx`:
+At the top of `App.jsx`, insert an import statement for the function `createOutput()`:
 
 ```js
 import { createOutput } from '../zig/sepia.zig';
 ```
 
-In our `useEffect` hook we make use of this function:
+In our `useEffect` hook we make use of it:
+
 ```js
   useEffect(() => {
     // update the result when the bitmap or intensity parameter changes
@@ -347,7 +348,7 @@ In our `useEffect` hook we make use of this function:
   }, [ bitmap, intensity ]);
 ```
 
-The Zig function `createOutput()` has the follow declaration:
+`createOutput()` has the follow declaration:
 
 ```zig
 pub fn createOutput(
@@ -439,9 +440,9 @@ Now our app does what it's supoosed to:
 
 ## Asynchronous processing
 
-Modern CPUs typical have more than one core. We can take advantage of the additional computational
-power by performing data processing in multiple threads. Doing so also means the main thread of
-browser won't get blocked, helping to keep the UI responsive.
+Modern CPUs typically have more than one core. We can take advantage of the additional
+computational power by performing data processing in multiple threads. Doing so also means the
+main thread of the browser won't get blocked, helping to keep the UI responsive.
 
 Multithreading is not enabled by default for WebAssembly. To enable it, add the `multithreaded`
 option in `vite.config.js`:
@@ -560,8 +561,18 @@ In the `App` component, add an instance of `AbortManager`:
 Then in the `useEffect` hook, change the call to `createOutputAsync`:
 
 ```js
+      try {
+          // ...
           const output = await am.call(signal => createOutputAsync(width, height, input, params, { signal }));
+          // ...
+      } catch (err) {
+        if (err.message != 'Aborted') {
+          console.error(err);
+        }
+      }
 ```
+
+As an error will get thrown when a call is interrupted, we need to wrap everything in a try/catch.
 
 In the second `useEffect` hook, we change the cleanup function such that it waits for the
 cancellation of any ongoing operation before shutting down the thread pool:
