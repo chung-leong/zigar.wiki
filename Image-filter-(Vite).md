@@ -5,6 +5,7 @@ workers.
 ## Creating the app
 
 First, we'll create the basic skeleton:
+
 ```sh
 npm create vite@latest
 ```
@@ -24,7 +25,8 @@ mkdir zig img
 ```
 
 Add the plugin in `vite.config.js`:
-```
+
+```js
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), zigar({ topLevelAwait: false })],
@@ -32,6 +34,7 @@ export default defineConfig({
 ```
 
 Replace the code in `App.jsx` with the following:
+
 ```js
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SampleImage from '../img/sample.png';
@@ -120,6 +123,7 @@ Basically, we have two
 [HTML canvases](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) in our app. We
 load the initial image with the first `useEffect` hook, placing the resulting bitmap into the
 state variable `bitmap`:
+
 ```js
   useEffect(() => {
     // load initial sample image
@@ -133,7 +137,7 @@ state variable `bitmap`:
   }, []);
 ```
 
-The async iife is necessary here, as `useEffect` would be unhappy receiving a promise.
+The async iife is necessary here, as `useEffect` does not expect a promise from the callback function.
 
 The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:
 ```js
@@ -152,6 +156,7 @@ The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap o
 The third `useEffect` hook then obtains an
 [`ImageData`](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object from the first
 canvas and draws it on the second canvas:
+
 ```js
   useEffect(() => {
     // update the result when the bitmap or intensity parameter changes
@@ -161,15 +166,17 @@ canvas and draws it on the second canvas:
       const srcCTX = srcCanvas.getContext('2d', { willReadFrequently: true });
       const { width, height } = srcCanvas;
       const srcImageData = srcCTX.getImageData(0, 0, width, height);
+      const dstImageData = srcImageData;
       dstCanvas.width = width;
       dstCanvas.height = height;
       const dstCTX = dstCanvas.getContext('2d');
-      dstCTX.putImageData(srcImageData, 0, 0);
+      dstCTX.putImageData(dstImageData, 0, 0);
     }
   }, [ bitmap, intensity ]);
 ```
 
 We need a new `index.css`:
+
 ```css
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
@@ -288,6 +295,7 @@ Finally, download the following image into `img` as `sample.png` (or choose an i
 ![Sample image](https://raw.githubusercontent.com/chung-leong/zigar/main/node-zigar/demos/node/filter/img/sample.png)
 
 With everything in place, we can start Vite in dev mode:
+
 ```sh
 npm run dev
 ```
@@ -300,420 +308,47 @@ Nothing will happen when you move the slider, as we haven't yet implemented the 
 functionality. We'll proceed with doing so now that we see that the basic code for our
 app is working.
 
-First, we add our Zig file:
-```zig
-// Pixel Bender kernel "Sepia" (translated using pb2zig)
-const std = @import("std");
+First, download
+[`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/filter/zig/sepia.zig)
+into the `zig` sub-directory.
 
-pub const kernel = struct {
-    // kernel information
-    pub const namespace = "AIF";
-    pub const vendor = "Adobe Systems";
-    pub const version = 2;
-    pub const description = "a variable sepia filter";
-    pub const parameters = .{
-        .intensity = .{
-            .type = f32,
-            .minValue = 0.0,
-            .maxValue = 1.0,
-            .defaultValue = 0.0,
-        },
-    };
-    pub const inputImages = .{
-        .src = .{ .channels = 4 },
-    };
-    pub const outputImages = .{
-        .dst = .{ .channels = 4 },
-    };
-
-    // generic kernel instance type
-    fn Instance(comptime InputStruct: type, comptime OutputStruct: type, comptime ParameterStruct: type) type {
-        return struct {
-            params: ParameterStruct,
-            input: InputStruct,
-            output: OutputStruct,
-            outputCoord: @Vector(2, u32) = @splat(0),
-
-            // output pixel
-            dst: @Vector(4, f32) = undefined,
-
-            // functions defined in kernel
-            pub fn evaluatePixel(self: *@This()) void {
-                const intensity = self.params.intensity;
-                const src = self.input.src;
-                const dst = self.output.dst;
-                self.dst = @splat(0.0);
-
-                var rgbaColor: @Vector(4, f32) = undefined;
-                var yiqaColor: @Vector(4, f32) = undefined;
-                const YIQMatrix: [4]@Vector(4, f32) = .{
-                    .{
-                        0.299,
-                        0.596,
-                        0.212,
-                        0.0,
-                    },
-                    .{
-                        0.587,
-                        -0.275,
-                        -0.523,
-                        0.0,
-                    },
-                    .{
-                        0.114,
-                        -0.321,
-                        0.311,
-                        0.0,
-                    },
-                    .{ 0.0, 0.0, 0.0, 1.0 },
-                };
-                const inverseYIQ: [4]@Vector(4, f32) = .{
-                    .{ 1.0, 1.0, 1.0, 0.0 },
-                    .{
-                        0.956,
-                        -0.272,
-                        -1.1,
-                        0.0,
-                    },
-                    .{
-                        0.621,
-                        -0.647,
-                        1.7,
-                        0.0,
-                    },
-                    .{ 0.0, 0.0, 0.0, 1.0 },
-                };
-                rgbaColor = src.sampleNearest(self.outCoord());
-                yiqaColor = @"M * V"(YIQMatrix, rgbaColor);
-                yiqaColor[1] = intensity;
-                yiqaColor[2] = 0.0;
-                self.dst = @"M * V"(inverseYIQ, yiqaColor);
-
-                dst.setPixel(self.outputCoord[0], self.outputCoord[1], self.dst);
-            }
-
-            pub fn outCoord(self: *@This()) @Vector(2, f32) {
-                return .{ @as(f32, @floatFromInt(self.outputCoord[0])) + 0.5, @as(f32, @floatFromInt(self.outputCoord[1])) + 0.5 };
-            }
-        };
-    }
-
-    // kernel instance creation function
-    pub fn create(input: anytype, output: anytype, params: anytype) Instance(@TypeOf(input), @TypeOf(output), @TypeOf(params)) {
-        return .{
-            .input = input,
-            .output = output,
-            .params = params,
-        };
-    }
-
-    // built-in Pixel Bender functions
-    fn @"M * V"(m1: anytype, v2: anytype) @TypeOf(v2) {
-        const ar = @typeInfo(@TypeOf(m1)).Array;
-        var t1: @TypeOf(m1) = undefined;
-        inline for (m1, 0..) |column, c| {
-            inline for (0..ar.len) |r| {
-                t1[r][c] = column[r];
-            }
-        }
-        var result: @TypeOf(v2) = undefined;
-        inline for (t1, 0..) |column, c| {
-            result[c] = @reduce(.Add, column * v2);
-        }
-        return result;
-    }
-};
-
-pub const Input = KernelInput(u8, kernel);
-pub const Output = KernelOutput(u8, kernel);
-pub const Parameters = KernelParameters(kernel);
-
-pub fn createOutput(allocator: std.mem.Allocator, width: u32, height: u32, input: Input, params: Parameters) !Output {
-    return createPartialOutput(allocator, width, height, 0, height, input, params);
-}
-
-pub fn createPartialOutput(allocator: std.mem.Allocator, width: u32, height: u32, start: u32, count: u32, input: Input, params: Parameters) !Output {
-    var output: Output = undefined;
-    inline for (std.meta.fields(Output)) |field| {
-        const ImageT = @TypeOf(@field(output, field.name));
-        @field(output, field.name) = .{
-            .data = try allocator.alloc(ImageT.Pixel, count * width),
-            .width = width,
-            .height = height,
-            .offset = start * width,
-        };
-    }
-    var instance = kernel.create(input, output, params);
-    if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
-        instance.evaluateDependents();
-    }
-    const end = start + count;
-    instance.outputCoord[1] = start;
-    while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
-        instance.outputCoord[0] = 0;
-        while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
-            instance.evaluatePixel();
-        }
-    }
-    return output;
-}
-
-const ColorSpace = enum { srgb, @"display-p3" };
-
-pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bool) type {
-    return struct {
-        pub const Pixel = @Vector(4, T);
-        pub const FPixel = @Vector(len, f32);
-        pub const channels = len;
-
-        data: if (writable) []Pixel else []const Pixel,
-        width: u32,
-        height: u32,
-        colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,
-
-        fn constrain(v: anytype, min: f32, max: f32) @TypeOf(v) {
-            const lower: @TypeOf(v) = @splat(min);
-            const upper: @TypeOf(v) = @splat(max);
-            const v2 = @select(f32, v > lower, v, lower);
-            return @select(f32, v2 < upper, v2, upper);
-        }
-
-        fn pbPixelFromFloatPixel(pixel: Pixel) FPixel {
-            if (len == 4) {
-                return pixel;
-            }
-            const mask: @Vector(len, i32) = switch (len) {
-                1 => .{0},
-                2 => .{ 0, 3 },
-                3 => .{ 0, 1, 2 },
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-            return @shuffle(f32, pixel, undefined, mask);
-        }
-
-        fn floatPixelFromPBPixel(pixel: FPixel) Pixel {
-            if (len == 4) {
-                return pixel;
-            }
-            const alpha: @Vector(1, T) = if (len == 1 or len == 3) .{1} else undefined;
-            const mask: @Vector(len, i32) = switch (len) {
-                1 => .{ 0, 0, 0, -1 },
-                2 => .{ 0, 0, 0, 1 },
-                3 => .{ 0, 1, 2, -1 },
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-            return @shuffle(T, pixel, alpha, mask);
-        }
-
-        fn pbPixelFromIntPixel(pixel: Pixel) FPixel {
-            const numerator: FPixel = switch (len) {
-                1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
-                2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
-                3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
-                4 => @floatFromInt(pixel),
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-            const denominator: FPixel = @splat(@floatFromInt(std.math.maxInt(T)));
-            return numerator / denominator;
-        }
-
-        fn intPixelFromPBPixel(pixel: FPixel) Pixel {
-            const max: f32 = @floatFromInt(std.math.maxInt(T));
-            const multiplier: FPixel = @splat(max);
-            const product: FPixel = constrain(pixel * multiplier, 0, max);
-            const maxAlpha: @Vector(1, f32) = .{std.math.maxInt(T)};
-            return switch (len) {
-                1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
-                2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
-                3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
-                4 => @intFromFloat(product),
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-        }
-
-        fn getPixel(self: @This(), x: u32, y: u32) FPixel {
-            const index = (y * self.width) + x - self.offset;
-            const src_pixel = self.data[index];
-            const pixel: FPixel = switch (@typeInfo(T)) {
-                .Float => pbPixelFromFloatPixel(src_pixel),
-                .Int => pbPixelFromIntPixel(src_pixel),
-                else => @compileError("Unsupported type: " ++ @typeName(T)),
-            };
-            return pixel;
-        }
-
-        fn setPixel(self: @This(), x: u32, y: u32, pixel: FPixel) void {
-            if (comptime !writable) {
-                return;
-            }
-            const index = (y * self.width) + x - self.offset;
-            const dst_pixel: Pixel = switch (@typeInfo(T)) {
-                .Float => floatPixelFromPBPixel(pixel),
-                .Int => intPixelFromPBPixel(pixel),
-                else => @compileError("Unsupported type: " ++ @typeName(T)),
-            };
-            self.data[index] = dst_pixel;
-        }
-
-        fn pixelSize(self: @This()) @Vector(2, f32) {
-            _ = self;
-            return .{ 1, 1 };
-        }
-
-        fn pixelAspectRatio(self: @This()) f32 {
-            _ = self;
-            return 1;
-        }
-
-        inline fn getPixelAt(self: @This(), coord: @Vector(2, f32)) FPixel {
-            const left_top: @Vector(2, f32) = .{ 0, 0 };
-            const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width - 1), @floatFromInt(self.height - 1) };
-            if (@reduce(.And, coord >= left_top) and @reduce(.And, coord <= bottom_right)) {
-                const ic: @Vector(2, u32) = @intFromFloat(coord);
-                return self.getPixel(ic[0], ic[1]);
-            } else {
-                return @splat(0);
-            }
-        }
-
-        fn sampleNearest(self: @This(), coord: @Vector(2, f32)) FPixel {
-            return self.getPixelAt(@floor(coord));
-        }
-
-        fn sampleLinear(self: @This(), coord: @Vector(2, f32)) FPixel {
-            const c = coord - @as(@Vector(2, f32), @splat(0.5));
-            const c0 = @floor(c);
-            const f0 = c - c0;
-            const f1 = @as(@Vector(2, f32), @splat(1)) - f0;
-            const w: @Vector(4, f32) = .{
-                f1[0] * f1[1],
-                f0[0] * f1[1],
-                f1[0] * f0[1],
-                f0[0] * f0[1],
-            };
-            const p00 = self.getPixelAt(c0);
-            const p01 = self.getPixelAt(c0 + @as(@Vector(2, f32), .{ 0, 1 }));
-            const p10 = self.getPixelAt(c0 + @as(@Vector(2, f32), .{ 1, 0 }));
-            const p11 = self.getPixelAt(c0 + @as(@Vector(2, f32), .{ 1, 1 }));
-            var result: FPixel = undefined;
-            comptime var i = 0;
-            inline while (i < len) : (i += 1) {
-                const p: @Vector(4, f32) = .{ p00[i], p10[i], p01[i], p11[i] };
-                result[i] = @reduce(.Add, p * w);
-            }
-            return result;
-        }
-    };
-}
-
-pub fn KernelInput(comptime T: type, comptime Kernel: type) type {
-    const input_fields = std.meta.fields(@TypeOf(Kernel.inputImages));
-    comptime var struct_fields: [input_fields.len]std.builtin.Type.StructField = undefined;
-    inline for (input_fields, 0..) |field, index| {
-        const input = @field(Kernel.inputImages, field.name);
-        const ImageT = Image(T, input.channels, false);
-        const default_value: ImageT = undefined;
-        struct_fields[index] = .{
-            .name = field.name,
-            .type = ImageT,
-            .default_value = @ptrCast(&default_value),
-            .is_comptime = false,
-            .alignment = @alignOf(ImageT),
-        };
-    }
-    return @Type(.{
-        .Struct = .{
-            .layout = .auto,
-            .fields = &struct_fields,
-            .decls = &.{},
-            .is_tuple = false,
-        },
-    });
-}
-
-pub fn KernelOutput(comptime T: type, comptime Kernel: type) type {
-    const output_fields = std.meta.fields(@TypeOf(Kernel.outputImages));
-    comptime var struct_fields: [output_fields.len]std.builtin.Type.StructField = undefined;
-    inline for (output_fields, 0..) |field, index| {
-        const output = @field(Kernel.outputImages, field.name);
-        const ImageT = Image(T, output.channels, true);
-        const default_value: ImageT = undefined;
-        struct_fields[index] = .{
-            .name = field.name,
-            .type = ImageT,
-            .default_value = @ptrCast(&default_value),
-            .is_comptime = false,
-            .alignment = @alignOf(ImageT),
-        };
-    }
-    return @Type(.{
-        .Struct = .{
-            .layout = .auto,
-            .fields = &struct_fields,
-            .decls = &.{},
-            .is_tuple = false,
-        },
-    });
-}
-
-pub fn KernelParameters(comptime Kernel: type) type {
-    const param_fields = std.meta.fields(@TypeOf(Kernel.parameters));
-    comptime var struct_fields: [param_fields.len]std.builtin.Type.StructField = undefined;
-    inline for (param_fields, 0..) |field, index| {
-        const param = @field(Kernel.parameters, field.name);
-        const default_value: ?*const anyopaque = get_def: {
-            const value: param.type = if (@hasField(@TypeOf(param), "defaultValue"))
-            param.defaultValue
-            else switch (@typeInfo(param.type)) {
-                .Int, .Float => 0,
-                .Bool => false,
-                .Vector => @splat(0),
-                else => @compileError("Unrecognized parameter type: " ++ @typeName(param.type)),
-            };
-            break :get_def @ptrCast(&value);
-        };
-        struct_fields[index] = .{
-            .name = field.name,
-            .type = param.type,
-            .default_value = default_value,
-            .is_comptime = false,
-            .alignment = @alignOf(param.type),
-        };
-    }
-    return @Type(.{
-        .Struct = .{
-            .layout = .auto,
-            .fields = &struct_fields,
-            .decls = &.{},
-            .is_tuple = false,
-        },
-    });
-}
-```
-
-The above code was translated from a
+The code in question was translated from a
 [Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
 using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
 
-At the top of `App.jsx`, insert the following import statement:
+Then insert this import statement at the top of `App.jsx`:
+
 ```js
 import { createOutput } from '../zig/sepia.zig';
 ```
 
-At the bottom, add this function:
+In our `useEffect` hook we make use of this function:
 ```js
-async function createImageData(width, height, source, params) {
-  const input = { src: source };
-  const output = await createOutput(width, height, input, params);
-  const ta = output.dst.data.typedArray;
-  const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
-  return new ImageData(clampedArray, width, height);
-}
+  useEffect(() => {
+    // update the result when the bitmap or intensity parameter changes
+    (async() => {
+      if (bitmap) {
+        const srcCanvas = srcCanvasRef.current;
+        const dstCanvas = dstCanvasRef.current;
+        const srcCTX = srcCanvas.getContext('2d', { willReadFrequently: true });
+        const { width, height } = srcCanvas;
+        const srcImageData = srcCTX.getImageData(0, 0, width, height);
+        const input = { src: srcImageData };
+        const params = { intensity };
+        const output = await createOutput(width, height, input, params);
+        const dstImageData = new ImageData(output.dst.data.clampedArray, width, height);
+        dstCanvas.width = width;
+        dstCanvas.height = height;
+        const dstCTX = dstCanvas.getContext('2d');
+        dstCTX.putImageData(dstImageData, 0, 0);
+      }
+    })();
+  }, [ bitmap, intensity ]);
 ```
 
 The Zig function `createOutput()` has the follow declaration:
+
 ```zig
 pub fn createOutput(
     allocator: std.mem.Allocator,
@@ -729,11 +364,13 @@ pub fn createOutput(
 of the same name, which changes when we move the slider.
 
 `Input` is a parameterized type:
+
 ```zig
 pub const Input = KernelInput(u8, kernel);
 ```
 
 Which expands to:
+
 ```zig
 pub const Input = struct {
     src: Image(u8, 4, false);
@@ -741,6 +378,7 @@ pub const Input = struct {
 ```
 
 Then further to:
+
 ```zig
 pub const Input = struct {
     src: struct {
@@ -760,11 +398,12 @@ pub const Input = struct {
 `Image` was purposely defined in a way so that it is compatible with the browser's
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData#instance_properties). Its
 `data` field is `[]const @Vector(4, u8)`, a slice pointer that accepts a `Uint8ClampedArray`
-as target without casting. We can therefore simply pass `{ src: source }` to `createOutput` as
-`input`.
+as target without casting. We can therefore simply pass `{ src: srcImageData }` to `createOutput`
+as `input`.
 
 Like `Input`, `Output` is a parameterized type. It too can potentially contain multiple images. In
 this case (and most cases), there's only one:
+
 ```zig
 pub const Output = struct {
     dst: {
@@ -781,239 +420,312 @@ pub const Output = struct {
 };
 ```
 
-The `typedArray` property of `output.dst.data` gives us a `Uint8Array`. `ImageData` wants a
-`Uint8ClampedArray` so we need to convert it before passing it to the constructor:
+`dst.data` points to memory allocated from `allocator`. Array objects holding numbers in Zigar have
+the property `typedArray`, which provides a matching
+[`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray)
+view of their data. When it is a `Uint8Array`, the object will also have the property
+`clampedArray`, which yields a `Uint8ClampedArray`. We use that to construct an `ImageData` object:
+
 ```js
-  const ta = output.dst.data.typedArray;
-  const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
-  return new ImageData(clampedArray, width, height);
+        const dstImageData = new ImageData(output.dst.data.clampedArray, width, height);
 ```
 
-Now it's just a matter of inserting a call into our `useEffect` hook:
-```js
-  useEffect(() => {
-    // update the result when the bitmap or intensity parameter changes
-    (async() => {
-      if (bitmap) {
-        const srcCanvas = srcCanvasRef.current;
-        const dstCanvas = dstCanvasRef.current;
-        const srcCTX = srcCanvas.getContext('2d', { willReadFrequently: true });
-        const { width, height } = srcCanvas;
-        const srcImageData = srcCTX.getImageData(0, 0, width, height);
-        const dstImageData = await createImageData(width, height, srcImageData, { intensity });
-        dstCanvas.width = width;
-        dstCanvas.height = height;
-        const dstCTX = dstCanvas.getContext('2d');
-        dstCTX.putImageData(dstImageData, 0, 0);
-      }
-    })();
-  }, [ bitmap, intensity ]);
-```
-
-We have to wrap everything in an async iife due to `createImageData` being async, which in turn is
-due to our disabling of top-level await to accommodate older browsers.
+We have to wrap everything in an async iife due to `createOutput()` possibly returning a promise, a
+consequence of top-level await being disabled to accommodate older browsers.
 
 Now our app does what it's supoosed to:
 
 ![With filter](images/vite-filter-after.png)
 
-## Offloading computational work to web workers
+## Asynchronous processing
 
-If you open a large image in the app, you might notice the slider becoming "sticky". This is due
-to the image filter blocking the UI thread for an extended amount of time. To avoid an unresponsive
-UI, we want to offload the work to
-[web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
+Modern CPUs typical have more than one core. We can take advantage of the additional computational
+power by performing data processing in multiple threads. Doing so also means the main thread of
+browser won't get blocked, helping to keep the UI responsive.
 
-To begin, create `worker.js` and move `createImageData()` into it, along with the import statement
-for our Zig filter:
+Multithreading is not enabled by default for WebAssembly. To enable it, add the `multithreaded`
+option in `vite.config.js`:
+
 ```js
-import { createOutput } from '../zig/sepia.zig';
-
-async function createImageData(width, height, source, params) {
-  const input = { src: source };
-  const output = await createOutput(width, height, input, params);
-  const ta = output.dst.data.typedArray;
-  const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
-  return new ImageData(clampedArray, width, height);
-}
-```
-
-Then add the following communicative plumbing:
-```js
-onmessage = async (evt) => {
-  const [ name, jobId, ...args ] = evt.data;
-  try {
-    const [ result, transfer ] = await runFunction(name, args);
-    postMessage([ name, jobId, result ], { transfer });
-  } catch {
-    postMessage([ 'error', jobId, err ]);
-  }
-};
-
-async function runFunction(name, args) {
-  switch (name) {
-    case 'createImageData':
-      const output = await createImageData(...args);
-      const transfer = [ output.data.buffer ];
-      return [ output, transfer ];
-    default:
-      throw new Error(`Unknown function: ${name}`);
-  }
-}
-
-postMessage('ready');
-```
-
-When our worker receives a message, it calls `createImageData()` and send a message back with the
-result. The message contains a job id, which allows us to find the right promise to resolve in
-the UI thread. The
-[`transfer` option of `postMessage()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#transfer)
-is used to avoid unnecessary copying of memory.
-
-In `App.jsx` we add the following code:
-```js
-async function createImageData(width, height, source, params) {
-  const args = [ width, height, source, params ];
-  const transfer = [ source.data.buffer ];
-  return startJob('createImageData', args, transfer);
-}
-
-function purgeQueue() {
-  pendingRequests.splice(0);
-}
-
-let keepAlive = true;
-let maxCount = navigator.hardwareConcurrency;
-
-const activeWorkers = [];
-const idleWorkers = [];
-const pendingRequests = [];
-const jobs = [];
-
-let nextJobId = 1;
-
-async function acquireWorker() {
-  let worker = idleWorkers.shift();
-  if (!worker) {
-    if (maxCount < 1) {
-      throw new Error(`Unable to start worker because maxCount is ${maxCount}`);
-    }
-    if (activeWorkers.length < maxCount) {
-      // start a new one
-      worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-      // wait for start-up message from worker
-      await new Promise((resolve, reject) => {
-        worker.onmessage = resolve;
-        worker.onerror = reject;
-      });
-      worker.onmessage = handleMessage;
-      worker.onerror = (evt) => console.error(evt);
-    } else {
-      // wait for the next worker to become available again
-      return new Promise(resolve => pendingRequests.push(resolve));
-    }
-  }
-  activeWorkers.push(worker);
-  return worker;
-}
-
-async function startJob(name, args = [], transfer = []) {
-  const worker = await acquireWorker();
-  const job = {
-    id: nextJobId++,
-    promise: null,
-    resolve: null,
-    reject: null,
-    worker,
-  };
-  job.promise = new Promise((resolve, reject) => {
-    job.resolve = resolve;
-    job.reject = reject;
-  });
-  jobs.push(job);
-  worker.onmessageerror = () => reject(new Error('Message error'));
-  worker.postMessage([ name, job.id, ...args], { transfer });
-  return job.promise;
-}
-
-function handleMessage(evt) {
-  const [ name, jobId, result ] = evt.data;
-  const jobIndex = jobs.findIndex(j => j.id === jobId);
-  const job = jobs[jobIndex];
-  jobs.splice(jobIndex, 1);
-  const { worker, resolve, reject } = job;
-  if (name !== 'error') {
-    resolve(result);
-  } else {
-    reject(result);
-  }
-  // work on pending request if any
-  const next = pendingRequests.shift();
-  if (next) {
-    next(worker);
-  } else {
-    const workerIndex = activeWorkers.indexOf(worker);
-    if (workerIndex !== -1) {
-      activeWorkers.splice(workerIndex, 1);
-    }
-    if (keepAlive && idleWorkers.length < maxCount) {
-      idleWorkers.push(worker);
-    }
-  }
-}
-```
-
-The code above implements a rudimentary job queue. The new version of `createImageData()` submits
-a job and waits for it to be completed. In `startJob()`, you can see at the bottom that the
-`transfer` option is used here as well to transfer ownership of the `ImageData`'s backing buffer to
-the worker:
-```js
-  worker.postMessage([ name, job.id, ...args], { transfer });
-  return job.promise;
-}
-```
-
-Start up the app in dev mode again. The setting slider should now move more smoothly.
-
-## Creating production build
-
-You will run into an error when you try to create a production build in the usual manner:
-```sh
-npm run build
-```
-```
-vite v5.2.7 building for production...
-✓ 19 modules transformed.
-x Build failed in 446ms
-error during build:
-RollupError: Expression expected
-    at getRollupError (file:///.../node_modules/rollup/dist/es/shared/parseAst.js:376:41)
-    at ParseError.initialise (file:///.../node_modules/rollup/dist/es/shared/node-entry.js:11175:28)
-    at convertNode (file:///.../node_modules/rollup/dist/es/shared/node-entry.js:12915:10)
-    at convertProgram (file:///.../node_modules/rollup/dist/es/shared/node-entry.js:12235:12)
-    at Module.setSource (file:///.../node_modules/rollup/dist/es/shared/node-entry.js:14074:24)
-    at async ModuleLoader.addModuleSource (file:///.../node_modules/rollup/dist/es/shared/node-entry.js:18713:13)
-```
-
-As noted in the [Vite documentation](https://vitejs.dev/config/worker-options#worker-plugins),
-"config.plugins only applies to workers in dev". Our existing config therefore would leave our Zig
-code unprocessed, interpreted erroreously as JavaScript.
-
-To fix that, open `vite.config.js` and add a new `worker` section:
-```js
-// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), zigar({ topLevelAwait: false })],
-  worker: {
-    format: 'esm',
-    plugins: () => [zigar({ topLevelAwait: false })],
+  plugins: [react(), zigar({ topLevelAwait: false, multithreaded: true })],
+})
+```
+
+Then replace the import statement in `App.jsx`:
+
+```js
+  const { createOutput } = await import(`../zig/${filter}.zig`);
+```
+
+with the following:
+
+```js
+  const { createOutputAsync, startThreadPool, stopThreadPool } = await import(`../zig/${filter}.zig`);
+```
+
+In the `useEffect` hook, change the function being called:
+
+```js
+          const output = await createOutputAsync(width, height, input, params);
+```
+
+Then add an additional `useEffect` hook:
+
+```js
+  useEffect(() => {
+    startThreadPool(navigator.hardwareConcurrency);
+    return () => stopThreadPool();
+  }, []);
+```
+
+After saving the file, you'll notice the app no longer works. In the development console you'll
+find the following message:
+
+![Dev console](images/vite-filter-error.png)
+
+Multithreading requires the use of shared memory, a feature available on the browser only when
+[the document is in a secure context](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer#security_requirements).
+Two HTTP headers must be set.
+
+During development, we can tell Vite to provide them:
+
+```js
+export default defineConfig({
+  plugins: [react(), zigar({ topLevelAwait: false, multithreaded: true })],
+  server: {
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'credentialless',
+    }
   },
 })
 ```
 
-Now you're ready to build and preview:
+You must be able to do the same at the web server when the app is eventually deployed in order to
+make use of multithreading.
+
+After saving the change, the app will start to work again. The slider won't work very well though
+when you drag it. The problem here is that mouse movement could generate very many calls to
+`createOutputAsync()`, far quicker than the computer is able to handle them. We need additional
+logic that ensures only the most recent settings received from the UI get worked on. Any unfinished
+work triggered by prior changes should simply be abandoned.
+
+Add the following class to the bottom of `App.jsx`:
+
+```js
+class AbortManager {
+  currentOp = null;
+
+  async call(cb) {
+    const controller = new AbortController;
+    const { signal } = controller;
+    const prevOp = this.currentOp;
+    const thisOp = this.currentOp = { controller, promise: null };
+    if (prevOp) {
+      // abort previous call and wait for promise rejection
+      prevOp.controller.abort();
+      await prevOp.promise?.catch(() => {});
+    }
+    if (signal.aborted) {
+      // throw error now if the operation was aborted,
+      // before the function is even called
+      throw new Error('Aborted');
+    }
+    const result = await (this.currentOp.promise = cb?.(signal));
+    if (thisOp === this.currentOp) {
+      this.currentOp = null;
+    }
+    return result;
+  }
+
+  async stop() {
+    await this.call(null);
+  }
+}
+```
+
+The above above creates an
+[AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and
+passes its signal to the callback function. It expects a promise as return value. If
+this promise fails to resolve before `call()` is invoked again, then we abort it and
+await its rejection.
+
+In the `App` component, add an instance of `AbortManager`:
+
+```js
+  const [ am ] = useState(new AbortManager());
+```
+
+Then in the `useEffect` hook, change the call to `createOutputAsync`:
+
+```js
+          const output = await am.call(signal => createOutputAsync(width, height, input, params, { signal }));
+```
+
+In the second `useEffect` hook, we change the cleanup function such that it waits for the
+cancellation of any ongoing operation before shutting down the thread pool:
+
+```js
+  useEffect(() => {
+    startThreadPool(navigator.hardwareConcurrency);
+    return async () => {
+      await am.stop();
+      stopThreadPool();
+    };
+  }, []);
+```
+
+With this mechanism in place preventing excessive calls, the app should work correctly.
+
+Now, let us our Zig code. We'll start with `startThreadPool()`:
+
+```zig
+pub fn startThreadPool(count: u32) !void {
+    start_count += 1;
+    if (start_count == 1) {
+        const allocator = zigar.mem.getDefaultAllocator();
+        try zigar.thread.use(true);
+        try job_queue.init(allocator);
+        if (count > 1) {
+            try thread_pool.init(.{ .n_jobs = count, .allocator = allocator });
+        }
+        thread_count = count;
+    }
+}
+```
+
+`zigar.thread.use(true)` turns on multithreading support.
+
+`job_queue` is a struct containing a thread and non-blocking queue. It has the following
+declaration:
+
+```zig
+var job_queue: JobQueue(.{
+    .create = createOutputInThreads,
+    .stop = stopThreadPoolInThread,
+}) = undefined;
+```
+
+The queue stores requests for function invocation and runs them one at a time in a separate
+thread. In this case we have two functions: `createOutputInThreads` and `stopThreadPoolInThread`.
+The former is invoked when we call `createOutputAsync()`:
+
+```zig
+pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
+    if (thread_count == 0) {
+        return OutputError.NoThreadsAvailable;
+    }
+    return job_queue.push(.create, .{ allocator, promise, signal, width, height, input, params });
+}
+```
+
+`Allocator`, `Promise`, and `AbortSignal` are special parameters that Zigar automatically provides.
+On the JavaScript side, the function has only four required parameters. It will also accept a fifth
+parameter: `options`, which may contain an alternate allocator, a callback function, and an
+[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
+
+In `createOutputInThreads()`, the first thing we do is allocating memory for the output struct:
+
+```zig
+    var output: Output = undefined;
+    const fields = std.meta.fields(Output);
+    inline for (fields, 0..) |field, i| {
+        const ImageT = @TypeOf(@field(output, field.name));
+        const data = allocator.alloc(ImageT.Pixel, width * height) catch {
+            inline for (0..i) |j| {
+                allocator.free(@field(output, fields[j].name).data);
+            }
+            promise.resolve(OutputError.OutOfMemory);
+            return;
+        };
+        @field(output, field.name) = .{
+            .data = data,
+            .width = width,
+            .height = height,
+        };
+    }
+```
+
+Then we divide the image into slices and process them across multiple threads:
+
+```zig
+    const scanlines: u32 = if (thread_count > 0) height / thread_count else 0;
+    if (thread_count > 1 and scanlines > 0) {
+        const child_count: u32 = thread_count - 1;
+        var wg: std.Thread.WaitGroup = .{};
+        var thread_num: u32 = 0;
+        while (thread_num < child_count) : (thread_num += 1) {
+            thread_pool.spawnWg(&wg, processSlice, .{
+                signal,
+                width,
+                scanlines * thread_num,
+                scanlines,
+                input,
+                output,
+                params,
+            });
+        }
+        const remaining_start = scanlines * child_count;
+        const remaining_count = height - remaining_start;
+        processSlice(signal, width, remaining_start, remaining_count, input, output, params);
+        wg.wait();
+    } else {
+        processSlice(signal, width, 0, height, input, output, params);
+    }
+```
+
+When that's done, we check the abort signal. Depending on its status `promise.resolve()`
+will receive either the output struct or an error:
+
+```zig
+    if (signal.off()) {
+        promise.resolve(output);
+    } else {
+        inline for (std.meta.fields(Output)) |field| {
+            allocator.free(@field(output, field.name).data);
+        }
+        promise.resolve(OutputError.Aborted);
+    }
+```
+
+The promise object on the JavaScript side will then be either fulfilled or rejected.
+
+Finally, let us look at `processSlice()`:
+
+```zig
+fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) void {
+    var instance = kernel.create(input, output, params);
+    if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
+        instance.evaluateDependents();
+    }
+    const end = start + count;
+    instance.outputCoord[1] = start;
+    while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
+        instance.outputCoord[0] = 0;
+        while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
+            instance.evaluatePixel();
+            if (signal.on()) return;
+        }
+    }
+}
+```
+
+The logic here is pretty straight forward. We initialize an instance of the kernel then loop
+through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
+the abort signal to see if termination has been requested.
+
+## Creating production build
+
+Simply run the build script:
+
 ```
 npm run build
+```
+
+After which you can preview the production build of the app:
+
+```
 npm run preview
 ```
 
