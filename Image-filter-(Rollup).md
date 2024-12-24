@@ -9,403 +9,15 @@ We first initialize the Node project and install the necessary modules:
 mkdir filter
 cd filter
 npm init -y
-npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-node-resolve http-server
+npm install --save-dev rollup rollup-plugin-zigar @rollup/plugin-terser @rollup/plugin-node-resolve http-server
 mkdir src zig
 ```
 
-Add the following as `sepia.zig` to the `zig` sub-directory:
-```zig
-// Pixel Bender kernel "Sepia" (translated using pb2zig)
-const std = @import("std");
+Download
+[`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/rollup/filter/zig/sepia.zig)
+into the `zig` sub-directory.
 
-pub const kernel = struct {
-    // kernel information
-    pub const namespace = "AIF";
-    pub const vendor = "Adobe Systems";
-    pub const version = 2;
-    pub const description = "a variable sepia filter";
-    pub const parameters = .{
-        .intensity = .{
-            .type = f32,
-            .minValue = 0.0,
-            .maxValue = 1.0,
-            .defaultValue = 0.0,
-        },
-    };
-    pub const inputImages = .{
-        .src = .{ .channels = 4 },
-    };
-    pub const outputImages = .{
-        .dst = .{ .channels = 4 },
-    };
-
-    // generic kernel instance type
-    fn Instance(comptime InputStruct: type, comptime OutputStruct: type, comptime ParameterStruct: type) type {
-        return struct {
-            params: ParameterStruct,
-            input: InputStruct,
-            output: OutputStruct,
-            outputCoord: @Vector(2, u32) = @splat(0),
-
-            // output pixel
-            dst: @Vector(4, f32) = undefined,
-
-            // functions defined in kernel
-            pub fn evaluatePixel(self: *@This()) void {
-                const intensity = self.params.intensity;
-                const src = self.input.src;
-                const dst = self.output.dst;
-                self.dst = @splat(0.0);
-
-                var rgbaColor: @Vector(4, f32) = undefined;
-                var yiqaColor: @Vector(4, f32) = undefined;
-                const YIQMatrix: [4]@Vector(4, f32) = .{
-                    .{
-                        0.299,
-                        0.596,
-                        0.212,
-                        0.0,
-                    },
-                    .{
-                        0.587,
-                        -0.275,
-                        -0.523,
-                        0.0,
-                    },
-                    .{
-                        0.114,
-                        -0.321,
-                        0.311,
-                        0.0,
-                    },
-                    .{ 0.0, 0.0, 0.0, 1.0 },
-                };
-                const inverseYIQ: [4]@Vector(4, f32) = .{
-                    .{ 1.0, 1.0, 1.0, 0.0 },
-                    .{
-                        0.956,
-                        -0.272,
-                        -1.1,
-                        0.0,
-                    },
-                    .{
-                        0.621,
-                        -0.647,
-                        1.7,
-                        0.0,
-                    },
-                    .{ 0.0, 0.0, 0.0, 1.0 },
-                };
-                rgbaColor = src.sampleNearest(self.outCoord());
-                yiqaColor = @"M * V"(YIQMatrix, rgbaColor);
-                yiqaColor[1] = intensity;
-                yiqaColor[2] = 0.0;
-                self.dst = @"M * V"(inverseYIQ, yiqaColor);
-
-                dst.setPixel(self.outputCoord[0], self.outputCoord[1], self.dst);
-            }
-
-            pub fn outCoord(self: *@This()) @Vector(2, f32) {
-                return .{ @as(f32, @floatFromInt(self.outputCoord[0])) + 0.5, @as(f32, @floatFromInt(self.outputCoord[1])) + 0.5 };
-            }
-        };
-    }
-
-    // kernel instance creation function
-    pub fn create(input: anytype, output: anytype, params: anytype) Instance(@TypeOf(input), @TypeOf(output), @TypeOf(params)) {
-        return .{
-            .input = input,
-            .output = output,
-            .params = params,
-        };
-    }
-
-    // built-in Pixel Bender functions
-    fn @"M * V"(m1: anytype, v2: anytype) @TypeOf(v2) {
-        const ar = @typeInfo(@TypeOf(m1)).Array;
-        var t1: @TypeOf(m1) = undefined;
-        inline for (m1, 0..) |column, c| {
-            inline for (0..ar.len) |r| {
-                t1[r][c] = column[r];
-            }
-        }
-        var result: @TypeOf(v2) = undefined;
-        inline for (t1, 0..) |column, c| {
-            result[c] = @reduce(.Add, column * v2);
-        }
-        return result;
-    }
-};
-
-pub const Input = KernelInput(u8, kernel);
-pub const Output = KernelOutput(u8, kernel);
-pub const Parameters = KernelParameters(kernel);
-
-pub fn createOutput(allocator: std.mem.Allocator, width: u32, height: u32, input: Input, params: Parameters) !Output {
-    return createPartialOutput(allocator, width, height, 0, height, input, params);
-}
-
-pub fn createPartialOutput(allocator: std.mem.Allocator, width: u32, height: u32, start: u32, count: u32, input: Input, params: Parameters) !Output {
-    var output: Output = undefined;
-    inline for (std.meta.fields(Output)) |field| {
-        const ImageT = @TypeOf(@field(output, field.name));
-        @field(output, field.name) = .{
-            .data = try allocator.alloc(ImageT.Pixel, count * width),
-            .width = width,
-            .height = height,
-            .offset = start * width,
-        };
-    }
-    var instance = kernel.create(input, output, params);
-    if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
-        instance.evaluateDependents();
-    }
-    const end = start + count;
-    instance.outputCoord[1] = start;
-    while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
-        instance.outputCoord[0] = 0;
-        while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
-            instance.evaluatePixel();
-        }
-    }
-    return output;
-}
-
-const ColorSpace = enum { srgb, @"display-p3" };
-
-pub fn Image(comptime T: type, comptime len: comptime_int, comptime writable: bool) type {
-    return struct {
-        pub const Pixel = @Vector(4, T);
-        pub const FPixel = @Vector(len, f32);
-        pub const channels = len;
-
-        data: if (writable) []Pixel else []const Pixel,
-        width: u32,
-        height: u32,
-        colorSpace: ColorSpace = .srgb,
-        offset: usize = 0,
-
-        fn constrain(v: anytype, min: f32, max: f32) @TypeOf(v) {
-            const lower: @TypeOf(v) = @splat(min);
-            const upper: @TypeOf(v) = @splat(max);
-            const v2 = @select(f32, v > lower, v, lower);
-            return @select(f32, v2 < upper, v2, upper);
-        }
-
-        fn pbPixelFromFloatPixel(pixel: Pixel) FPixel {
-            if (len == 4) {
-                return pixel;
-            }
-            const mask: @Vector(len, i32) = switch (len) {
-                1 => .{0},
-                2 => .{ 0, 3 },
-                3 => .{ 0, 1, 2 },
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-            return @shuffle(f32, pixel, undefined, mask);
-        }
-
-        fn floatPixelFromPBPixel(pixel: FPixel) Pixel {
-            if (len == 4) {
-                return pixel;
-            }
-            const alpha: @Vector(1, T) = if (len == 1 or len == 3) .{1} else undefined;
-            const mask: @Vector(len, i32) = switch (len) {
-                1 => .{ 0, 0, 0, -1 },
-                2 => .{ 0, 0, 0, 1 },
-                3 => .{ 0, 1, 2, -1 },
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-            return @shuffle(T, pixel, alpha, mask);
-        }
-
-        fn pbPixelFromIntPixel(pixel: Pixel) FPixel {
-            const numerator: FPixel = switch (len) {
-                1 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(1, i32){0})),
-                2 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(2, i32){ 0, 3 })),
-                3 => @floatFromInt(@shuffle(T, pixel, undefined, @Vector(3, i32){ 0, 1, 2 })),
-                4 => @floatFromInt(pixel),
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-            const denominator: FPixel = @splat(@floatFromInt(std.math.maxInt(T)));
-            return numerator / denominator;
-        }
-
-        fn intPixelFromPBPixel(pixel: FPixel) Pixel {
-            const max: f32 = @floatFromInt(std.math.maxInt(T));
-            const multiplier: FPixel = @splat(max);
-            const product: FPixel = constrain(pixel * multiplier, 0, max);
-            const maxAlpha: @Vector(1, f32) = .{std.math.maxInt(T)};
-            return switch (len) {
-                1 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 0, 0, -1 })),
-                2 => @intFromFloat(@shuffle(f32, product, undefined, @Vector(4, i32){ 0, 0, 0, 1 })),
-                3 => @intFromFloat(@shuffle(f32, product, maxAlpha, @Vector(4, i32){ 0, 1, 2, -1 })),
-                4 => @intFromFloat(product),
-                else => @compileError("Unsupported number of channels: " ++ len),
-            };
-        }
-
-        fn getPixel(self: @This(), x: u32, y: u32) FPixel {
-            const index = (y * self.width) + x - self.offset;
-            const src_pixel = self.data[index];
-            const pixel: FPixel = switch (@typeInfo(T)) {
-                .Float => pbPixelFromFloatPixel(src_pixel),
-                .Int => pbPixelFromIntPixel(src_pixel),
-                else => @compileError("Unsupported type: " ++ @typeName(T)),
-            };
-            return pixel;
-        }
-
-        fn setPixel(self: @This(), x: u32, y: u32, pixel: FPixel) void {
-            if (comptime !writable) {
-                return;
-            }
-            const index = (y * self.width) + x - self.offset;
-            const dst_pixel: Pixel = switch (@typeInfo(T)) {
-                .Float => floatPixelFromPBPixel(pixel),
-                .Int => intPixelFromPBPixel(pixel),
-                else => @compileError("Unsupported type: " ++ @typeName(T)),
-            };
-            self.data[index] = dst_pixel;
-        }
-
-        fn pixelSize(self: @This()) @Vector(2, f32) {
-            _ = self;
-            return .{ 1, 1 };
-        }
-
-        fn pixelAspectRatio(self: @This()) f32 {
-            _ = self;
-            return 1;
-        }
-
-        inline fn getPixelAt(self: @This(), coord: @Vector(2, f32)) FPixel {
-            const left_top: @Vector(2, f32) = .{ 0, 0 };
-            const bottom_right: @Vector(2, f32) = .{ @floatFromInt(self.width - 1), @floatFromInt(self.height - 1) };
-            if (@reduce(.And, coord >= left_top) and @reduce(.And, coord <= bottom_right)) {
-                const ic: @Vector(2, u32) = @intFromFloat(coord);
-                return self.getPixel(ic[0], ic[1]);
-            } else {
-                return @splat(0);
-            }
-        }
-
-        fn sampleNearest(self: @This(), coord: @Vector(2, f32)) FPixel {
-            return self.getPixelAt(@floor(coord));
-        }
-
-        fn sampleLinear(self: @This(), coord: @Vector(2, f32)) FPixel {
-            const c = coord - @as(@Vector(2, f32), @splat(0.5));
-            const c0 = @floor(c);
-            const f0 = c - c0;
-            const f1 = @as(@Vector(2, f32), @splat(1)) - f0;
-            const w: @Vector(4, f32) = .{
-                f1[0] * f1[1],
-                f0[0] * f1[1],
-                f1[0] * f0[1],
-                f0[0] * f0[1],
-            };
-            const p00 = self.getPixelAt(c0);
-            const p01 = self.getPixelAt(c0 + @as(@Vector(2, f32), .{ 0, 1 }));
-            const p10 = self.getPixelAt(c0 + @as(@Vector(2, f32), .{ 1, 0 }));
-            const p11 = self.getPixelAt(c0 + @as(@Vector(2, f32), .{ 1, 1 }));
-            var result: FPixel = undefined;
-            comptime var i = 0;
-            inline while (i < len) : (i += 1) {
-                const p: @Vector(4, f32) = .{ p00[i], p10[i], p01[i], p11[i] };
-                result[i] = @reduce(.Add, p * w);
-            }
-            return result;
-        }
-    };
-}
-
-pub fn KernelInput(comptime T: type, comptime Kernel: type) type {
-    const input_fields = std.meta.fields(@TypeOf(Kernel.inputImages));
-    comptime var struct_fields: [input_fields.len]std.builtin.Type.StructField = undefined;
-    inline for (input_fields, 0..) |field, index| {
-        const input = @field(Kernel.inputImages, field.name);
-        const ImageT = Image(T, input.channels, false);
-        const default_value: ImageT = undefined;
-        struct_fields[index] = .{
-            .name = field.name,
-            .type = ImageT,
-            .default_value = @ptrCast(&default_value),
-            .is_comptime = false,
-            .alignment = @alignOf(ImageT),
-        };
-    }
-    return @Type(.{
-        .Struct = .{
-            .layout = .auto,
-            .fields = &struct_fields,
-            .decls = &.{},
-            .is_tuple = false,
-        },
-    });
-}
-
-pub fn KernelOutput(comptime T: type, comptime Kernel: type) type {
-    const output_fields = std.meta.fields(@TypeOf(Kernel.outputImages));
-    comptime var struct_fields: [output_fields.len]std.builtin.Type.StructField = undefined;
-    inline for (output_fields, 0..) |field, index| {
-        const output = @field(Kernel.outputImages, field.name);
-        const ImageT = Image(T, output.channels, true);
-        const default_value: ImageT = undefined;
-        struct_fields[index] = .{
-            .name = field.name,
-            .type = ImageT,
-            .default_value = @ptrCast(&default_value),
-            .is_comptime = false,
-            .alignment = @alignOf(ImageT),
-        };
-    }
-    return @Type(.{
-        .Struct = .{
-            .layout = .auto,
-            .fields = &struct_fields,
-            .decls = &.{},
-            .is_tuple = false,
-        },
-    });
-}
-
-pub fn KernelParameters(comptime Kernel: type) type {
-    const param_fields = std.meta.fields(@TypeOf(Kernel.parameters));
-    comptime var struct_fields: [param_fields.len]std.builtin.Type.StructField = undefined;
-    inline for (param_fields, 0..) |field, index| {
-        const param = @field(Kernel.parameters, field.name);
-        const default_value: ?*const anyopaque = get_def: {
-            const value: param.type = if (@hasField(@TypeOf(param), "defaultValue"))
-            param.defaultValue
-            else switch (@typeInfo(param.type)) {
-                .Int, .Float => 0,
-                .Bool => false,
-                .Vector => @splat(0),
-                else => @compileError("Unrecognized parameter type: " ++ @typeName(param.type)),
-            };
-            break :get_def @ptrCast(&value);
-        };
-        struct_fields[index] = .{
-            .name = field.name,
-            .type = param.type,
-            .default_value = default_value,
-            .is_comptime = false,
-            .alignment = @alignOf(param.type),
-        };
-    }
-    return @Type(.{
-        .Struct = .{
-            .layout = .auto,
-            .fields = &struct_fields,
-            .decls = &.{},
-            .is_tuple = false,
-        },
-    });
-}
-```
-
-The above code was translated from a
+The code in question was translated from a
 [Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
 using [pb2zig](https://github.com/chung-leong/pb2zig#readme).
 Consult the [intro page](Image-filter) for an explanation of how it works.
@@ -413,19 +25,19 @@ Consult the [intro page](Image-filter) for an explanation of how it works.
 Instead of exposing a Zig function directly as we've done in the
 [previous example](SHA1-digest-(Rollup)), we're going employ an intermediate JavaScript file that
 isolates the Zig stuff from the consumer of the code. Create the `sepia.js` in `src`:
-```
+
+```js
 import { createOutput } from '../zig/sepia.zig';
 
 export async function createImageData(src, params) {
-    const { width, height } = src;
-    const { dst } = await createOutput(width, height, { src }, params);
-    const ta = dst.data.typedArray;
-    const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
-    return new ImageData(clampedArray, width, height);
+  const { width, height } = src;
+  const { dst } = await createOutput(width, height, { src }, params);
+  return new ImageData(dst.data.clampedArray, width, height);
 }
 ```
 
 The Zig function `createOutput()` has the follow declaration:
+
 ```zig
 pub fn createOutput(
     allocator: std.mem.Allocator,
@@ -441,11 +53,13 @@ making the assumption that the output image has the same dimensions. `params` co
 `f32`: `intensity`. We get this from the caller along with the input image.
 
 `Input` is a parameterized type:
+
 ```zig
 pub const Input = KernelInput(u8, kernel);
 ```
 
 Which expands to:
+
 ```zig
 pub const Input = struct {
     src: Image(u8, 4, false);
@@ -453,6 +67,7 @@ pub const Input = struct {
 ```
 
 Then further to:
+
 ```zig
 pub const Input = struct {
     src: struct {
@@ -476,6 +91,7 @@ as target without casting. We can therefore simply pass `{ src }` to `createOutp
 
 Like `Input`, `Output` is a parameterized type. It too can potentially contain multiple images. In
 this case (and most cases), there's only one:
+
 ```zig
 pub const Output = struct {
     dst: {
@@ -492,12 +108,14 @@ pub const Output = struct {
 };
 ```
 
-The `typedArray` property of `data.dst` gives us a `Uint8Array`. `ImageData` wants a
-`Uint8ClampedArray` so we need to convert it before passing it to the constructor:
+`dst.data` points to memory allocated from `allocator`. Array objects holding numbers in Zigar have
+the property `typedArray`, which provides a matching
+[`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray)
+view of their data. When it is a `Uint8Array`, the object will also have the property
+`clampedArray`, which yields a `Uint8ClampedArray`. We use that to construct an `ImageData` object:
+
 ```js
-    const ta = dst.data.typedArray;
-    const clampedArray = new Uint8ClampedArray(ta.buffer, ta.byteOffset, ta.byteLength);
-    return new ImageData(clampedArray, width, height);
+  return new ImageData(dst.data.clampedArray, width, height);
 ```
 
 Althought `createOutput()` is a synchronous function, we need to use `await` because it's possible
@@ -505,8 +123,10 @@ that the Zig module's WebAssembly code wouldn't have been compiled yet. The func
 a promise in that case.
 
 The last piece of the pizzle is the Rollup configuration file:
+
 ```js
 import nodeResolve from '@rollup/plugin-node-resolve';
+import terser from '@rollup/plugin-terser';
 import zigar from 'rollup-plugin-zigar';
 
 export default [
@@ -525,6 +145,9 @@ export default [
       format: 'umd',
       exports: 'named',
       name: 'Sepia',
+      plugins: [
+        terser(),
+      ]
     },
   },
 ];
@@ -540,6 +163,7 @@ imported as a CommonJS module or linked into a HTML page via a `<script>` tag.
 
 Because we're using ESM syntax, we need to set `type` to `module` in our `package.json`. We'll use
 the occasion to add a couple npm run commands as well:
+
 ```json
   "type": "module",
   "scripts": {
@@ -549,11 +173,13 @@ the occasion to add a couple npm run commands as well:
 ```
 
 Now we're ready to create the distribution file:
+
 ```sh
 npm run build
 ```
 
-To test the library, create the following HTML file in `dist`:
+To test the library, create `index.html` in `dist`:
+
 ```html
 <!doctype html>
 <html lang="en">
@@ -563,15 +189,15 @@ To test the library, create the following HTML file in `dist`:
 </head>
   <body>
     <p>
-        <h3>Original</h3>
-        <img id="srcImage" src="./sample.png">
+      <h3>Original</h3>
+      <img id="srcImage" src="./sample.png">
     </p>
     <p>
-        <h3>Result</h3>
-        <canvas id="dstCanvas"></canvas>
+      <h3>Result</h3>
+      <canvas id="dstCanvas"></canvas>
     </p>
     <p>
-        Intensity: <input id="intensity" type="range" min="0" max="1" step="0.0001" value="0.3">
+      Intensity: <input id="intensity" type="range" min="0" max="1" step="0.0001" value="0.3">
     </p>
   </body>
   <script src="./sepia.js"></script>
@@ -580,30 +206,28 @@ To test the library, create the following HTML file in `dist`:
     const dstCanvas = document.getElementById('dstCanvas');
     const intensity = document.getElementById('intensity');
 
+    if (srcImage.complete) {
+      applyFilter();
+    } else {
+      srcImage.onload = applyFilter;
+    }
     intensity.oninput = applyFilter;
 
-    if (srcImage.complete) {
-        applyFilter();
-    } else {
-        srcImage.onload = applyFilter;
-    }
-
     async function applyFilter() {
-        const { naturalWidth: width, naturalHeight: height } = srcImage;
-        const srcCanvas = document.createElement('CANVAS');
-        srcCanvas.width = width;
-        srcCanvas.height = height;
-        const srcCTX = srcCanvas.getContext('2d');
-        srcCTX.drawImage(srcImage, 0, 0);
-        const params = { intensity: parseFloat(intensity.value) };
-        const srcImageData = srcCTX.getImageData(0, 0, width, height);
-        const dstImageData = await Sepia.createImageData(srcImageData, params);
-        dstCanvas.width = width;
-        dstCanvas.height = height;
-        const dstCTX = dstCanvas.getContext('2d');
-        dstCTX.putImageData(dstImageData, 0, 0);
+      const { naturalWidth: width, naturalHeight: height } = srcImage;
+      const srcCanvas = document.createElement('CANVAS');
+      srcCanvas.width = width;
+      srcCanvas.height = height;
+      const srcCTX = srcCanvas.getContext('2d');
+      srcCTX.drawImage(srcImage, 0, 0);
+      const params = { intensity: parseFloat(intensity.value) };
+      const srcImageData = srcCTX.getImageData(0, 0, width, height);
+      const dstImageData = await Sepia.createImageData(srcImageData, params);
+      dstCanvas.width = width;
+      dstCanvas.height = height;
+      const dstCTX = dstCanvas.getContext('2d');
+      dstCTX.putImageData(dstImageData, 0, 0);
     }
-
   </script>
 </html>
 ```
@@ -615,6 +239,7 @@ simple. Just basic web programming.
 
 To avoid cross-origin issues we'll serve the file through an HTTP server. Just run the command
 we added earlier to `package.json`:
+
 ```sh
 npm run preview
 ```
@@ -622,6 +247,282 @@ npm run preview
 Open the on-screen link and you should see the following:
 
 ![Test page in Chrome](images/rollup-filter.png)
+
+## Asynchronous processing
+
+Modern CPUs typically have more than one core. We can take advantage of the additional
+computational power by performing data processing in multiple threads. Doing so also means the
+main thread of the browser won't get blocked, helping to keep the UI responsive.
+
+Multithreading is not enabled by default for WebAssembly. To enable it, add the `multithreaded`
+option in `rollup.config.js`:
+
+```js
+      zigar({
+        optimize: 'ReleaseSmall',
+        embedWASM: true,
+        topLevelAwait: false,
+        multithreaded: true,
+      }),
+```
+
+Then in `sepia.js`, add two more functions to the import statement:
+
+```js
+  const { createOutput, createOutputAsync, startThreadPool } = await import(`../zig/${filter}.zig`);
+```
+
+Add the code for `createImageDataAsync()`:
+
+```js
+let poolStarted = false;
+
+export async function createImageDataAsync(src, params) {
+  if (!poolStarted) {
+      startThreadPool(navigator.hardwareConcurrency);
+      poolStarted = true;
+  }
+  const { width, height } = src;
+  const { dst } = await createOutputAsync(width, height, { src }, params, { signal });
+  return new ImageData(dst.data.clampedArray, width, height);
+}
+```
+
+Then change the function being called in `index.html`:
+
+```js
+        const dstImageData = await Sepia.createImageDataAsync(srcImageData, params);
+```
+
+After rebuilding the code, you'll notice the app no longer works. In the development console you'll
+find the following message:
+
+![Dev console](images/rollup-filter-error.png)
+
+Multithreading requires the use of shared memory, a feature available on the browser only when
+[the document is in a secure context](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer#security_requirements).
+Two HTTP headers must be set.
+
+During development, we can tell http-server to provide them:
+
+```json
+  "scripts": {
+    // ...
+    "preview": "http-server ./dist -H 'Cross-Origin-Opener-Policy: same-origin' -H 'Cross-Origin-Embedder-Policy: credentialless'"
+  },
+```
+
+You must be able to do the same at the web server when the app is eventually deployed in order to
+make use of multithreading.
+
+After restarting the server, the app will start to work again. The slider won't work very well
+though when you drag it. The problem here is that mouse movement could generate very many calls to
+`createOutputAsync()`, far quicker than the computer is able to handle them. We need additional
+logic that ensures only the most recent settings received from the UI get worked on. Any unfinished
+work triggered by prior changes should simply be abandoned.
+
+Add the following class to the bottom of `sepia.js`:
+
+```js
+class AbortManager {
+  currentOp = null;
+
+  async call(cb) {
+    const controller = new AbortController;
+    const { signal } = controller;
+    const prevOp = this.currentOp;
+    const thisOp = this.currentOp = { controller, promise: null };
+    if (prevOp) {
+      // abort previous call and wait for promise rejection
+      prevOp.controller.abort();
+      await prevOp.promise?.catch(() => {});
+    }
+    if (signal.aborted) {
+      // throw error now if the operation was aborted,
+      // before the function is even called
+      throw new Error('Aborted');
+    }
+    const result = await (this.currentOp.promise = cb?.(signal));
+    if (thisOp === this.currentOp) {
+      this.currentOp = null;
+    }
+    return result;
+  }
+
+  async stop() {
+    await this.call(null);
+  }
+}
+const am = new AbortManager();
+```
+
+The above above creates an
+[AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and
+passes its signal to the callback function. It expects a promise as return value. If
+this promise fails to resolve before `call()` is invoked again, then we abort it and
+await its rejection.
+
+In `createImageDataAsync()`, change the call to `createOutputAsync`:
+
+```js
+  const { dst } = await am.call(signal => createOutputAsync(width, height, { src }, params, { signal }));
+```
+
+As an error will get thrown when a call is interrupted, we need to wrap the code of `applyFilter()`
+`index.html` in a try/catch:
+
+```js
+    async function applyFilter() {
+      try {
+        // ...
+        const dstImageData = await Sepia.createImageDataAsync(srcImageData, params);
+        // ...
+      } catch (err) {
+        if (err.message !== 'Aborted' ) {
+          console.error(err);
+        }
+      }
+    }
+```
+
+With this mechanism in place preventing excessive calls, the app should work correctly.
+
+Now, let us our Zig code. We'll start with `startThreadPool()`:
+
+```zig
+pub fn startThreadPool(count: u32) !void {
+    start_count += 1;
+    if (start_count == 1) {
+        const allocator = zigar.mem.getDefaultAllocator();
+        try zigar.thread.use(true);
+        try job_queue.init(allocator);
+        if (count > 1) {
+            try thread_pool.init(.{ .n_jobs = count, .allocator = allocator });
+        }
+        thread_count = count;
+    }
+}
+```
+
+`zigar.thread.use(true)` turns on multithreading support.
+
+`job_queue` is a struct containing a thread and non-blocking queue. It has the following
+declaration:
+
+```zig
+var job_queue: JobQueue(.{
+    .create = createOutputInThreads,
+    .stop = stopThreadPoolInThread,
+}) = undefined;
+```
+
+The queue stores requests for function invocation and runs them one at a time in a separate
+thread. In this case we have two functions: `createOutputInThreads` and `stopThreadPoolInThread`.
+The former is invoked when we call `createOutputAsync()`:
+
+```zig
+pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
+    if (thread_count == 0) {
+        return OutputError.NoThreadsAvailable;
+    }
+    return job_queue.push(.create, .{ allocator, promise, signal, width, height, input, params });
+}
+```
+
+`Allocator`, `Promise`, and `AbortSignal` are special parameters that Zigar automatically provides.
+On the JavaScript side, the function has only four required parameters. It will also accept a fifth
+parameter: `options`, which may contain an alternate allocator, a callback function, and an
+[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
+
+In `createOutputInThreads()`, the first thing we do is allocating memory for the output struct:
+
+```zig
+    var output: Output = undefined;
+    const fields = std.meta.fields(Output);
+    inline for (fields, 0..) |field, i| {
+        const ImageT = @TypeOf(@field(output, field.name));
+        const data = allocator.alloc(ImageT.Pixel, width * height) catch {
+            inline for (0..i) |j| {
+                allocator.free(@field(output, fields[j].name).data);
+            }
+            promise.resolve(OutputError.OutOfMemory);
+            return;
+        };
+        @field(output, field.name) = .{
+            .data = data,
+            .width = width,
+            .height = height,
+        };
+    }
+```
+
+Then we divide the image into slices and process them across multiple threads:
+
+```zig
+    const scanlines: u32 = if (thread_count > 0) height / thread_count else 0;
+    if (thread_count > 1 and scanlines > 0) {
+        const child_count: u32 = thread_count - 1;
+        var wg: std.Thread.WaitGroup = .{};
+        var thread_num: u32 = 0;
+        while (thread_num < child_count) : (thread_num += 1) {
+            thread_pool.spawnWg(&wg, processSlice, .{
+                signal,
+                width,
+                scanlines * thread_num,
+                scanlines,
+                input,
+                output,
+                params,
+            });
+        }
+        const remaining_start = scanlines * child_count;
+        const remaining_count = height - remaining_start;
+        processSlice(signal, width, remaining_start, remaining_count, input, output, params);
+        wg.wait();
+    } else {
+        processSlice(signal, width, 0, height, input, output, params);
+    }
+```
+
+When that's done, we check the abort signal. Depending on its status `promise.resolve()`
+will receive either the output struct or an error:
+
+```zig
+    if (signal.off()) {
+        promise.resolve(output);
+    } else {
+        inline for (std.meta.fields(Output)) |field| {
+            allocator.free(@field(output, field.name).data);
+        }
+        promise.resolve(OutputError.Aborted);
+    }
+```
+
+The promise object on the JavaScript side will then be either fulfilled or rejected.
+
+Finally, let us look at `processSlice()`:
+
+```zig
+fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) void {
+    var instance = kernel.create(input, output, params);
+    if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
+        instance.evaluateDependents();
+    }
+    const end = start + count;
+    instance.outputCoord[1] = start;
+    while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
+        instance.outputCoord[0] = 0;
+        while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
+            instance.evaluatePixel();
+            if (signal.on()) return;
+        }
+    }
+}
+```
+
+The logic here is pretty straight forward. We initialize an instance of the kernel then loop
+through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
+the abort signal to see if termination has been requested.
 
 ## Source dode
 
