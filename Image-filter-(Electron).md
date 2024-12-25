@@ -331,7 +331,7 @@ You should see something like this:
 Moving the slider won't do anything but image loading and saving should work.
 
 Okay, we'll now put in the Zig-powered image filter. Download
-[`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/node-zigar/demos/node/filter/zig/sepia.zig)
+[`sepia.zig`](https://github.com/chung-leong/zigar/blob/main/node-zigar/demos/node/filter/zig/sepia.zig)
 into the `zig` directory.
 
 The code in question was translated from a
