@@ -103,7 +103,7 @@ When you open the link, you should see the following:
 
 Okay, now it's the time to implement the image filtering functionality. Download
 [`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/node-zigar/demos/node/filter/zig/sepia.zig)
-into the `zig` directory:
+into the `zig` directory.
 
 The code in question was translated from a
 [Pixel Bender filter](https://github.com/chung-leong/pb2zig/blob/main/pb2zig/test/pbk-samples/sepia.pbk)
@@ -245,7 +245,7 @@ with the following:
   }
 ```
 
-Outside the handling and before the call to `listen()`, we add the deinitialization code:
+Outside the handler and before the call to `listen()`, we add the deinitialization code:
 
 ```js
 let deinitThreadPool;
