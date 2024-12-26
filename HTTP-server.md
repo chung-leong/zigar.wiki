@@ -60,7 +60,7 @@ npm run start
 It'll take a moment for the Zig code to be compiled. When the compilation indicator goes away, open
 a browser and go to `http://127.0.0.1:8080`. You should see the server's response:
 
-![Browser](images/http-browser-hello-world.png)
+![Browser](images/node-http-browser-hello-world.png)
 
 After sending it the server will terminate since we didn't use any loops in our code. Obviously,
 that's not how a real server behaves. Our next step is to expand on this rudimentary code. We want
@@ -592,7 +592,7 @@ If you have Docker installed, run the following command to test the server in a 
 docker run --rm -it -v ./:/test -w /test --net=host node:alpine npm run start
 ```
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/node/http).
