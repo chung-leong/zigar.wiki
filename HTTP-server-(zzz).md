@@ -68,19 +68,21 @@ const Router = http.Router;
 const Context = http.Context;
 const Route = http.Route;
 
-fn root_handler(ctx: *Context, _: void) !void {
-    const body =
+fn page_handler(ctx: *Context, id: usize) !void {
+    const body_fmt =
         \\ <!DOCTYPE html>
         \\ <html>
         \\ <body>
         \\ <h1>Hello, World!</h1>
+        \\ <p>id: {d}</p>
         \\ </body>
         \\ </html>
     ;
+    const body = try std.fmt.allocPrint(ctx.allocator, body_fmt, .{id});
     return try ctx.respond(.{
         .status = .OK,
         .mime = http.Mime.HTML,
-        .body = try ctx.allocator.dupe(u8, body),
+        .body = body,
     });
 }
 
@@ -93,7 +95,7 @@ fn runServer(host: []const u8, port: u16) !void {
     });
     defer t.deinit();
     var router = try Router.init(allocator, &.{
-        Route.init("/").get({}, root_handler).layer(),
+        Route.init("/").get(@as(usize, 123), page_handler).layer(),
     }, .{});
     defer router.deinit(allocator);
     const ServerConfig = struct {
@@ -106,22 +108,18 @@ fn runServer(host: []const u8, port: u16) !void {
         .port = port,
         .router = &router,
     };
-    try t.entry(
-        &config,
-        struct {
-            fn entry(rt: *Runtime, cfg: *const ServerConfig) !void {
-                var server = Server.init(rt.allocator, .{});
-                try server.bind(.{ .ip = .{ .host = cfg.host, .port = cfg.port } });
-                try server.serve(cfg.router, rt);
-            }
-        }.entry,
-        {},
-        struct {
-            fn exit(rt: *Runtime, _: void) !void {
-                try Server.clean(rt);
-            }
-        }.exit,
-    );
+    const task = struct {
+        fn entry(rt: *Runtime, cfg: *const ServerConfig) !void {
+            var server = Server.init(rt.allocator, .{});
+            try server.bind(.{ .ip = .{ .host = cfg.host, .port = cfg.port } });
+            try server.serve(cfg.router, rt);
+        }
+
+        fn exit(rt: *Runtime, _: void) !void {
+            try Server.clean(rt);
+        }
+    };
+    try t.entry(&config, task.entry, void{}, task.exit);
 }
 
 pub fn startServer(host: []const u8, port: u16) !void {
@@ -141,7 +139,10 @@ Then in `src`, we create `index.js`, which calls `startServer()`:
 ```js
 import { startServer } from '../zig/server.zig';
 
-startServer('127.0.0.1', 8080);
+const host = '127.0.0.1';
+const port = 8080;
+startServer(host, port);
+console.log(`Listening at http://${host}:${port}`);
 ```
 
 Before we can run the app, we need to enable ESM and the node-zigar loader in `package.json`:
@@ -165,3 +166,8 @@ a browser and go to `http://127.0.0.1:8080`. You should see the server's respons
 In the console, you will see debug output from zzz:
 
 ![Console](images/node-zzz-console-1.png)
+
+Notice how the JavaScript code doesn't go into a loop. Normally Node.js would exit at the end of
+the script. In our Zig code we have used `zigar.thread.use(true)`, however. This keeps Node.js's
+event loop running.
+
