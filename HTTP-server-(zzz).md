@@ -171,3 +171,228 @@ Notice how the JavaScript code doesn't go into a loop. Normally Node.js would ex
 the script. In our Zig code we have used `zigar.thread.use(true)`, however. This keeps Node.js's
 event loop running.
 
+At the moment our server is very, very rudimentary. Let us make it a bit more sophisticated. We
+will change the page handler so that it retrieve the document body from Node.js. Thanks to garbage
+collection, text generation is much easier in JavaScript than in Zig.
+
+```zig
+const Responder = *const fn (std.mem.Allocator, []const u8) error{Unexpected}![]u8;
+
+var responders: [4]?Responder = .{ null, null, null, null };
+
+fn page_handler(ctx: *Context, id: usize) !void {
+    if (responders[id]) |f| {
+        if (f(ctx.allocator, ctx.request.uri orelse "")) |data| {
+            return try ctx.respond(.{
+                .status = .OK,
+                .mime = http.Mime.HTML,
+                .body = data,
+            });
+        } else |_| {
+            std.debug.print("Responder failed\n", .{});
+        }
+    }
+    try ctx.respond(.{ .status = .@"Service Unavailable" });
+}
+```
+
+Change the id for the root route to 0:
+
+```zig
+        Route.init("/").get(@as(usize, 0), page_handler).layer(),
+```
+
+At the bottom of `server.zig`, we add a function for responder assignment:
+
+```zig
+pub fn setResponder(id: usize, f: ?Responder) void {
+    if (id < responders.len) {
+        if (responders[id]) |previous| {
+            zigar.function.release(previous);
+        }
+        responders[id] = f;
+    }
+}
+```
+
+We call this function in `index.js`:
+
+```js
+import { readFile } from 'fs/promises';
+import { setResponder, startServer } from '../zig/server.zig';
+
+// ...
+
+setResponder(0, async (uri, { allocator }) => {
+  const template = await readFile(new URL('template.html', import.meta.url), 'utf-8');
+  const vars = {
+    time: new Date(),
+    uri: uri.string,
+  };
+  const text = template.replace(/{{(\w+)}}/g, (m0, m1) => vars[m1]);
+  return allocator.dupe(text);
+});
+```
+
+`template.html`, stored in `src`, looks like this:
+
+```html
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Zigar Test Page</title>
+    </head>
+    <body>
+        <h1>Hello world!</h1>
+        <p>This page is loaded by Node.js and sent by zzz.</p>
+        <p>URI: {{uri}}</p>
+        <p>Time: {{time}}</p>
+    </body>
+</html>
+```
+
+After restarting the server, you should see the following in the browser.
+
+![Browser](images/node-zzz-browser-js.png)
+
+When a JavaScript function is provided as a function pointer argument, Zigar creates a native-code
+"trampoline" for it. When called, it adds an entry in Node.js's event loop and waits for the main
+thread to perform the actual call. The JavaScript function can be sync or async.
+`zigar.function.release()` is used to free the trampoline and the associated JavaScript function
+when they're no longer needed.
+
+JavaScript memory cannot be returned to Zig, since it can be garbage-collected at an inopportune
+time. Pointers contained by the return value can only point to Zig memory. The caller is expected
+to provide an allocator for this purpose. The caller is also responsible for freeing any allocated
+memory.
+
+Zigar treats `std.mem.Allocator` as an optional argument. If there's one, it's placed in an
+`options` object, which is always the last argument. In most cases Zigar will automatically
+handle scenarios involving optional arguments. For example, the function above can be simplified
+to the following:
+
+```js
+setResponder(0, async (uri) => {
+  const template = await readFile(new URL('template.html', import.meta.url), 'utf-8');
+  const vars = {
+    time: new Date(),
+    uri: uri.string,
+  };
+  return template.replace(/{{(\w+)}}/g, (m0, m1) => vars[m1]);
+});
+```
+
+Automatic memory allocation only occurs for string-to-array and object-to-struct conversion. It
+does not occur for data held in `ArrayBuffer`. The following, for example, will fail:
+
+```js
+setResponder(0, async (uri) => {
+  return new Uint8Array([ 78, 79 ]);
+});
+```
+```
+ZigMemoryTargetRequired [TypeError]: Pointers in Zig memory cannot point to garbage-collected object
+```
+
+Explicit duplication through the use of `allocator.dupe()` is required.
+
+Function pointers can, of course, point to Zig functions. Let us now add a second page, this one
+handled by Zig code in a separate module.
+
+First, create `cat.zig`:
+
+```zig
+const std = @import("std");
+
+pub fn handleCat(allocator: std.mem.Allocator, _: []const u8) error{Unexpected}![]u8 {
+    const html =
+        \\ <!DOCTYPE html>
+        \\ <html>
+        \\ <body>
+        \\ <h1>Meow!</h1>
+        \\ </body>
+        \\ </html>
+    ;
+    return allocator.dupe(u8, html) catch error.Unexpected;
+}
+```
+
+Then add a new route in `server.zig`:
+
+```zig
+    var router = try Router.init(allocator, &.{
+        Route.init("/").get(@as(usize, 0), page_handler).layer(),
+        Route.init("/cat").get(@as(usize, 1), page_handler).layer(),
+```
+
+In `index.js`, importer the responder function:
+
+```
+import { handleCat } from '../zig/cat.zig';
+```
+
+And set it:
+
+```
+setResponder(1, handleCat);
+```
+
+Finally, add a link to the page in `template.html`:
+
+```html
+        <p><a href="/cat">Cat</a></p>
+```
+
+When you restart the server and click to the link, you'll see this:
+
+![Browser](images/node-zzz-browser-zig.png)
+
+Okay, the effect is rather underwhelming. But now we have a web server that generates contents
+using two very different programming languages. That's kidna neat.
+
+## Configuring the app for deployment
+
+Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
+First change the import statements:
+
+```js
+import { handleCat } from '../lib/cat.zigar';
+import { setResponder, startServer } from '../lib/server.zigar';
+```
+
+Then create `node-zigar.config.json`:
+
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "lib/server.zigar": "zig/server.zig",
+    "lib/cat.zigar": "zig/cat.zig"
+  },
+  "targets": [
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" }
+  ]
+}
+```
+
+And build the libraries:
+
+```
+npx node-zigar build
+```
+
+When you run the app again, you'll notice that zzz's debug output is gone.
+
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/zzz).
+
+## Conclusion
+
+I hope this example gave you some ideas of what can be done with Zigar. It's simply a tech
+demo, not a serious attempt at building a web server. A real server would certainly function
+differently. Instead of contacting Node.js on every request, a real server would probably
+employ some kind of caching mechanism. It would probably provide an API for selectively
+invalidating cached pages. Perhaps in the future we'll build something like this.
