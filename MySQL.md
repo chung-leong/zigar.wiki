@@ -338,17 +338,18 @@ It simply initializes the `StructIterator` struct, which performs the actual wor
 ```zig
     fn StructIterator(comptime T: type) type {
         return struct {
-            rows_iter: ResultRowIter(BinaryResultRow),
+            rows: ResultSet(BinaryResultRow),
 
             pub fn init(prep_res: PrepareResult, params: anytype) !@This() {
                 const stmt = try prep_res.expect(.stmt);
                 const query_res = try client.executeRows(&stmt, params);
                 const rows = try query_res.expect(.rows);
-                return .{ .rows_iter = rows.iter() };
+                return .{ .rows = rows };
             }
 
             pub fn next(self: *@This()) !?T {
-                if (try self.rows_iter.next()) |row| {
+                const rows_iter = self.rows.iter();
+                if (try rows_iter.next()) |row| {
                     var result: T = undefined;
                     try row.scan(&result);
                     return result;
@@ -360,17 +361,18 @@ It simply initializes the `StructIterator` struct, which performs the actual wor
     }
 ```
 
-We basically obtain a row iterator from MyZql and use it to iterate through the rows, extract data
-from each into the struct using `scan()`.
+`init()` executes the query and obtains a `ResultSet(BinaryResultRow)` struct. `next()` then
+creates a row iterator on each call and uses it to read the next row. It places the row's
+contents into a struct using `scan()`. That is then returned as the iterator's next item.
 
-We need to get the structs used by our new code from MyZql:
+The above code makes use of a couple extra types from MyZql. We need to add those:
 
 ```zig
-const ResultRowIter = myzql.result.ResultRowIter;
+const ResultSet = myzql.result.ResultSet;
 const BinaryResultRow = myzql.result.BinaryResultRow;
 ```
 
-Finally, we need a function at the top level for placing work units into the work queue:
+Finally, we need a function at the top level for pushing work units onto the work queue:
 
 ```zig
 pub fn findPersons(allocator: std.mem.Allocator, generator: zigar.function.GeneratorOf(thread_ns.findPersons)) !void {
@@ -562,6 +564,9 @@ Then run it:
 npm run build
 ```
 
+As we've now set the optimization level to `ReleaseSmall`, our app will no longer complain about
+Thor's age since runtime safety is turned off. He'll just be 1024 years too young.
+
 ## Source dode
 
 You can find the complete source code for this example
@@ -569,3 +574,13 @@ You can find the complete source code for this example
 
 ## Conclusion
 
+I hope this tutorial gave you some insight into how to work with MySQL/MariaDB using Zig. It's
+designed to showcase Zigar's new support for the async programming model. With the help of the
+builtin `WorkQueue`, taking advantage of the processsing power of modernm multicore CPUs is
+just a matter of writing a couple of functions.
+
+If there's anyting in the tutorial that you don't quite understand, feel free to post a comment
+at this project's [discussion section](https://github.com/chung-leong/zigar/discussions).
+
+---
+[Additional examples](Additional-examples).
