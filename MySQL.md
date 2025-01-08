@@ -8,7 +8,7 @@ As always, we begin by creating the basic app skeleton:
 mkdir myzql
 cd myzql
 npm init -y
-npm install node-zigar
+npm install node-zigar fastify @fastify/formbody
 mkdir src zig
 ```
 
@@ -87,6 +87,7 @@ const DatabaseParams = struct {
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
 pub fn openDatabase(params: DatabaseParams) !void {
+    try zigar.thread.use();
     try work_queue.init(.{
         .allocator = zigar.mem.getDefaultAllocator(),
         .n_jobs = params.threads,
@@ -98,6 +99,7 @@ pub fn openDatabase(params: DatabaseParams) !void {
 
 pub fn closeDatabase() void {
     work_queue.deinit();
+    zigar.thread.end();
 }
 
 const thread_ns = struct {
@@ -125,11 +127,11 @@ const thread_ns = struct {
 ```
 
 `zigar.thread.WorkQueue` is a parameterized `struct` that contains a non-blocking queue and a
-number of threads. When we push work units onto the queue, one of the threads will pick it up and
-perform it. The types of work that can be performed are contained in the namespace passed to it,
-`thread_ns` in this case. At the moment we only have the initialization function `onThreadStart()`
-and the clean-up function `onThreadEnd()`. As their names suggest, these are run in each thread
-when it starts and when it ends.
+number of threads. When we push work units onto the queue, one of its threads will pick it up and
+perform the work. The types of work that can be performed are contained in the namespace passed to
+`WorkQueue()`, `thread_ns` in this case. At the moment we only have the initialization function
+`onThreadStart()` and the clean-up function `onThreadEnd()`. As their names suggest, these are run
+in each thread when it starts and when it ends.
 
 Here, `onThreadEnd()` tries to connect to the database. If successful, it stores the connection
 in a `threadlocal` variable. It receives parameters from `WorkQueue`, which in turns receives
@@ -141,6 +143,9 @@ that error.
 
 `onThreadEnd()` closes each thread's database connection. Since it accepts no arguments, there
 was no need to provide `thread_end_params` to `work_queue.init()`.
+
+We need to use `zigar.thread.use()` and `zigar.thread.end()` because we'll be calling JavaScript
+functions from threads other than the main.
 
 To test our code we need a working MySql or MariaDB server. If you have Docker installed on your
 computer, getting one up is easy enough:
@@ -207,4 +212,360 @@ Then run the script:
 ```sh
 npm run start
 ```
+
+After compilating the Zig code, the script will try to connect to the database then promptly exits.
+If there's a problem, you might see something like this:
+
+```
+warning: error packet: (code: 1045, message: Access denied for user 'zig_user'@'172.17.0.1' (using password: YES))
+warning: error packet: (code: 1045, message: Access denied for user 'zig_user'@'172.17.0.1' (using password: YES))
+warning: error packet: (code: 1045, message: Access denied for user 'zig_user'@'172.17.0.1' (using password: YES))
+warning: error packet: (code: 1045, message: Access denied for user 'zig_user'@'172.17.0.1' (using password: YES))
+node:internal/process/esm_loader:40
+      internalBinding('errors').triggerUncaughtException(
+                                ^
+
+[Error: Error packet] { number: 75 }
+```
+
+Let us now prepare an actual SQL statement. First, we'll grab the `PrepareResult` struct from
+MyZql:
+
+```zig
+const Conn = myzql.conn.Conn;
+const PrepareResult = myzql.result.PrepareResult;
+```
+
+Then in the `thread_ns` namespace we add the following function:
+
+```zig
+    fn Prepare(comptime sql: []const u8) type {
+        return struct {
+            comptime sql: []const u8 = sql,
+            prep_res: PrepareResult = undefined,
+        };
+    }
+```
+
+Then we add a `threadlocal` variable for the table `person`:
+
+```zig
+    const queries = struct {
+        pub const person = struct {
+            pub threadlocal var select: Prepare(
+                \\SELECT * FROM person
+            ) = .{};
+        };
+    };
+```
+
+Our plan is to keep variables related to a given table in a separate namespace for neatness
+purpose. The `PrepareResult` structs need to be `threadlocal` since they are specific to the
+connection employed by each thread. The SQL statements themselves don't need to be. That's why
+we're storing them in a comptime field.
+
+In case you've never use the feature before, `\\` is how we escape multi-line string literals in
+Zig. SQL statements are often best expressed in this manner.
+
+In `onThreadStart()` we loop through all statements and prepare them:
+
+```zig
+    pub fn onThreadStart(params: DatabaseParams) !void {
+        const allocator = zigar.mem.getDefaultAllocator();
+        const address = try std.net.Address.parseIp(params.host, params.port);
+        client = try Conn.init(
+            allocator,
+            &.{
+                .username = params.username,
+                .password = params.password,
+                .database = params.database,
+                .address = address,
+            },
+        );
+        errdefer client.deinit();
+        inline for (comptime std.meta.declarations(queries)) |qs_decl| {
+            const query_set = @field(queries, qs_decl.name);
+            inline for (comptime std.meta.declarations(query_set)) |q_decl| {
+                const query = &@field(query_set, q_decl.name);
+                query.prep_res = try client.prepare(allocator, query.sql);
+                errdefer query.prep_res.deinit(allocator);
+                _ = try query.prep_res.expect(.stmt);
+            }
+        }
+    }
+
+```
+
+And we deinitialize them in `onThreadEnd()`:
+
+```zig
+    pub fn onThreadEnd() void {
+        const allocator = zigar.mem.getDefaultAllocator();
+        inline for (comptime std.meta.declarations(queries)) |qs_decl| {
+            const query_set = @field(queries, qs_decl.name);
+            inline for (comptime std.meta.declarations(query_set)) |q_decl| {
+                const query = @field(query_set, q_decl.name);
+                query.prep_res.deinit(allocator);
+            }
+        }
+        client.deinit();
+    }
+```
+
+Run `npm run start` again to verify that the code works.
+
+Now let us start pulling data from the database. First, we'll define a struct for
+the table `person`. Add the following definition at the top level:
+
+```zig
+pub const Person = struct {
+    id: u32 = 0,
+    name: []const u8,
+    age: u8,
+};
+```
+
+Then in the `thread_ns` namespace, add this little function:
+
+```zig
+    pub fn findPersons() !StructIterator(Person) {
+        return try StructIterator(Person).init(queries.person.select.prep_res, .{});
+    }
+```
+
+It simply initializes the `StructIterator` struct, which performs the actual work:
+
+```zig
+    fn StructIterator(comptime T: type) type {
+        return struct {
+            rows_iter: ResultRowIter(BinaryResultRow),
+
+            pub fn init(prep_res: PrepareResult, params: anytype) !@This() {
+                const stmt = try prep_res.expect(.stmt);
+                const query_res = try client.executeRows(&stmt, params);
+                const rows = try query_res.expect(.rows);
+                return .{ .rows_iter = rows.iter() };
+            }
+
+            pub fn next(self: *@This()) !?T {
+                if (try self.rows_iter.next()) |row| {
+                    var result: T = undefined;
+                    try row.scan(&result);
+                    return result;
+                } else {
+                    return null;
+                }
+            }
+        };
+    }
+```
+
+We basically obtain a row iterator from MyZql and use it to iterate through the rows, extract data
+from each into the struct using `scan()`.
+
+We need to get the structs used by our new code from MyZql:
+
+```zig
+const ResultRowIter = myzql.result.ResultRowIter;
+const BinaryResultRow = myzql.result.BinaryResultRow;
+```
+
+Finally, we need a function at the top level for placing work units into the work queue:
+
+```zig
+pub fn findPersons(allocator: std.mem.Allocator, generator: zigar.function.GeneratorOf(thread_ns.findPersons)) !void {
+    try work_queue.push(thread_ns.findPersons, .{allocator}, generator);
+}
+```
+
+`WorkQueue.push()` accepts three arguments: a function in the namespace given to `WorkQueue()`, a
+tuple containing arguments for that function, and an optional destination for its return value,
+which can be either a `Promise` or a `Generator` struct. In this case, because
+`thread_ns.findPersons()` returns an iterator, a generator is expected.
+
+`Generator` contains an `anyopaque` pointer and a function pointer. It serves as an interface to
+an [`AsyncGenerator`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
+object on the JavaScript side. The function pointer is of the type `fn (*anyopaque, error{ ... }!?T) bool`,
+with the second argument being the generator's "payload". When null is passed, the generator shuts
+down. When an error is passed, that gets thrown on the JavaScript side. The return value signals
+whether the caller expects more data. It'll be `false` if a `break`, `return`, or `throw` occurs
+within a `for await (...)` loop.
+
+`GeneratorOf()` is a convenience function that defines a `Generator` using the given function's
+return value. It automatically merges the error set of the function with the error set of the
+iterator's `next()` method.
+
+To see the code in action, let us modify `index.js`:
+
+```js
+import { closeDatabase, findPersons, openDatabase } from '../zig/mysql.zig';
+
+(async () => {
+  openDatabase({
+    host: '172.17.0.2',
+    username: 'zig_user',
+    password: 'password123',
+    database: 'testdb',
+    threads: 4,
+  });
+  for await (const person of findPersons()) {
+    console.log(person.valueOf());
+  }
+  closeDatabase();
+})();
+```
+
+The output should look like this:
+
+```
+{
+  id: 1,
+  name: [
+     84, 111, 110, 121,
+     32,  83, 116,  97,
+    114, 107
+  ],
+  age: 53
+}
+```
+
+Okay, as a final exercise we're going to add a function for inserting new rows. Before we start
+we'll very quickly fashion a basic web app with an HTML form:
+
+```js
+import FormBody from '@fastify/formbody';
+import Fastify from 'fastify';
+import { PassThrough } from 'stream';
+import { closeDatabase, findPersons, openDatabase } from '../zig/mysql.zig';
+
+const fastify = Fastify();
+fastify.register(FormBody);
+fastify.get('/', async (req, reply) => {
+  const stream = new PassThrough();
+  reply.type('html');
+  reply.send(stream);
+  stream.write(`<!doctype html>`);
+  stream.write(`<html lang="en"><head><meta charset="UTF-8" /><title>MyZql test</title></head><body>`);
+  stream.write(`<form method="POST"><ul>`);
+  for await (const person of findPersons()) {
+    stream.write(`<li>${person.name.string} (${person.age})</li>`);
+  }
+  stream.write(`<li><input name="name"> (<input name="age" size="2">) <button>Add</button></li>`)
+  stream.write(`</ul></form>`);
+  stream.write(`</body></html>`);
+  stream.end();
+});
+fastify.post('/', async (req, reply) => {
+  console.log(req.body);
+  reply.redirect('/', 302);
+})
+fastify.addHook('onClose', () => closeDatabase());
+
+openDatabase({
+  host: '172.17.0.2',
+  username: 'zig_user',
+  password: 'password123',
+  database: 'testdb',
+  threads: 4,
+});
+const address = await fastify.listen({ port: 3000 });
+console.log(`Listening at ${address}`);
+```
+
+It's as simple as can be:
+
+![Browser](/images/node-myzql-browser-1.png)
+
+Right now the app just dumps the submitted form data into the console. Let us fix that.
+
+First, we'll add the prepared statement:
+
+```zig
+            pub threadlocal var insert: Prepare(
+                \\INSERT INTO person (name, age) VALUES(?, ?)
+            ) = .{};
+```
+
+Then the worker function:
+
+```zig
+    pub fn insertPerson(person: Person) !u32 {
+        const stmt = try queries.person.insert.prep_res.expect(.stmt);
+        const exe_res = try client.execute(&stmt, .{ person.name, person.age });
+        const ok = try exe_res.expect(.ok);
+        return @intCast(ok.last_insert_id);
+    }
+```
+
+And finally the work submitting function, callable from JavaScript:
+
+```zig
+pub fn insertPerson(person: Person, promise: zigar.function.PromiseOf(thread_ns.insertPerson)) !void {
+    try work_queue.push(thread_ns.insertPerson, .{person}, promise);
+}
+```
+
+Here we're using `PromiseOf()` to define a `Promise(!u32)`.
+
+That's it! Now is just a matter of plugging it into POST handler:
+
+```js
+fastify.post('/', async (req, reply) => {
+  const id = await insertPerson(req.body);
+  console.log({ id });
+  reply.redirect('/', 302);
+})
+```
+
+And it works as intended:
+
+![Browser](/images/node-myzql-browser-2.png)
+
+Well, almost. Our app doesn't work if we try to add Thor to the list, due to a poor choice of
+integer type:
+
+![Browser](/images/node-myzql-browser-3.png)
+
+## Configuring the app for deployment
+
+Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
+First change the import statements:
+
+```js
+import { closeDatabase, findPersons, insertPerson, openDatabase } from '../lib/mysql.zigar';
+```
+
+Then create `node-zigar.config.json`:
+
+```json
+{
+  "optimize": "ReleaseSmall",
+  "sourceFiles": {
+    "lib/mysql.zigar": "zig/mysql.zig"
+  },
+  "targets": [
+    { "platform": "linux", "arch": "x64" },
+    { "platform": "linux", "arch": "arm64" }
+  ]
+}
+```
+
+Add command for buiding the libraries to `package.json`:
+
+```json
+    "build": "node-zigar build"
+```
+
+Then run it:
+
+```
+npm run build
+```
+
+## Source dode
+
+You can find the complete source code for this example
+[here](../tree/main/node-zigar/demos/node/myzql).
+
+## Conclusion
 
