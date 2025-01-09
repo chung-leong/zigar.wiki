@@ -140,14 +140,14 @@ Then we ask bun-zigar to create the necessary library files:
 bunx bun-zigar build
 ```
 ```
-✓ Built module "hello" (linux/x64)
 ✓ Built module "hello" (linux/arm64)
 ✓ Built module "hello" (linux-musl/x64)
 ✓ Built module "hello" (linux-musl/arm64)
-✓ Built Bun.js addon (linux/x64)
+✓ Built module "hello" (linux/x64)
 ✓ Built Bun.js addon (linux/arm64)
 ✓ Built Bun.js addon (linux-musl/x64)
 ✓ Built Bun.js addon (linux-musl/arm64)
+✓ Built Bun.js addon (linux/x64)
 ```
 
 Run `bun src/index.js` again to confirm that the configuration is correct.
