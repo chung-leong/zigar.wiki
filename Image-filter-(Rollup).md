@@ -308,7 +308,7 @@ During development, we can tell http-server to provide them:
 ```json
   "scripts": {
     // ...
-    "preview": "http-server ./dist -H 'Cross-Origin-Opener-Policy: same-origin' -H 'Cross-Origin-Embedder-Policy: credentialless'"
+    "preview": "http-server ./dist -H 'Cross-Origin-Opener-Policy: same-origin' -H 'Cross-Origin-Embedder-Policy: require-corp'"
   },
 ```
 
