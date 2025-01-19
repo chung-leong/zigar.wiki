@@ -69,7 +69,7 @@ function App() {
       const bitmap = await createImageBitmap(img);
       setBitmap(bitmap);
     })();
-  }, []);
+  }, [ SampleImage ]);
   useEffect(() => {
     // update bitmap after user has selected a different one
     if (bitmap) {
@@ -134,10 +134,12 @@ state variable `bitmap`:
       const bitmap = await createImageBitmap(img);
       setBitmap(bitmap);
     })();
-  }, []);
+  }, [ SampleImage ]);
 ```
 
-The async iife is necessary here, as `useEffect` doesn't expect a promise from the callback function.
+The async iife is necessary here, as `useEffect` doesn't expect a promise from the callback
+function. We need to put `SampleImage` in the `dependencies` array because it can change due to
+Vite's Hot Module Replace (HMR) feature. We want the image to reload when `sample.png` is changed.
 
 The second `useEffect` hook, activated when `bitmap` changes, draws the bitmap on the first canvas:
 ```js
@@ -345,7 +347,7 @@ In our `useEffect` hook we make use of it:
         dstCTX.putImageData(dstImageData, 0, 0);
       }
     })();
-  }, [ bitmap, intensity ]);
+  }, [ bitmap, intensity, createOutput ]);
 ```
 
 `createOutput()` has the follow declaration:
@@ -462,7 +464,7 @@ Then replace the import statement in `App.jsx`:
 with the following:
 
 ```js
-  const { createOutputAsync, startThreadPool, stopThreadPool } = await import(`../zig/${filter}.zig`);
+  const { createOutputAsync, startThreadPool, stopThreadPoolAsync } = await import(`../zig/${filter}.zig`);
 ```
 
 In the `useEffect` hook, change the function being called:
@@ -476,14 +478,18 @@ Then add an additional `useEffect` hook:
 ```js
   useEffect(() => {
     startThreadPool(navigator.hardwareConcurrency);
-    return () => stopThreadPool();
-  }, []);
+    return () => stopThreadPoolAsync();
+  }, [ startThreadPool, stopThreadPoolAsync ]);
 ```
+
+Again, `startThreadPool` and `stopThreadPoolAsync` are in the `dependencies` array given to
+`useEffect` because they can change due to HMR. Having them there ensures that threads created
+by a module that has become outdated get shut down.
 
 After saving the file, you'll notice the app no longer works. In the development console you'll
 find the following message:
 
-![Dev console](images/vite-filter-error.png)
+![Dev console](images/vite-filter-error-1.png)
 
 Multithreading requires the use of shared memory, a feature available on the browser only when
 [the document is in a secure context](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer#security_requirements).
@@ -506,64 +512,70 @@ export default defineConfig({
 You must be able to do the same at the web server when the app is eventually deployed in order to
 make use of multithreading.
 
-After saving the change, the app will start to work again. The slider won't work very well though
-when you drag it. The problem here is that mouse movement could generate very many calls to
-`createOutputAsync()`, far quicker than the computer is able to handle them. We need additional
-logic that ensures only the most recent settings received from the UI get worked on. Any unfinished
-work triggered by prior changes should simply be abandoned.
+After saving the change, the app still isn't going to work. You're greeted by a different error
+instead:
 
-Add the following class to the bottom of `App.jsx`:
+![Dev console](images/vite-filter-error-2.png)
+
+The problem due to React's [Strict Mode](https://react.dev/reference/react/StrictMode), under which
+a component's `useEffect` hooks are activated twice on mount. The call to `startThreadPool()` is
+immediately followed by `stopThreadPoolAsync()`. Because it takes time for worker threads to shut
+down and we aren't allowed to
+[block the browser's main thread](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait),
+when `startThreadPool()` get called again the pool would still be in the middle of being
+deinitialized--hence the error. A second error is emitted by `createOutputAsync()` when it finds
+the pool in a unready state.
+
+Removing the `<React.StrictMode>` tag in `main.jsx` would get the app to a somewhat working state.
+As soon as you use the slider though, a huge number of errors will appear in the dev console,
+caused by an excessive number of calls to `createOutputAsync()`.
+
+The underlying problem is that we have async functions running in parellel. We need something that
+force the calls to run one after another instead:
+
+At the bottom of `App.jsx`, add the following class:
 
 ```js
-class AbortManager {
-  currentOp = null;
+class AsyncTaskManager {
+  currentTask = null;
 
   async call(cb) {
-    const controller = new AbortController;
-    const { signal } = controller;
-    const prevOp = this.currentOp;
-    const thisOp = this.currentOp = { controller, promise: null };
-    if (prevOp) {
-      // abort previous call and wait for promise rejection
-      prevOp.controller.abort();
-      await prevOp.promise?.catch(() => {});
+    const controller = (cb?.length > 0) ? new AbortController : null;
+    const promise = this.perform(cb, controller?.signal);
+    const thisTask = this.currentTask = { controller, promise };
+    try {
+      return await thisTask.promise;
+    } finally {
+      if (thisTask === this.currentTask) this.currentTask = null;
     }
-    if (signal.aborted) {
-      // throw error now if the operation was aborted,
-      // before the function is even called
-      throw new Error('Aborted');
-    }
-    const result = await (this.currentOp.promise = cb?.(signal));
-    if (thisOp === this.currentOp) {
-      this.currentOp = null;
-    }
-    return result;
   }
 
-  async stop() {
-    await this.call(null);
+  async perform(cb, signal) {
+    if (this.currentTask) {
+      this.currentTask.controller?.abort();
+      await this.currentTask.promise?.catch(() => {});
+      // throw error now if the task was aborted before the function is called
+      if (signal?.aborted) throw new Error('Aborted');
+    }
+    return cb?.(signal);
   }
 }
+const atm = new AsyncTaskManager();
 ```
 
-The above above creates an
-[AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and
-passes its signal to the callback function. It expects a promise as return value. If
-this promise fails to resolve before `call()` is invoked again, then we abort it and
-await its rejection.
+`call()` creates an
+[AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) when
+the callback function accepts an
+[AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) as argument.
+`perform()` in turn will uses it to abort the previous call before it waits for a resolution of
+the promise received earlier. Only after that has happened would the callback be invoked.
 
-In the `App` component, add an instance of `AbortManager`:
-
-```js
-  const [ am ] = useState(new AbortManager());
-```
-
-Then in the `useEffect` hook, change the call to `createOutputAsync`:
+In the `useEffect` hook, change the call to `createOutputAsync()`:
 
 ```js
       try {
           // ...
-          const output = await am.call(signal => createOutputAsync(width, height, input, params, { signal }));
+          const output = await atm.call(signal => createOutputAsync(width, height, input, params, { signal }));
           // ...
       } catch (err) {
         if (err.message != 'Aborted') {
@@ -572,159 +584,118 @@ Then in the `useEffect` hook, change the call to `createOutputAsync`:
       }
 ```
 
-As an error will get thrown when a call is interrupted, we need to wrap everything in a try/catch.
+As an error gets thrown when a call is interrupted, we need to wrap everything in a try/catch.
 
-In the second `useEffect` hook, we change the cleanup function such that it waits for the
-cancellation of any ongoing operation before shutting down the thread pool:
+In the second `useEffect` hook, we make the same change:
 
 ```js
   useEffect(() => {
-    startThreadPool(navigator.hardwareConcurrency);
-    return async () => {
-      await am.stop();
-      stopThreadPool();
-    };
-  }, []);
+    atm.call(() => startThreadPool(navigator.hardwareConcurrency));
+    return () => atm.call(() => stopThreadPoolAsync());
+  }, [ startThreadPool, stopThreadPoolAsync ]);
 ```
 
-With this mechanism in place preventing excessive calls, the app should work correctly.
+With this mechanism in place preventing overlapping async calls, our app should work correctly.
 
 Now, let us our Zig code. We'll start with `startThreadPool()`:
 
 ```zig
 pub fn startThreadPool(count: u32) !void {
-    start_count += 1;
-    if (start_count == 1) {
-        const allocator = zigar.mem.getDefaultAllocator();
-        try zigar.thread.use(true);
-        try job_queue.init(allocator);
-        if (count > 1) {
-            try thread_pool.init(.{ .n_jobs = count, .allocator = allocator });
-        }
-        thread_count = count;
-    }
+    const allocator = zigar.mem.getDefaultAllocator();
+    try work_queue.init(.{
+        .allocator = allocator,
+        .stack_size = 65536,
+        .n_jobs = count,
+    });
+    try zigar.thread.use();
 }
 ```
 
-`zigar.thread.use(true)` turns on multithreading support.
+`zigar.thread.use()` turns on multithreading support in Node.js. Here it's an no-op.
 
-`job_queue` is a struct containing a thread and non-blocking queue. It has the following
+`work_queue` is a struct containing non-blocking queue and a thread pool. It has the following
 declaration:
 
 ```zig
-var job_queue: JobQueue(.{
-    .create = createOutputInThreads,
-    .stop = stopThreadPoolInThread,
-}) = undefined;
+var work_queue: WorkQueue(thread_ns) = .{};
 ```
 
-The queue stores requests for function invocation and runs them one at a time in a separate
-thread. In this case we have two functions: `createOutputInThreads` and `stopThreadPoolInThread`.
-The former is invoked when we call `createOutputAsync()`:
+`thread_ns` is a namespace containing functions that will run in the queue's worker threads. For
+this example there's only one:
+
+```
+const thread_ns = struct {
+    pub fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) !Output {
+        var instance = kernel.create(input, output, params);
+        if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
+            instance.evaluateDependents();
+        }
+        const end = start + count;
+        instance.outputCoord[1] = start;
+        while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
+            instance.outputCoord[0] = 0;
+            while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
+                instance.evaluatePixel();
+                if (signal.on()) return error.Aborted;
+            }
+        }
+        return output;
+    }
+};
+```
+
+`processSlice()` processes a part of the image, specified by `start` and `count`. It initiates an
+instance of the kernel is initialized, then calls `evaluatePixel()` on each coordinate pair,
+checking after each iteration whether the given abort signal is on. If so, it immediately returns
+an `Aborted` error. Otherwise it returns the output image when it finishes.
+
+`createOutputAsync()` takes an input image, divide it in `n_jobs` parts, and push them onto the
+work queue:
 
 ```zig
 pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
-    if (thread_count == 0) {
-        return OutputError.NoThreadsAvailable;
-    }
-    return job_queue.push(.create, .{ allocator, promise, signal, width, height, input, params });
-}
-```
-
-`Allocator`, `Promise`, and `AbortSignal` are special parameters that Zigar automatically provides.
-On the JavaScript side, the function has only four required parameters. It will also accept a fifth
-parameter: `options`, which may contain an alternate allocator, a callback function, and an
-[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
-
-In `createOutputInThreads()`, the first thing we do is allocating memory for the output struct:
-
-```zig
     var output: Output = undefined;
+    // allocate memory for output image
     const fields = std.meta.fields(Output);
-    inline for (fields, 0..) |field, i| {
+    var allocated: usize = 0;
+    errdefer inline for (fields, 0..) |field, i| {
+        if (i < allocated) {
+            allocator.free(@field(output, field.name).data);
+        }
+    };
+    inline for (fields) |field| {
         const ImageT = @TypeOf(@field(output, field.name));
-        const data = allocator.alloc(ImageT.Pixel, width * height) catch {
-            inline for (0..i) |j| {
-                allocator.free(@field(output, fields[j].name).data);
-            }
-            promise.resolve(OutputError.OutOfMemory);
-            return;
-        };
+        const data = try allocator.alloc(ImageT.Pixel, width * height);
         @field(output, field.name) = .{
             .data = data,
             .width = width,
             .height = height,
         };
+        allocated += 1;
     }
-```
-
-Then we divide the image into slices and process them across multiple threads:
-
-```zig
-    const scanlines: u32 = if (thread_count > 0) height / thread_count else 0;
-    if (thread_count > 1 and scanlines > 0) {
-        const child_count: u32 = thread_count - 1;
-        var wg: std.Thread.WaitGroup = .{};
-        var thread_num: u32 = 0;
-        while (thread_num < child_count) : (thread_num += 1) {
-            thread_pool.spawnWg(&wg, processSlice, .{
-                signal,
-                width,
-                scanlines * thread_num,
-                scanlines,
-                input,
-                output,
-                params,
-            });
-        }
-        const remaining_start = scanlines * child_count;
-        const remaining_count = height - remaining_start;
-        processSlice(signal, width, remaining_start, remaining_count, input, output, params);
-        wg.wait();
-    } else {
-        processSlice(signal, width, 0, height, input, output, params);
-    }
-```
-
-When that's done, we check the abort signal. Depending on its status `promise.resolve()`
-will receive either the output struct or an error:
-
-```zig
-    if (signal.off()) {
-        promise.resolve(output);
-    } else {
-        inline for (std.meta.fields(Output)) |field| {
-            allocator.free(@field(output, field.name).data);
-        }
-        promise.resolve(OutputError.Aborted);
-    }
-```
-
-The promise object on the JavaScript side will then be either fulfilled or rejected.
-
-Finally, let us look at `processSlice()`:
-
-```zig
-fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) void {
-    var instance = kernel.create(input, output, params);
-    if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
-        instance.evaluateDependents();
-    }
-    const end = start + count;
-    instance.outputCoord[1] = start;
-    while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
-        instance.outputCoord[0] = 0;
-        while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
-            instance.evaluatePixel();
-            if (signal.on()) return;
-        }
+    // add work units to queue
+    const workers: u32 = @intCast(@max(1, work_queue.thread_count));
+    const scanlines: u32 = height / workers;
+    const slices: u32 = if (scanlines > 0) workers else 1;
+    const multipart_promise = try promise.partition(zigar.mem.getDefaultAllocator(), slices);
+    var slice_num: u32 = 0;
+    while (slice_num < slices) : (slice_num += 1) {
+        const start = scanlines * slice_num;
+        const count = if (slice_num < slices - 1) scanlines else height - (scanlines * slice_num);
+        try work_queue.push(thread_ns.processSlice, .{ signal, width, start, count, input, output, params }, multipart_promise);
     }
 }
 ```
 
-The logic here is pretty straight forward. We initialize an instance of the kernel then loop
-through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
-the abort signal to see if termination has been requested.
+The key function here is `Promise.partition()`. It creates a new promise that fulfills the original
+promise only after its callback has been invoked a certain number of times; or rejects it right away
+upon encountering any error.
+
+On the JavaScript siode, `Allocator`, `Promise`, and `AbortSignal` are treated as special arguments.
+Zigar will automatically provides them. So `createOutputAsync()` has only four required arguments
+there. It will also take a fifth argument: `options`, an object that may contain an alternate
+allocator, a callback function, and an
+[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
 
 ## Creating production build
 
