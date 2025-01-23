@@ -2,9 +2,7 @@ A function written in Zig can be made available for use in JavaScript provided t
 
 * accept any comptime argument
 * accept `anytype` as an argument
-* accept a function pointer as an argument
 * return a data type that only exists in comptime
-* return a function pointer
 
 Naturally, the function would need to be made public using the `pub` keyword.
 
@@ -29,9 +27,7 @@ console.log(toUpperCase('Hello world').string);
 HELLO WORLD
 ```
 
-The allocator given is only valid in for the duration of the call. Code that saves a copy of the
-allocator will likely crash when it tries to use it again. Memory from the allocator comes from
-the JavaScript language engine, which employs
+The allocator Memory from  comes from the JavaScript language engine, which employs
 [garbage collection](https://developer.mozilla.org/en-US/docs/Glossary/Garbage_collection). There
 is never a need to manually free up memory.
 
@@ -180,9 +176,7 @@ The number of arguments you can pass to a variadic function is not unlimited. Up
 can be used on a 32-bit platform, while 2048 bytes can be used on a 64-bit latform. This translates
 to roughly 256 arguments. The limit does not apply to WebAssembly.
 
-## Function pointer
-
-Zigar currently does not support function pointers.
-
 ---
+[Function pointers](Function-pointers) | 
+[Async functions](Async-functions) |
 [Error union](Error-union)
