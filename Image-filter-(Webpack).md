@@ -565,7 +565,7 @@ During development, we can ask Webpack Dev Server to provide them:
     port: 3030,
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'credentialless',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
     }
   },
 ```

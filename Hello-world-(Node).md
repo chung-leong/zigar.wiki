@@ -202,14 +202,14 @@ Then we ask node-zigar to create the necessary library files:
 npx node-zigar build
 ```
 ```
-✓ Built module "hello" (linux/x64)
 ✓ Built module "hello" (linux/arm64)
 ✓ Built module "hello" (linux-musl/x64)
 ✓ Built module "hello" (linux-musl/arm64)
-✓ Built Node.js addon (linux/x64)
+✓ Built module "hello" (linux/x64)
 ✓ Built Node.js addon (linux/arm64)
 ✓ Built Node.js addon (linux-musl/x64)
 ✓ Built Node.js addon (linux-musl/arm64)
+✓ Built Node.js addon (linux/x64)
 ```
 
 Run `npm run start` again to confirm that the configuration is correct.

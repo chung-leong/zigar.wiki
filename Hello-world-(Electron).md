@@ -171,17 +171,17 @@ npx node-zigar build
 ✓ Built module "hello" (win32/x64)
 ✓ Built module "hello" (win32/arm64)
 ✓ Built module "hello" (win32/ia32)
-✓ Built module "hello" (linux/x64)
 ✓ Built module "hello" (linux/arm64)
 ✓ Built module "hello" (darwin/x64)
 ✓ Built module "hello" (darwin/arm64)
+✓ Built module "hello" (linux/x64)
 ✓ Built Node.js addon (win32/x64)
 ✓ Built Node.js addon (win32/arm64)
 ✓ Built Node.js addon (win32/ia32)
-✓ Built Node.js addon (linux/x64)
 ✓ Built Node.js addon (linux/arm64)
 ✓ Built Node.js addon (darwin/x64)
 ✓ Built Node.js addon (darwin/arm64)
+✓ Built Node.js addon (linux/x64)
 ```
 
 When the script completes, start the app again to confirm that it's correctly configured.
