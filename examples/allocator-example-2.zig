@@ -1,10 +1,10 @@
 const std = @import("std");
-const zigar = @import("zigar");
 
-pub const zigAllocator = zigar.mem.getDefaultAllocator();
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+pub const allocator = gpa.allocator();
 
-pub fn dupe(allocator: std.mem.Allocator, s: []const u8) ![]const u8 {
-    return try allocator.dupe(u8, s);
+pub fn dupe(a: std.mem.Allocator, s: []const u8) ![]const u8 {
+    return try a.dupe(u8, s);
 }
 
 pub var text_ptr: ?[]const u8 = null;
