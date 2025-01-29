@@ -1,10 +1,9 @@
 import { call } from './allocator-example-3.zig';
 
-call(({ allocator }) => {
+call(() => {
   const dv = new DataView(new ArrayBuffer(5));
-  let i = 0;
-  for (const c of 'Hello') {
-    dv.setUint8(i++, c.charCodeAt(0));
+  for (const [ index, c ] of [ ...'Hello'].entries()) {
+    dv.setUint8(index, c.charCodeAt(0));
   }
-  return allocator.dupe(dv);
+  return dv;
 });

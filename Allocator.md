@@ -68,3 +68,180 @@ which is acceptable as a pointer target.
 
 ## Zig-to-JavaScript function calls
 
+When an allocator is passed to a JavaScript function, it'll be used to allocate memory for the
+return value:
+
+```zig
+const std = @import("std");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+const allocator = gpa.allocator();
+
+pub fn call(cb: *const fn (std.mem.Allocator) []const u8) void {
+    const str = cb(allocator);
+    std.debug.print("string = {s}\n", .{str});
+    allocator.free(str);
+}
+```
+```
+import { call } from './allocator-example-3.zig';
+
+call(() => 'Hello world');
+```
+```
+string = Hello world
+```
+
+Here, the callback function is expected to return a `[]const u8`. The actual function returns a
+string. And since a JavaScript string not a proper pointer target, Zigar will automatically create
+a new slice of `u8` with 11 elements and initialize it with the string. Memory will be allocated
+from the allocator received from the Zig side.
+
+Zigar's [auto-vivification](Pointer#auto-vivification) mechanism only applies to values that are
+not backed by an `ArrayBuffer`. A return value of `DataView` or `Uint8Array` would trigger
+[auto-casting](Pointer#auto-casting) instead. Consider the following:
+
+```js
+import { call } from './allocator-example-3.zig';
+
+call(() => {
+  const dv = new DataView(new ArrayBuffer(5));
+  for (const [ index, c ] of [ ...'Hello'].entries()) {
+    dv.setUint8(index, c.charCodeAt(0));
+  }
+  return dv;
+});
+```
+```
+ZigMemoryTargetRequired [TypeError]: Pointers in Zig memory cannot point to garbage-collected object
+    at []const u8.set (<anonymous>:1:73821)
+```
+
+In this case no memory is allocated for the return value, since Zigar believes that you want to
+point to the memory in the `DataView`. And as that's JavaScript memory, the operation fails and
+a panic in Zig ensures.
+
+A manual request to duplicate the memory is necessary here:
+
+```js
+import { call } from './allocator-example-3.zig';
+
+call(({ allocator }) => {
+  const dv = new DataView(new ArrayBuffer(5));
+  for (const [ index, c ] of [ ...'Hello'].entries()) {
+    dv.setUint8(index, c.charCodeAt(0));
+  }
+  return allocator.dupe(dv);
+});
+```
+```
+string = Hello
+```
+
+A better approach is to use Zig memory from the allocator in the first place:
+
+```js
+import { call } from './allocator-example-3.zig';
+
+call(({ allocator }) => {
+  const dv = allocator.alloc(5);
+  for (const [ index, c ] of [ ...'Hello'].entries()) {
+    dv.setUint8(index, c.charCodeAt(0));
+  }
+  return dv;
+});
+```
+
+Auto-vivification occurs for struct fields as well:
+
+```zig
+const std = @import("std");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+const allocator = gpa.allocator();
+
+pub const Avenger = struct {
+    real_name: []const u8,
+    superhero_name: []const u8,
+    age: u32,
+};
+
+pub fn call(cb: *const fn (std.mem.Allocator) Avenger) void {
+    const avenger = cb(allocator);
+    std.debug.print("Real name: {s}\n", .{avenger.real_name});
+    std.debug.print("Superhero name: {s}\n", .{avenger.superhero_name});
+    std.debug.print("Age: {d}\n", .{avenger.age});
+    allocator.free(avenger.real_name);
+    allocator.free(avenger.superhero_name);
+}
+```
+```
+import { call } from './allocator-example-4.zig';
+
+call(() => ({
+  real_name: 'Tony Stark',
+  superhero_name: 'Ironman',
+  age: 53,
+}));
+```
+```
+Real name: Tony Stark
+Superhero name: Ironman
+Age: 53
+```
+
+In the above code, memory is allocated for `real_name` and `superhero_name` because they're
+pointers. If the callback function returns `*const Avenger` instead, memory would be allocated
+for the struct itself as well:
+
+```
+const std = @import("std");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+const allocator = gpa.allocator();
+
+pub const Avenger = struct {
+    real_name: []const u8,
+    superhero_name: []const u8,
+    age: u32,
+};
+
+pub fn call(cb: *const fn (std.mem.Allocator) *const Avenger) void {
+    const avenger = cb(allocator);
+    std.debug.print("Real name: {s}\n", .{avenger.real_name});
+    std.debug.print("Superhero name: {s}\n", .{avenger.superhero_name});
+    std.debug.print("Age: {d}\n", .{avenger.age});
+    allocator.free(avenger.real_name);
+    allocator.free(avenger.superhero_name);
+    allocator.destroy(avenger);
+}
+```
+```
+import { call } from './allocator-example-5.zig';
+
+call(() => ({
+  real_name: 'Tony Stark',
+  superhero_name: 'Ironman',
+  age: 53,
+}));
+```
+```
+Real name: Tony Stark
+Superhero name: Ironman
+Age: 53
+```
+
+The following code performs the same action as above more explicitly:
+
+```js
+import { call, Avenger } from './allocator-example-5.zig';
+
+call(({ allocator }) => {
+  const fields = {
+    real_name: 'Tony Stark',
+    superhero_name: 'Ironman',
+    age: 53,
+  };
+  return new Avenger(fields, { allocator });
+});
+```
