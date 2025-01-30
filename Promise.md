@@ -29,8 +29,8 @@ Hello world
 ```
 
 Like [`Allocator`](Allocator), `Promise` is automatically provided by Zigar. On the JavaScript
-side `getText()` has zero required arguments. It does accept an optional argument: `options`,
-which may contain `callback`:
+side `getText()` therefore has zero required arguments. It does accept an optional argument:
+`options`, which may contain `callback`:
 
 ```js
 import { getText } from './promise-example-1.zig';
@@ -43,7 +43,7 @@ const callback = (err, text) => {
 getText({ callback });
 ```
 
-Provision of a callback overrides the default behavior. The function no longer returns a `Promise`.
+Providing a callback overrides the default behavior. The function no longer returns a `Promise`.
 The result of the call is sent to the callback instead.
 
 If the function return anything other than `void` or `null`, the promise would be resolved with
@@ -187,7 +187,115 @@ try {
 00000000000000000000000000000n
 ```
 
-`WorkQueue()` expects a namespace as argument. Its `push()` method accepts any public function
+`WorkQueue()` expects to be given a namespace. Its `push()` method accepts any public function
 in this namespace as the first argument, then a tuple containing arguments to that function,
 followed by a `Promise` to be resolved. In the code above we use `zigar.function.PromiseOf()` to
 define a promise type based on the return value of `calcFactorial()`.
+
+## Zig-to-JavaScript function calls
+
+`Promise` can be used to receive results asynchronously from JavaScript:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+const Promise = zigar.function.Promise([]const u8);
+
+pub fn call(cb: *const fn (Promise) void) void {
+    cb(.{ .ptr = null, .callback = &callback });
+}
+
+fn callback(_: ?*anyopaque, s: []const u8) void {
+    std.debug.print("received = {s}\n", .{s});
+}
+```
+```js
+import { call } from './promise-example-5.zig';
+
+call(async () => 'Hello world');
+```
+```
+received = Hello world
+```
+
+The default value for `ptr` is `null`. It's explicitly set in the code above only for clarity
+purpose.
+
+As in the case for JavaScript-to-Zig call, there's support for using a callback function instead
+of promise:
+
+```js
+import { call } from './promise-example-5.zig';
+
+call(({ callback }) => callback('Hello'));
+call(({ callback }) => callback(null, 'World'));
+```
+```
+received = Hello
+received = World
+```
+
+You can pass both return value and error as the first argument (i.e. treating the argument as an
+Zig error union) or you can pass them separately (Node.js convention).
+
+Unlike with synchronous calls, you can return JavaScript memory to Zig code with an async call
+since it involves a callback function. Zigar can guarantee the memory will remain valid in the
+duration of the call. In situations where the memory need to persist beyond the call, you may
+choose to pass an [`Allocator`](Allocator) to the JavaScript side:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+const allocator = gpa.allocator();
+
+const ErrorSet = error{ OutOfMemory, Unexpected };
+const Promise = zigar.function.Promise(ErrorSet![]const u8);
+
+pub fn call(cb: *const fn (std.mem.Allocator, Promise) void) void {
+    const promise = Promise.init(&allocator, callback);
+    cb(allocator, promise);
+}
+
+fn callback(a: *std.mem.Allocator, payload: Promise.payload) void {
+    if (payload) |s| {
+        std.debug.print("received = {s}\n", .{s});
+        a.free(s);
+    } else |err| {
+        std.debug.print("error = {s}\n", .{@errorName(err)});
+    }
+}
+```
+```js
+import { call } from './promise-example-6.zig';
+
+call(async () => 'Hello world');
+```
+```
+received = Hello world
+```
+
+In this example, we're using `Promise.init()` to create the promise object. The function will
+conviniently cast any function with a compatible signature to `*const fn (?*anyopaque, T)` so
+you don't need to unbox the optional and perform a cast yourself. For demonstrative purpose
+we're passing a pointer to `allocator` here.
+
+We're also using `Promise.payload` as the payload type, which is now an error union. In the
+previous example, if an error occurs on the JavaScript side, the result is a panic since there's
+no reasonable way to deal with it. Here an error can be returned:
+
+```js
+import { call } from './promise-example-6.zig';
+
+call(async () => { throw new Error('Out of memory') });
+call(async () => { throw new Error('Dingo ate my baby') });
+```
+```
+error = OutOfMemory
+error = Unexpected
+```
+
+`Unexpected` is the "catch-all" error. Having it as part of the error set ensures that our code
+would never panic.
