@@ -283,3 +283,192 @@ the error set of the function itself
 added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is called on it to send its
 output through to the JavaScript generator.
 
+## Zig-to-JavaScript function calls
+
+`Generator` can be used to return a series of results from JavaScript to Zig code:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+const Generator = zigar.function.Generator(?[]const u8);
+
+pub fn call(cb: *const fn (Generator) void) void {
+    cb(.{ .ptr = null, .callback = &callback });
+}
+
+fn callback(_: ?*anyopaque, payload: ?[]const u8) bool {
+    if (payload) |s| {
+        std.debug.print("received = {s}\n", .{s});
+        return true;
+    } else {
+        return false;
+    }
+}
+```
+```js
+import { call } from './generator-example-6.zig';
+
+call(async function*() {
+    for (let i = 0; i < 10; i++) {
+        yield `string ${i}`;
+    }
+});
+```
+```
+received = string 0
+received = string 1
+received = string 2
+received = string 3
+received = string 4
+```
+
+As in the case of [`Promise`](Promise), you can use callback instead:
+
+```
+import { call } from './generator-example-6.zig';
+
+call(function({ callback }) {
+    for (let i = 0; i < 5; i++) {
+        if (!callback(`string ${i}`)) {
+            break;
+        }
+    }
+    callback(null);
+});
+```
+```
+received = string 0
+received = string 1
+received = string 2
+received = string 3
+received = string 4
+```
+
+If the callback returns `false`, then the generator is terminated early. It would behave as though
+a `return` had been inserted just below the `yield` statement:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+const Generator = zigar.function.Generator(?u32);
+
+pub fn call(cb: *const fn (Generator) void) void {
+    cb(.{ .ptr = null, .callback = &callback });
+}
+
+fn callback(_: ?*anyopaque, payload: ?u32) bool {
+    if (payload) |num| {
+        std.debug.print("received = {d}\n", .{num});
+        return num < 3;
+    } else {
+        return false;
+    }
+}
+```
+```js
+import { call } from './generator-example-7.zig';
+
+call(async function*() {
+    try  {
+        for (let i = 0; i < 10; i++) {
+            console.log(`generating: ${i}`);
+            yield i;
+        }
+    } finally {
+        console.log(`finally`);
+    }
+    console.log(`the end`);
+});
+```
+```
+generating: 0
+received = 0
+generating: 1
+received = 1
+generating: 2
+received = 2
+generating: 3
+received = 3
+finally
+```
+
+You can pass an `Allocator` to the JavaScript function. The generator will allocate memory from it
+when it perform conversion to Zig objects:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+const allocator = gpa.allocator();
+
+const Avenger = struct {
+    real_name: []const u8,
+    superhero_name: []const u8,
+    age: u32,
+
+    fn deinit(self: *const @This(), a: std.mem.Allocator) void {
+        a.free(self.real_name);
+        a.free(self.superhero_name);
+        a.destroy(self);
+    }
+};
+const ErrorSet = error{Unexpected};
+const Generator = zigar.function.Generator(?ErrorSet!*const Avenger);
+
+pub fn call(cb: *const fn (std.mem.Allocator, Generator) void) void {
+    const generator = Generator.init(&allocator, callback);
+    cb(allocator, generator);
+}
+
+fn callback(a: *std.mem.Allocator, payload: Generator.payload) bool {
+    if (payload == null) return false;
+    if (payload.?) |avenger| {
+        defer avenger.deinit(a.*);
+        std.debug.print("real_name = {s}, superhero_name = {s}, age = {d}\n", .{
+            avenger.real_name,
+            avenger.superhero_name,
+            avenger.age,
+        });
+        return true;
+    } else |err| {
+        std.debug.print("error = {s}", .{@errorName(err)});
+        return false;
+    }
+}
+```
+```js
+import { call } from './generator-example-8.zig';
+
+call(async function*() {
+    const avengers = [
+        {
+            real_name: 'Tony Stack',
+            superhero_name: 'Ironman',
+            age: 53,
+        },
+        {
+            real_name: 'Natasha Romanoff',
+            superhero_name: 'Black Widow',
+            age: 37,
+        }
+    ];
+    for (const avenger of avengers) {
+        yield avenger;
+    }
+    throw new Error('Dog ate soul stone');
+});
+```
+```
+real_name = Tony Stack, superhero_name = Ironman, age = 53
+real_name = Natasha Romanoff, superhero_name = Black Widow, age = 37
+error = Unexpected
+```
+
+`init()` of `Generator`, like its counterpart in `Promise`, will cast any compatible callback
+function to the required type. Instead of `?*anyopaque`, we want the first argument to be
+be `*std.mem.Allocator` for convenience's sake.
+
+`error{Unexpected}` is used here to capture all possible errors.

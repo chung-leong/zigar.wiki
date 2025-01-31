@@ -1,494 +1,493 @@
-start
-path = /home/cleong/zigar.wiki/examples
-path = /home/cleong/zigar.wiki/examples
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
-undefined
+extern-struct-example-1b.js (file)
+special-exports-example-3.zig (file)
+struct-example-1.txt (file)
+pointer-example-4.txt (file)
+error-union-example-1.zig (file)
+typed-array-example-1.js (file)
+opaque-example-1.js (file)
+pointer-example-1d.txt (file)
+enum-example-1.zig (file)
+enum-literal-example-1.js (file)
+allocator-example-5b.txt (file)
+pointer-example-6c.txt (file)
+tagged-union-example-1h.js (file)
+clamped-array-example-1.txt (file)
+error-set-example-4.js (file)
+variadic-function-example-1.zig (file)
+many-item-pointer-example-1a.txt (file)
+float-example-2b.js (file)
+array-example-4.txt (file)
+special-exports-example-1c.txt (file)
+promise-example-1b.txt (file)
+packed-struct-example-2.txt (file)
+array-example-3.txt (file)
+tagged-union-example-1i.txt (file)
+function-example-2b.txt (file)
+data-transfer-example-1a.js (file)
+enum-example-1b.js (file)
+run (file)
+promise-example-5.zig (file)
+float-example-2.zig (file)
+type-example-4.js (file)
+anyopaque-pointer-example-2.txt (file)
+promise-example-1a.txt (file)
+c-pointer-example-3.txt (file)
+struct-example-2b.txt (file)
+error-set-example-1f.js (file)
+data-type-example-1a.txt (file)
+special-exports-example-1c.js (file)
+c-pointer-example-1.txt (file)
+function-example-2a.txt (file)
+generator-example-3.zig (file)
+promise-example-1.zig (file)
+comptime-float-example-1.js (file)
+pointer-example-6a.txt (file)
+comptime-float-example-1.zig (file)
+promise-example-5a.txt (file)
+null-example-2.txt (file)
+null-example-2.zig (file)
+pointer-example-4a.js (file)
+type-example-4.txt (file)
+promise-example-4.zig (file)
+.zigar-cache (directory)
+comptime-field-example-2.js (file)
+generator-example-1.js (file)
+comptime-field-example-1a.txt (file)
+allocator-example-3b.js (file)
+generator-example-6.zig (file)
+base64-example-1.zig (file)
+bare-union-example-1d.js (file)
+special-exports-example-1.zig (file)
+enum-example-1c.txt (file)
+variadic-function-example-2.txt (file)
+iterator-example-2.zig (file)
+anonymous-struct-example-1.zig (file)
+tagged-union-example-1k.txt (file)
+bool-example-2.zig (file)
+allocator-example-4.zig (file)
+generator-example-4.js (file)
+int-example-2.txt (file)
+undefined-example-3.zig (file)
+pointer-example-6a.js (file)
+error-set-example-3.txt (file)
+int-example-1.zig (file)
+pointer-example-4a.txt (file)
+int-example-2.js (file)
+typed-array-example-1.txt (file)
+enum-example-1d.js (file)
+generator-example-4.zig (file)
+anyopaque-pointer-example-3.js (file)
+error-set-example-1g.js (file)
+generator-example-1.zig (file)
+error-set-example-2.zig (file)
+promise-example-1a.js (file)
+pointer-example-4.zig (file)
+enum-literal-example-1.zig (file)
+type-example-3.js (file)
+error-set-example-1a.js (file)
+tojson-example-1.js (file)
+struct-example-2b.js (file)
+iterator-example-1.txt (file)
+type-example-4.zig (file)
+module-example-2.js (file)
+data-transfer-example-1b.js (file)
+generator-example-5.js (file)
+data-transfer-example-2.zig (file)
+pointer-example-3.txt (file)
+struct-example-3.txt (file)
+bare-union-example-2.js (file)
+array-example-1.zig (file)
+struct-example-2a.js (file)
+extern-struct-example-1.zig (file)
+packed-struct-example-2.zig (file)
+opaque-example-2.js (file)
+data-transfer-example-1b.txt (file)
+data-type-example-2.js (file)
+undefined-example-1.zig (file)
+pointer-example-3.zig (file)
+error-union-example-1.txt (file)
+special-exports-example-3.txt (file)
+allocator-example-1.txt (file)
+variable-example-2d.txt (file)
+pointer-example-4c.txt (file)
+pointer-example-2.zig (file)
+int-example-3a.js (file)
+valueof-example-1.txt (file)
+float-example-2a.txt (file)
+function-example-1.js (file)
+pointer-example-2b.js (file)
+promise-example-1b.js (file)
+promise-example-5b.txt (file)
+struct-example-1.zig (file)
+promise-example-2.txt (file)
+type-example-1.js (file)
+bool-example-2.js (file)
+void-example-1.js (file)
+noreturn-example-1f.txt (file)
+tagged-union-example-1f.js (file)
+noreturn-example-1.zig (file)
+error-union-example-2b.js (file)
+array-example-2a.js (file)
+variable-example-2a.js (file)
+error-set-example-1a.txt (file)
+error-union-example-2b.txt (file)
+noreturn-example-1.txt (file)
+allocator-example-3b.txt (file)
+c-pointer-example-2.txt (file)
+float-example-2a.js (file)
+iterator-example-1.js (file)
+array-example-4.zig (file)
+many-item-pointer-example-1a.js (file)
+extern-struct-example-1b.txt (file)
+promise-example-3.txt (file)
+enum-literal-example-3.js (file)
+anyopaque-pointer-example-2.js (file)
+allocator-example-3d.js (file)
+packed-struct-example-3.zig (file)
+struct-example-2a.txt (file)
+type-example-3.txt (file)
+allocator-example-5b.js (file)
+null-example-2.js (file)
+type-example-2.txt (file)
+pointer-example-4c.js (file)
+tagged-union-example-1a.txt (file)
+enum-example-2.txt (file)
+void-example-1.txt (file)
+c-pointer-example-1.zig (file)
+undefined-example-2.txt (file)
+special-exports-example-2a.txt (file)
+null-example-1.js (file)
+pointer-example-1a.js (file)
+allocator-example-3.zig (file)
+undefined-example-1.txt (file)
+anyopaque-pointer-example-3.txt (file)
+int-example-3a.txt (file)
+void-example-2.txt (file)
+float-example-1.js (file)
+allocator-example-3c.js (file)
+extern-union-example-1.txt (file)
+run-all (file)
+tagged-union-example-1e.js (file)
+error-set-example-1h.txt (file)
+variable-example-2.zig (file)
+variable-example-2b.js (file)
+opaque-example-1.txt (file)
+null-example-1.zig (file)
+type-example-2.js (file)
+int-example-3b.txt (file)
+pointer-example-2a.txt (file)
+variable-example-1.js (file)
+dollar-sign-example-1.zig (file)
+pointer-example-4b.js (file)
+promise-example-2.js (file)
+data-type-example-3.zig (file)
+error-set-example-4.zig (file)
+base64-example-1.txt (file)
+typed-array-example-3.js (file)
+variable-example-2c.js (file)
+anonymous-struct-example-1.txt (file)
+data-type-example-1.zig (file)
+allocator-example-2.zig (file)
+slice-example-1.js (file)
+generator-example-2.js (file)
+bare-union-example-1a.txt (file)
+comptime-int-example-1.zig (file)
+tagged-union-example-1g.js (file)
+special-exports-example-2a.js (file)
+array-example-1.js (file)
+bare-union-example-1.zig (file)
+hello.js (file)
+allocator-example-3c.txt (file)
+special-exports-example-1a.js (file)
+opaque-example-2.txt (file)
+c-pointer-example-2.js (file)
+undefined-example-1.js (file)
+promise-example-6a.txt (file)
+void-example-1.zig (file)
+function-example-3.zig (file)
+data-type-example-3.js (file)
+type-example-3.zig (file)
+data-type-example-1a.js (file)
+module-example-1b.cjs (file)
+tagged-union-example-1.zig (file)
+enum-example-2.zig (file)
+typed-array-example-3.txt (file)
+comptime-float-example-1.txt (file)
+error-union-example-2a.txt (file)
+data-type-example-1b.js (file)
+optional-example-1.txt (file)
+function-example-2b.js (file)
+vector-example-0.js (file)
+module-example-2.zig (file)
+pointer-example-6b.js (file)
+comptime-int-example-1.txt (file)
+variable-example-2c.txt (file)
+error-set-example-1e.txt (file)
+special-exports-example-3.js (file)
+promise-example-3.zig (file)
+pointer-example-1.zig (file)
+vector-example-1.js (file)
+node_modules (directory)
+dollar-sign-example-2.zig (file)
+generator-example-2.zig (file)
+enum-example-1c.js (file)
+module-example-1b.txt (file)
+typed-array-example-3.zig (file)
+typed-array-example-2.zig (file)
+struct-example-2.zig (file)
+tagged-union-example-1j.txt (file)
+clamped-array-example-1.zig (file)
+void-example-2.zig (file)
+module-example-1.zig (file)
+int-example-1.txt (file)
+generator-example-1.txt (file)
+packed-struct-example-1.zig (file)
+error-set-example-2.txt (file)
+null-example-1.txt (file)
+data-transfer-example-2.txt (file)
+pointer-example-6c.js (file)
+pointer-example-1b.js (file)
+generator-example-4.txt (file)
+typed-array-example-2.js (file)
+struct-example-3.js (file)
+many-item-pointer-example-1.zig (file)
+tojson-example-1.txt (file)
+bool-example-1.zig (file)
+.gitignore (file)
+allocator-example-5a.txt (file)
+pointer-example-5.txt (file)
+allocator-example-3a.js (file)
+generator-example-6.js (file)
+undefined-example-2.zig (file)
+void-example-3.js (file)
+dollar-sign-example-1.txt (file)
+error-set-example-1b.txt (file)
+package.json (file)
+enum-example-3.zig (file)
+package-lock.json (file)
+function-example-3.txt (file)
+slice-example-1.zig (file)
+function-example-3.js (file)
+struct-example-3.zig (file)
+typed-array-example-1.zig (file)
+generator-example-3.txt (file)
+error-set-example-1e.js (file)
+comptime-field-example-1b.js (file)
+array-example-1.txt (file)
+packed-struct-example-3b.txt (file)
+type-example-2.zig (file)
+enum-example-2.js (file)
+array-example-3.zig (file)
+clamped-array-example-1.js (file)
+enum-literal-example-1.txt (file)
+allocator-example-5.zig (file)
+error-set-example-1c.txt (file)
+c-pointer-example-1.js (file)
+special-exports-example-2.zig (file)
+undefined-example-2.js (file)
+array-example-2b.js (file)
+c-pointer-example-3.zig (file)
+error-set-example-1h.js (file)
+allocator-example-5a.js (file)
+error-union-example-3.txt (file)
+noreturn-example-1.js (file)
+tuple-example-1.js (file)
+variadic-function-example-2.zig (file)
+allocator-example-2.txt (file)
+variadic-function-example-1.txt (file)
+c-pointer-example-2.zig (file)
+float-example-2b.txt (file)
+iterator-example-1.zig (file)
+delete-example-1.txt (file)
+pointer-example-6.zig (file)
+special-exports-example-1d.js (file)
+tagged-union-example-1j.js (file)
+tagged-union-example-1f.txt (file)
+bare-union-example-1d.txt (file)
+pointer-example-5.zig (file)
+error-union-example-3.js (file)
+pointer-example-1c.js (file)
+int-example-4.js (file)
+opaque-example-2.zig (file)
+allocator-example-3a.txt (file)
+type-example-1.zig (file)
+array-example-4.js (file)
+error-set-example-3.zig (file)
+anyopaque-pointer-example-2-out.txt (file)
+enum-example-1d.txt (file)
+tagged-union-example-1a.js (file)
+special-exports-example-2b.js (file)
+undefined-example-3.txt (file)
+subarray-example-1.zig (file)
+comptime-field-example-2.txt (file)
+error-set-example-3.js (file)
+enum-example-3.js (file)
+packed-struct-example-3b.js (file)
+error-union-example-2a.js (file)
+packed-struct-example-3a.js (file)
+bare-union-example-1c.js (file)
+enum-example-1b.txt (file)
+undefined-example-3.js (file)
+anyopaque-pointer-example-3.zig (file)
+tagged-union-example-1e.txt (file)
+anyopaque-pointer-example-1.zig (file)
+special-exports-example-1b.js (file)
+int-example-3b.js (file)
+function-example-1.zig (file)
+variable-example-2a.txt (file)
+data-transfer-example-2.js (file)
+variadic-function-example-2.js (file)
+bare-union-example-2.zig (file)
+error-set-example-1g.txt (file)
+many-item-pointer-example-2.zig (file)
+enum-example-1a.txt (file)
+generator-example-5.zig (file)
+array-example-2b.txt (file)
+promise-example-6.zig (file)
+module-example-1a.txt (file)
+promise-example-5a.js (file)
+base64-example-1.js (file)
+error-set-example-4.txt (file)
+special-exports-example-2b.txt (file)
+anyopaque-pointer-example-2.zig (file)
+bare-union-example-1a.js (file)
+vector-example-0.txt (file)
+bare-union-example-2.txt (file)
+opaque-example-1.zig (file)
+tagged-union-example-1d.js (file)
+function-example-2a.js (file)
+promise-example-6a.js (file)
+vector-example-1.zig (file)
+pointer-example-1b.txt (file)
+delete-example-1.js (file)
+error-set-example-1d.js (file)
+tojson-example-1.zig (file)
+bool-example-1.js (file)
+packed-struct-example-3a.txt (file)
+anyopaque-pointer-example-1.js (file)
+many-item-pointer-example-1b.js (file)
+bool-example-1.txt (file)
+promise-example-6b.js (file)
+tagged-union-example-1b.txt (file)
+variable-example-1.txt (file)
+bool-example-2.txt (file)
+data-type-example-2.txt (file)
+subarray-example-1.js (file)
+vector-example-0.zig (file)
+function-example-2.zig (file)
+extern-union-example-1.zig (file)
+pointer-example-2b.txt (file)
+enum-literal-example-3.zig (file)
+comptime-field-example-2.zig (file)
+array-example-3.js (file)
+hello.zig (file)
+pointer-example-3.js (file)
+void-example-3.zig (file)
+int-example-1.js (file)
+c-pointer-example-3.js (file)
+error-set-example-1c.js (file)
+pointer-example-1a.txt (file)
+extern-union-example-1.js (file)
+struct-example-1.js (file)
+extern-struct-example-1.js (file)
+error-set-example-1d.txt (file)
+enum-literal-example-2.js (file)
+comptime-field-example-1a.js (file)
+int-example-4.zig (file)
+bare-union-example-1c.txt (file)
+error-set-example-2.js (file)
+optional-example-1.js (file)
+packed-struct-example-2.js (file)
+many-item-pointer-example-1b.txt (file)
+packed-struct-example-1.txt (file)
+variadic-function-example-1.js (file)
+packed-struct-example-1.js (file)
+valueof-example-1.js (file)
+comptime-field-example-1b.txt (file)
+error-set-example-1.zig (file)
+tagged-union-example-1b.js (file)
+void-example-2.js (file)
+comptime-int-example-1.js (file)
+hello.txt (file)
+tagged-union-example-1c.txt (file)
+generator-example-3.js (file)
+enum-literal-example-3.txt (file)
+pointer-example-2a.js (file)
+special-exports-example-1d.txt (file)
+anonymous-struct-example-1.js (file)
+variable-example-1.zig (file)
+delete-example-1.zig (file)
+error-union-example-3.zig (file)
+promise-example-5b.js (file)
+pointer-example-5.js (file)
+data-transfer-example-1a.txt (file)
+subarray-example-1.txt (file)
+generator-example-2.txt (file)
+promise-example-6b.txt (file)
+optional-example-1.zig (file)
+special-exports-example-1a.txt (file)
+comptime-field-example-1.zig (file)
+bare-union-example-1b.txt (file)
+typed-array-example-2.txt (file)
+data-type-example-2.zig (file)
+float-example-1.txt (file)
+anyopaque-pointer-example-1.txt (file)
+data-type-example-1b.txt (file)
+type-example-1.txt (file)
+tagged-union-example-1c.js (file)
+array-example-2.zig (file)
+tagged-union-example-1h.txt (file)
+bare-union-example-1b.js (file)
+special-exports-example-1b.txt (file)
+slice-example-1.txt (file)
+allocator-example-1.js (file)
+allocator-example-2.js (file)
+function-example-1.txt (file)
+iterator-example-2.txt (file)
+variable-example-2b.txt (file)
+error-set-example-1f.txt (file)
+tagged-union-example-1d.txt (file)
+error-union-example-1.js (file)
+tuple-example-1.txt (file)
+module-example-2.txt (file)
+error-set-example-1b.js (file)
+int-example-3.zig (file)
+valueof-example-1.zig (file)
+promise-example-4.js (file)
+data-transfer-example-1.zig (file)
+allocator-example-4.txt (file)
+pointer-example-4b.txt (file)
+module-example-1a.js (file)
+int-example-2.zig (file)
+data-type-example-3.txt (file)
+enum-example-1a.js (file)
+tuple-example-1.zig (file)
+enum-literal-example-2.txt (file)
+many-item-pointer-example-2.js (file)
+allocator-example-3d.txt (file)
+allocator-example-4.js (file)
+int-example-4.txt (file)
+promise-example-4.txt (file)
+tagged-union-example-1g.txt (file)
+array-example-2a.txt (file)
+variable-example-2d.js (file)
+tagged-union-example-1i.js (file)
+enum-example-3.txt (file)
+enum-literal-example-2.zig (file)
+void-example-3.txt (file)
+extern-struct-example-1.txt (file)
+generator-example-5.txt (file)
+vector-example-1.txt (file)
+allocator-example-1.zig (file)
+error-union-example-2.zig (file)
+float-example-1.zig (file)
+promise-example-2.zig (file)
+pointer-example-1d.js (file)
+dollar-sign-example-2.js (file)
+dollar-sign-example-1.js (file)
+tagged-union-example-1k.js (file)
+pointer-example-1c.txt (file)
+dollar-sign-example-2.txt (file)
+iterator-example-2.js (file)
+pointer-example-6b.txt (file)
+promise-example-3.js (file)
