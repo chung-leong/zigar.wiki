@@ -36,9 +36,9 @@ side `getText()` therefore has zero required arguments. It does accept an option
 import { getText } from './promise-example-1.zig';
 
 const callback = (err, text) => {
-  if (!err) {
-    console.log(text.string);
-  }
+    if (!err) {
+        console.log(text.string);
+    }
 };
 getText({ callback });
 ```
@@ -105,11 +105,11 @@ fn returnText(a: std.mem.Allocator, promise: Promise) void {
 import { getText, start, stop } from './promise-example-3.zig';
 
 try {
-  start();
-  const text = await getText();
-  console.log(text.string);
+    start();
+    const text = await getText();
+    console.log(text.string);
 } finally {
-  stop();
+    stop();
 }
 ```
 ```
@@ -162,11 +162,11 @@ import { calcFactorial, start, stop } from './promise-example-4.zig';
 import { availableParallelism } from 'os';
 
 try {
-  start(availableParallelism());
-  const f = await calcFactorial(500);
-  console.log(f);
+    start(availableParallelism());
+    const f = await calcFactorial(500);
+    console.log(f);
 } finally {
-  stop();
+    stop();
 }
 ```
 ```
