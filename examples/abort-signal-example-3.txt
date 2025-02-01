@@ -1,1 +1,1 @@
-true
+AbortSignal { aborted: true }

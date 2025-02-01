@@ -150,11 +150,12 @@ pub fn call(cb: *const fn(zigar.function.AbortSignal) void ) {
 ```js
 import { call } from './abort-signal-example-3.zig';
 
-call(({ signal }) => console.log(signal.aborted));
+call(({ signal }) => console.log(signal));
 ```
 ```
-true
+AbortSignal { aborted: true }
 ```
 
 Usage scenarios for the feature are hard to imagine though. And the actual implementation is not
-very efficient, needing to rely on a interval function.
+very efficient, relying on a interval function to check if the value of the signal's `i32`
+pointer target has changed.
