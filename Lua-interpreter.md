@@ -7,6 +7,7 @@ interface and [Electron-vite](https://electron-vite.org/) as the build tool.
 ## Creating the app
 
 We'll start by creating an Electron-Vite boilerplate app:
+
 ```sh
 npm create @quick-start/electron@latest
 ```
@@ -22,6 +23,7 @@ Ok to proceed? (y)
 ```
 
 We'll then add the node-zigar module:
+
 ```sh
 cd lua
 npm install
@@ -45,68 +47,40 @@ Then click the "Code" button, right-click on "Download ZIP", and select "Copy li
 ![Github - ziglua](images/github-ziglua-page-3.png)
 
 Go back to the terminal, create the sub-directory `zig`, and cd to it:
+
 ```sh
 mkdir zig
 cd zig
 ```
 
-Create an empty `build.zig`:
+Create an custom `build.zig`:
+
 ```sh
-touch build.zig
+npx node-zigar build-custom
 ```
 
 Enter "zig fetch --save " then paste the copied URL and press ENTER:
+
 ```
-zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.zip
+zig fetch --save https://github.com/natecraddock/ziglua/archive/4322c27784c022bed67d8de24977385e432f275e.zip
 ```
 
-If you're still using Zig 0.12.0, you would need to replace the `.zip` extension with `.tar.gz`:
-```
-zig fetch --save https://github.com/natecraddock/ziglua/archive/486f51d3acc61d805783f5f07aee34c75ab59a25.tar.gz
-```
+That'll fetch the package and create a `build.zig.zon` listing it as a dependency. Then we add the
+ziglua to the list of imports in `build.zig`:
 
-That'll fetch the package and create a `build.zig.zon` listing it as a dependency. We'll then fill
-in `build.zig`:
 ```zig
-const std = @import("std");
-const cfg = @import("./build-cfg.zig");
-
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
-    const lib = b.addSharedLibrary(.{
-        .name = cfg.module_name,
-        .root_source_file = .{ .cwd_relative = cfg.stub_path },
-        .target = target,
-        .optimize = optimize,
-    });
     const ziglua = b.dependency("ziglua", .{
         .target = target,
         .optimize = optimize,
-    });
-    const imports = .{
-        .{ .name = "ziglua", .module = ziglua.module("ziglua") },
+    }).module("ziglua");
+    const imports = [_]std.Build.Module.Import{
+        .{ .name = "zigar", .module = zigar },
+        .{ .name = "ziglua", .module = ziglua },
     };
-    const mod = b.createModule(.{
-        .root_source_file = .{ .cwd_relative = cfg.module_path },
-        .imports = &imports,
-    });
-    mod.addIncludePath(.{ .cwd_relative = cfg.module_dir });
-    lib.root_module.addImport("module", mod);
-    if (cfg.use_libc) {
-        lib.linkLibC();
-    }
-    const wf = switch (@hasDecl(std.Build, "addUpdateSourceFiles")) {
-        true => b.addUpdateSourceFiles(),
-        false => b.addWriteFiles(),
-    };
-    wf.addCopyFileToSource(lib.getEmittedBin(), cfg.output_path);
-    wf.step.dependOn(&lib.step);
-    b.getInstallStep().dependOn(&wf.step);
-}
 ```
 
 In the same directory create `lua.zig`:
+
 ```zig
 const std = @import("std");
 const ziglua = @import("ziglua");
@@ -125,7 +99,7 @@ pub fn createLua() !LuaOpaquePtr {
 pub fn runLuaCode(opaque_ptr: LuaOpaquePtr, code: [:0]const u8) !void {
     const lua: *ziglua.Lua = @ptrCast(opaque_ptr);
     try lua.loadString(code);
-    try lua.protectedCall(0, 0, 0);
+    try lua.protectedCall(.{});
 }
 
 pub fn freeLua(opaque_ptr: LuaOpaquePtr) void {
@@ -141,6 +115,7 @@ frees memory allocated for the interpreter.
 
 To test that our Zig code is working as expected, insert the following code into
 `src/main/index.js`:
+
 ```js
 require('node-zigar/cjs')
 const { createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
@@ -155,6 +130,7 @@ Electron-Vite would just muck everything up when it translates them back into re
 again.
 
 Start Electron-Vite in dev mode
+
 ```sh
 npm run dev
 ```
@@ -167,33 +143,40 @@ That verifies that the interpreter is working.
 
 Now let us provide a proper UI for our interpreter. First, we'll move the `freeLua()` call to a
 more appropriate place:
+
 ```js
 app.on('quit', () => freeLua(lua))
 ```
 
 Then we're going to make `runLuaCode()` accessible from the frontend. Replace the following
 line:
+
 ```js
   ipcMain.on('ping', () => console.log('pong'))
 ```
+
 with
+
 ```js
   ipcMain.on('run', (_, code) => runLuaCode(lua, code))
 ```
 
 Finally, we need to redirect text written to stdout to the frontend. In `createWindow()`, add the
 following line at the bottom:
+
 ```js
   __zigar.connect({ log: line => mainWindow.webContents.send('log', line) })
 ```
 
 And `__zigar` to the list of symbols obtain from the module:
+
 ```
 const { __zigar, createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
 ```
 
 With the basic plumbing complete, we'll move onto the React frontend. Open
 `src/renderer/src/App.jsx` and replace its content with the following:
+
 ```js
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -236,6 +219,7 @@ event from the backend. When the button is clicked, we send the `run` event to t
 
 We still need CSS classes for our UI. Open `src/renderer/src/assets/main.css` and replace its
 content with the following:
+
 ```css
 @import './base.css';
 
@@ -301,6 +285,7 @@ body {
 ```
 
 One final detail is the window title. Open `src/renderer/index.html` and change the `<title>` tag:
+
 ```html
     <title>Lua interpretor</title>
 ```
@@ -315,12 +300,14 @@ And here's the app running a code example from
 Because we're using Electron-Vite in this project, the deployments steps are somewhat different
 from [previous examples](Hello-world-(Electron)). The basic ideas are the same though. First,
 we need to change our require statement so it loads a `.zigar` instead:
+
 ```js
 const { __zigar, createLua, freeLua, runLuaCode } = require('../lib/lua.zigar')
 ```
 
 Since our app is running from the `out/main` sub-directory, we need to put our library files
 in `out/lib`. This is the `node-zigar.config.json` we need:
+
 ```json
 {
   "optimize": "ReleaseSmall",
@@ -340,6 +327,7 @@ in `out/lib`. This is the `node-zigar.config.json` we need:
 ```
 
 Run the following command to generate library files for the desired platforms:
+
 ```sh
 npx node-zigar build
 ```
@@ -381,12 +369,14 @@ appImage:
 ```
 
 To build for Linux, run the following commands:
+
 ```sh
 npm run build:linux --x64
 npm run build:linux --arm64
 ```
 
 For Windows:
+
 ```sh
 npm run build:win --ia32
 npm run build:win --x64
@@ -396,6 +386,7 @@ npm run build:win --arm64
 ![Example running on Windows 10](images/electron-lua-win10.png)
 
 And Mac OS:
+
 ```sh
 npm run build:mac --x64
 npm run build:mac --arm64
@@ -419,4 +410,3 @@ The Zig package manager is still under heavy development. Currently there aren't
 ready-to-use packages and is no central package directory where you can quickly find something
 you need. I hope you can see the ease-of-use that it promises though. The ability to easily use
 native code makes Electron a much more powerful platform.
-
