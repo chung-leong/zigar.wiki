@@ -1,0 +1,126 @@
+The `zigar.function.AbortSignal` struct provides an interface to a JavaScript
+[AbortSignal object](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). It gives you
+the ability to terminate a time-consuming, asychronous task. It's always used alongside a
+[Promise](Promise).
+
+## JavaScript-to-Zig function calls
+
+Like other special arguments like [Allocator](Allocator) and [Promise](Promise), Zigar will
+provide an `AbortSignal` automatically when it's in a function's list of arguments. This signal
+would be completely non-functional though, since you would not have a mean to activate it. To
+actually abort an async, you must create your own
+[`AbortController`](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and pass its
+signal:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+const Promise = zigar.function.Promise(error{Aborted}!void);
+
+pub fn start() !void {
+    try zigar.thread.use();
+}
+
+pub fn stop() void {
+    zigar.thread.end();
+}
+
+pub fn idle(promise: Promise, signal: zigar.function.AbortSignal) !void {
+    const thread = try std.Thread.spawn(.{}, spin, .{ promise, signal });
+    thread.detach();
+}
+
+pub fn spin(promise: Promise, signal: zigar.function.AbortSignal) void {
+    while (signal.off()) {}
+    promise.resolve(error.Aborted);
+}
+```
+```js
+import { idle, start, stop } from './abort-signal-example-1.zig';
+
+try {
+  start();
+  const controller = new AbortController();
+  const { signal } = controller;
+  setTimeout(() => controller.abort(), 200);
+  await idle({ signal });
+} catch (err) {
+  console.log(err);
+} finally {
+  stop();
+}
+```
+```
+[Error: Aborted] { number: 101 }
+```
+
+The Zig code above spawns a thread that doesn't do anything except spin in place until the abort
+signal comes on. This happens when the timer function calls the abort controller's `abort()`
+method.
+
+`AbortSignal` contains a pointer to a `i32` that's initially zero, which is set to one when the
+JavaScript `AbortSignal` object emits an
+[`abort`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_event) event. On the
+Zig side, the `on()` and `off()` method simply check this `i32` for the corresponding value.
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+const allocator = zigar.mem.getDefaultAllocator();
+const Promise = zigar.function.PromiseOf(thread_ns.pointless);
+var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+
+pub fn start() !void {
+    try zigar.thread.use();
+    try work_queue.init(.{
+        .allocator = allocator,
+        .n_jobs = 32,
+    });
+}
+
+pub fn stop() void {
+    zigar.thread.end();
+}
+
+pub fn pointless(a: std.mem.Allocator, promise: Promise, signal: zigar.function.AbortSignal) !void {
+    const slice = try a.alloc(u32, 32);
+    const multipart_promise = try promise.partition(allocator, 32);
+    for (0..32) |i| {
+        slice[i] = 0;
+        try work_queue.push(thread_ns.pointless, .{ slice, i, signal }, multipart_promise);
+    }
+}
+
+const thread_ns = struct {
+    pub fn pointless(slice: []u32, index: usize, signal: zigar.function.AbortSignal) []u32 {
+        while (signal.off()) slice[index] += 1;
+        return slice;
+    }
+};
+```
+```js
+import { pointless, start, stop } from './abort-signal-example-2.zig';
+
+try {
+    start();
+    const signal = AbortSignal.timeout(200);
+    const numbers = await pointless({ signal });
+    console.log(numbers.valueOf());
+} finally {
+    stop();
+}
+```
+```
+[
+  2662940, 2603501, 2779043, 2993669,
+   951147, 1908218,  910741,  997887,
+  1880495,  829757,  709525, 1447493,
+  1097731,  851886, 1767386,  843635,
+   691862, 1164306,  582661,  606771,
+  1009091,  733561, 1389341, 1020940,
+  1761980,  594635,  948148,  885895,
+  1422610, 1521989, 1441227, 1108398
+]
+```
