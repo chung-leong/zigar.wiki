@@ -64,6 +64,9 @@ JavaScript `AbortSignal` object emits an
 [`abort`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_event) event. On the
 Zig side, the `on()` and `off()` method simply check this `i32` for the corresponding value.
 
+One `AbortSignal` can cause early termination in multiple threads. The following code demonstrates
+how 32 threads are told to stop performing a pointless task:
+
 ```zig
 const std = @import("std");
 const zigar = @import("zigar");
@@ -124,3 +127,34 @@ try {
   1422610, 1521989, 1441227, 1108398
 ]
 ```
+
+We rely on `WorkQueue` for management of our threads. We use `Promise.partition()` to create a new
+promise object that would resolve the original promise after its `resolve()` method has been called
+the given number of times (32). The threads themselves just increment an element of an array
+continually, stopping only when the abort signal turns on. Instead of returning an error indicating
+an abort has occurred, here we just return the pointless results.
+
+## Zig-to-JavaScript function calls
+
+In theory, `AbortSignal` can be used in calls from Zig to JavaScript. The called function will
+received a Javascript `AbortSignal` object through its `options` argument:
+
+```zig
+const zigar = @import("zigar");
+
+pub fn call(cb: *const fn(zigar.function.AbortSignal) void ) {
+    var value: i32 = 1;
+    cb(.{ .ptr = &value });
+}
+```
+```js
+import { call } from './abort-signal-example-3.zig';
+
+call(({ signal }) => console.log(signal.aborted));
+```
+```
+true
+```
+
+Usage scenarios for the feature are hard to imagine though. And the actual implementation is not
+very efficient, needing to rely on a interval function.

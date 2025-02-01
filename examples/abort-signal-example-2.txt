@@ -1,32 +1,10 @@
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
-pointless exercise
+[
+  3685202, 2245965, 4176274, 1269572,
+  1177626, 2011108, 2486560, 1289206,
+  2439755, 1806077,  992139, 2255835,
+  1241509,  720706, 1887377, 1044951,
+  1166191,  806432,  918322, 1181508,
+   669713,  652740, 1453465,  582987,
+  2031093, 1267133, 1146359, 1787801,
+  1137522, 1431401, 1119401, 1986511
+]
