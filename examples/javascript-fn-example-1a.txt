@@ -1,0 +1,13 @@
+[Function: hello] fn (i32, []const u8) void {
+  [Symbol(memory)]: DataView {
+    byteLength: 0,
+    byteOffset: 0,
+    buffer: ArrayBuffer {
+      [Uint8Contents]: <>,
+      byteLength: 0,
+      [Symbol(zig)]: [Object]
+    },
+    [Symbol(zig)]: { address: 140112035225640n, len: 0 }
+  }
+}
+number = 123, text = Hello world
