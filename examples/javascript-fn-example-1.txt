@@ -7,7 +7,6 @@
       byteLength: 0,
       [Symbol(zig)]: [Object]
     },
-    [Symbol(zig)]: { address: 140112035225640n, len: 0 }
+    [Symbol(zig)]: { address: 140473954349096n, len: 0 }
   }
 }
-number = 123, text = Hello world

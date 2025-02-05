@@ -245,3 +245,7 @@ call(({ allocator }) => {
   return new Avenger(fields, { allocator });
 });
 ```
+
+**NOTE:** The examples above all leak memory, as calls to `zigar.function.release()` were omitted
+for brevity sake. They are not meant to represent realistic usage scenarios. Passing a JavaScript
+function to the Zig side and calling immediately is almost never useful.
