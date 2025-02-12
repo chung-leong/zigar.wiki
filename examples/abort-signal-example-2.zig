@@ -1,7 +1,8 @@
 const std = @import("std");
 const zigar = @import("zigar");
 
-const allocator = zigar.mem.getDefaultAllocator();
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
 const Promise = zigar.function.PromiseOf(thread_ns.pointless);
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
