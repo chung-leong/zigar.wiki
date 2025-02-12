@@ -95,7 +95,7 @@ console.log(buffer.toString());
 ```
 ```
 hello world 1234
-free(): invalid next size (fast)
+corrupted size vs. prev_size
 Aborted (core dumped)
 ```
 

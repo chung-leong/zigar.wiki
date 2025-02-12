@@ -9,12 +9,12 @@
 
 **Struct fields:**
 
-* `ptr: *const volatile i32`{.zig}
+* `ptr: *const volatile i32`
 
 **Functions:**
 
-* `on(self: @This()) bool`{.zig}
-* `off(self: @This()) bool`{.zig}
+* `on(self: @This()) bool`
+* `off(self: @This()) bool`
 
 ## Generator(T)
 

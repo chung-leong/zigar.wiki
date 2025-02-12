@@ -45,7 +45,6 @@
   * [Special exports: __zigar](Special-exports-__zigar)
   * [Special module: zigar](Special-module-zigar)
     * [zigar.function](zigar.function)
-    * [zigar.mem](zigar.mem)
     * [zigar.thread](zigar.thread)
 * [Implementation details](Implementation-details)
   * [Build process](Build-process)

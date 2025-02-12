@@ -2,7 +2,8 @@ const std = @import("std");
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
-const allocator = zigar.mem.getDefaultAllocator();
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
 
 pub fn start(threads: usize) !void {
     try zigar.thread.use();
