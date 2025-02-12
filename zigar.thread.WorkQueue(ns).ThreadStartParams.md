@@ -1,0 +1,5 @@
+Tuple type holding arguments for `ns.onThreadStart()` when the function is present.
+`void` when it is not.
+
+Obtained from 
+[`std.meta.ArgsTuple`](https://ziglang.org/documentation/master/std/#std.meta.ArgsTuple).

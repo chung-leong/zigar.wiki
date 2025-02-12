@@ -9,40 +9,44 @@
 
 **Struct fields:**
 
-* `ptr: *const volatile i32`
+* `ptr`: `*const volatile i32`
 
 **Functions:**
 
-* `on(self: @This()) bool`
-* `off(self: @This()) bool`
+* [`on(self)`](zigar.AbortSignal.on(self))
+* [`off(self)`](zigar.AbortSignal.off(self))
 
 ## Generator(T)
 
 **Arguments:**
 
-* `T: type` - Payload type. Must be an [`optional`](Optional) type.
+* `T`: `type`  
+  Payload type. Must be an [`optional`](Optional) type.
 
 **Struct fields:**
 
-* `ptr: ?*anyopaque = null`
-* `callback: *const fn (?*anyopaque, T) void`
+* `ptr`: `?*anyopaque`  
+  Optional opaque pointer that gets passed to `callback`. Default to `null`.
+* `callback` `*const fn (?*anyopaque, T) void`  
+  Pointer to callback function that's called by `yield()`.
 
 **Constants:**
 
-* `payload = T`
+* `payload` = `T`
 
 **Functions:**
 
-* `init(ptr: ?*const anyopaque, cb: anytype) @This()`
-* `end(self: @This()) void`
-* `pipe(self: @This(), arg: anytype) void`
-* `yield(self: @This(), value: T) bool`
+* [`init(ptr, cb)`](zigar.function.Generator(T).init(ptr,-cb))
+* [`end(self)`](zigar.function.Generator(T).)
+* [`pipe(self, arg)`](zigar.function.Generator(T).)
+* [`yield(self, value)`](zigar.function.Generator(T).yield(self,-value))
 
 ## GeneratorOf(function)
 
 **Arguments:**
 
-* `function: anytype` - Payload type.
+* `function: anytype`  
+  A function or a function type. 
 
 ## Promise(T)
 

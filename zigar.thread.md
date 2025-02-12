@@ -1,23 +1,3 @@
-* [WorkQueue](WorkQueuens)
-* [end](end)
-* [use](use)
-
-## WorkQueue(ns)
-
-**Arguments:**
-
-* `ns: type`
-
-**
-
-## end()
-
-**Return value:**
-
-`void`
-
-## use()
-
-**Return value:**
-
-`error{UnableToUseThread}!void`{.zig}
+* [WorkQueue](zigar.thread.WorkQueue(ns).md)
+* [end](zigar.thread.end().md)
+* [use](zigar.thread.use().md)
