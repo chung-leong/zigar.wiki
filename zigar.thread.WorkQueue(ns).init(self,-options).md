@@ -61,4 +61,4 @@ number = 1234, string = Rats live on no evil star
 
 **Return value:**
 
-* `error{ OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 
+`error{ OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 

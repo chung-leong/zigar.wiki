@@ -62,4 +62,4 @@ number = 1234, string = Rats live on no evil star
 
 **Return value:**
 
-* `void` 
+`void` 
