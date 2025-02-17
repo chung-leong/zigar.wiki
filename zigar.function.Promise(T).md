@@ -1,7 +1,7 @@
 Define a [promise type](Promise) that will act as an interface to a JavaScript promise object. 
 Typically, `T` is going to be an [Error union](Error-union). When `resolve()` is called with a 
-value, then the promise will be fulfilled with that value on the JavaScript. When the function 
-is given an error instead, then a rejection occurs.
+value, then the promise will be fulfilled with that value on the JavaScript side. When the 
+function is given an error instead, then a rejection occurs.
 
 **Usage**
 
@@ -25,3 +25,6 @@ is given an error instead, then a rejection occurs.
 * [`init(ptr, cb)`](zigar.function.Promise(T).init(ptr,-cb))
 * [`partition(self, allocator, count)`](zigar.function.Promise(T).partition(self,-allocator,-count))
 * [`resolve(self, value)`](zigar.function.Promise(T).resolve(self,-value))
+
+---
+[Promise](Promise)

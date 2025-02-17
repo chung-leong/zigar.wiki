@@ -1,3 +1,8 @@
+Define a [generator type](Generator) that will act as an interface to a JavaScript 
+async generator object. When `yield()` is called with a value, the generate returns a 
+value on the JavaScript side. When the function is given an error instead, then the 
+generator throws.
+
 **Arguments:**
 
 * `T`: `type`  
@@ -17,6 +22,9 @@
 **Functions:**
 
 * [`init(ptr, cb)`](zigar.function.Generator(T).init(ptr,-cb))
-* [`end(self)`](zigar.function.Generator(T).)
-* [`pipe(self, arg)`](zigar.function.Generator(T).)
+* [`end(self)`](zigar.function.Generator(T).end(self))
+* [`pipe(self, iterator)`](zigar.function.Generator(T).pipe(self,-iterator))
 * [`yield(self, value)`](zigar.function.Generator(T).yield(self,-value))
+
+---
+[Generator](Generator)

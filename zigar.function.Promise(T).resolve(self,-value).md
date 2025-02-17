@@ -23,7 +23,11 @@ console.log(text.string);
 Hello world
 ```
 
-**Arguments**
+**Arguments:**
 
 * `self`: [`@This()`](zigar.function.Promise(T))
 * `value`: `T`
+
+**Return value:**
+
+`void`

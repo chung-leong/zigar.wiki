@@ -1,13 +1,14 @@
 Define a [promise type](Promise) compatible with `function`. If the function has an argument that 
 is a `Promise`, that particular promise type is returned. Otherwise a promise of the its return 
-value is returned (i.e. `Promise(@typeInfo(@TypeOf(function)).@fn.return_type.?)`).
+value is returned.
 
-**Usage**
+**Example:**
 
 ```zig
+const std = @import("std");
 const zigar = @import("zigar");
 
-fn test1() !i32 {
+fn test1() anyerror!i32 {
     return 1234;
 }
 
@@ -15,23 +16,10 @@ fn test2(promise: zigar.function.Promise(bool)) void {
     promise.resolve(true);
 }
 
-pub fn returnI32(promise: zigar.function.PromiseOf(test1)) void {
-    promise.resolve(test1());    
+comptime {
+    std.debug.assert(zigar.function.PromiseOf(test1) == zigar.function.Promise(anyerror!i32));
+    std.debug.assert(zigar.function.PromiseOf(test2) == zigar.function.Promise(bool));
 }
-
-pub fn returnBool(promise: zigar.function.PromiseOf(test2)) void {
-    test2(promise);    
-}
-```
-```js
-import { returnI32, returnBool } from './promise-example-7.zig';
-
-console.log(await returnI32());
-console.log(await returnBool());
-```
-```
-1234
-true
 ```
 
 **Arguments:**

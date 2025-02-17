@@ -1,6 +1,7 @@
+const std = @import("std");
 const zigar = @import("zigar");
 
-fn test1() !i32 {
+fn test1() anyerror!i32 {
     return 1234;
 }
 
@@ -8,10 +9,7 @@ fn test2(promise: zigar.function.Promise(bool)) void {
     promise.resolve(true);
 }
 
-pub fn returnI32(promise: zigar.function.PromiseOf(test1)) void {
-    promise.resolve(test1());
-}
-
-pub fn returnBool(promise: zigar.function.PromiseOf(test2)) void {
-    test2(promise);
+comptime {
+    std.debug.assert(zigar.function.PromiseOf(test1) == zigar.function.Promise(anyerror!i32));
+    std.debug.assert(zigar.function.PromiseOf(test2) == zigar.function.Promise(bool));
 }

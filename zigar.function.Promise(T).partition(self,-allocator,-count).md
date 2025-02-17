@@ -49,7 +49,7 @@ try {
 Salt in coffee
 ```
 
-**Arguments**
+**Arguments:**
 
 * `self`: [`@This()`](zigar.function.Promise(T))
 * `allocator`: [`std.mem.Allocator`](https://ziglang.org/documentation/0.14.0/std/#std.mem.Allocator)  
@@ -57,3 +57,7 @@ Salt in coffee
 * `count`: `usize`  
   The number of times the new promise object's `resolve()` method needs to be called before the 
   original promise is fulfilled.
+
+**Return value:**
+
+* `error{OutOfMemory}|Promise(T)`

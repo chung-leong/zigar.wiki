@@ -30,10 +30,10 @@ pub fn call(cb: *const fn (Promise) void) !void {
 ```js
 import { call } from './promise-example-8.zig';
 
-call(async () => 'Eat my shorts');
+call(async () => 'Eat my shorts!');
 ```
 ```
-Bart: Eat my shorts
+Bart: Eat my shorts!
 ```
 
 **Arguments:**
@@ -46,3 +46,7 @@ Bart: Eat my shorts
   A function or a pointer to one that accepts a pointer as the first argument and `T` as the 
   second. For convenience sake the first argument can be any single pointer. It does not need to be
   `?*anyopaque`. Any pointer, optional or not, will do.
+
+**Return value:**
+
+`Promise(T)`
