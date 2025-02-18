@@ -50,6 +50,8 @@
   * [Build process](Build-process)
   * [Zig data structures in JavaScript](Zig-data-structures-in-javascript)
   * [Data transfer between memory spaces](Data-transfer-between-memory-spaces)
+  * [Multithreading](Multithreading)
+    * [Patching WebAssembly thread implementation](Patching-WebAssembly-thread-implementation)
   * [Limitations](Limitations)
 * [Compatibility](Compatibility)
 * [Troubleshooting](Troubleshooting)
