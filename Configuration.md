@@ -69,26 +69,31 @@ to camelCase ones, are recognized.
 
 ## Options for node-zigar, bun-zigar, zigar-loader, and rollup-plugin-zigar
 
-* [`optimize`](Option:-optimize)
-* [`omitFunctions`](Option:-omitFunctions)
-* [`omitVariables`](Option:-omitVariables)
-* [`useLibc`](Option:-useLibc)
-* [`zigPath`](Option:-zigPath)
-* [`zigArgs`](Option:-zigArgs)
 * [`buildDir`](Option:-buildDir)
 * [`buildDirSize`](Option:-buildDirSize)
 * [`clean`](Option:-clean)
+* [`evalBranchQuota`](Option:-evalBranchQuota)
+* [`multithreaded`](Option:-multithreaded)
+* [`omitFunctions`](Option:-omitFunctions)
+* [`omitVariables`](Option:-omitVariables)
+* [`optimize`](Option:-optimize)
+* [`useLibc`](Option:-useLibc)
+* [`zigArgs`](Option:-zigArgs)
+* [`zigPath`](Option:-zigPath)
 
 ## Additional options for node-zigar and bun-zigar
 
 * [`cacheDir`](Option:-cacheDir)
+* [`quiet`](Option:-quiet)
 * [`sourceFiles`](Option:-sourceFiles)
 * [`targets`](Option:-targets)
 
 ## Additional options for zigar-loader and rollup-plugin-zigar
 
-* [`topLevelAwait`](Option:-topLevelAwait)
 * [`embedWASM`](Option:-embedWASM)
-* [`stripWASM`](Option:-stripWASM)
 * [`keepNames`](Option:-keepNames)
+* [`maxMemory`](Option:-maxMemory)
 * [`nodeCompat`](Option:-nodeCompat)
+* [`stackSize`](Option:-stackSize)
+* [`stripWASM`](Option:-stripWASM)
+* [`topLevelAwait`](Option:-topLevelAwait)
