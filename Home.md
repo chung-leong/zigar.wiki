@@ -50,7 +50,7 @@
   * [Build process](Build-process)
   * [Multithreading](Multithreading)
     * [Patching WebAssembly thread implementation](Patching-WebAssembly-thread-implementation)
-  * [Memory in a hybrid JavaScript-Zig app](Memory-in-a-hybrid-JavaScript-Zig-app)
+  * [Cross-langauge memory access](Cross-langauge-memory-access)
   * [Zig data structures in JavaScript](Zig-data-structures-in-javascript)
   * [Limitations](Limitations)
 * [Compatibility](Compatibility)
