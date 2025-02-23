@@ -33,8 +33,7 @@ pub fn shutdown() !void {
 }
 
 pub fn hello(name: []const u8, promise: zigar.function.PromiseOf(ns.hello)) !void {
-    const name_copy = try allocator.dupe(u8, name);
-    try work_queue.push(ns.hello, .{name_copy}, promise);
+    try work_queue.push(ns.hello, .{name}, promise);
 }
 
 pub fn world(promise: zigar.function.PromiseOf(ns.world)) !void {
@@ -43,7 +42,6 @@ pub fn world(promise: zigar.function.PromiseOf(ns.world)) !void {
 
 const ns = struct {
     pub fn hello(name: []const u8) void {
-        defer allocator.free(name);
         std.debug.print("Hello, {s}!\n", .{name});
     }
 

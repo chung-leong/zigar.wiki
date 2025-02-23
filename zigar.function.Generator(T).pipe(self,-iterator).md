@@ -20,19 +20,15 @@ pub fn stop() void {
 }
 
 pub fn splitSequence(text: []const u8, delimiter: []const u8, generator: Generator) !void {
-    const text_copy = try allocator.dupe(u8, text);
-    const delimiter_copy = try allocator.dupe(u8, delimiter);
     const thread = try std.Thread.spawn(.{}, generateSequence, .{
-        text_copy,
-        delimiter_copy,
+        text,
+        delimiter,
         generator,
     });
     thread.detach();
 }
 
 fn generateSequence(text: []const u8, delimiter: []const u8, generator: Generator) void {
-    defer allocator.free(text);
-    defer allocator.free(delimiter);
     const iter = std.mem.splitSequence(u8, text, delimiter);
     generator.pipe(iter);
 }

@@ -21,13 +21,11 @@ pub fn stop() void {
 const Generator = zigar.function.GeneratorOf(thread_ns.scanDir);
 
 pub fn scanDir(path: []const u8, generator: Generator) !void {
-    const path_copy = try allocator.dupe(u8, path);
-    try work_queue.push(thread_ns.scanDir, .{path_copy}, generator);
+    try work_queue.push(thread_ns.scanDir, .{path}, generator);
 }
 
 const thread_ns = struct {
     pub fn scanDir(path: []const u8) !std.fs.Dir.Iterator {
-        defer allocator.free(path);
         const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
         return dir.iterate();
     }
