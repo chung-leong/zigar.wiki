@@ -1,0 +1,3 @@
+alignment = 8
+Arnold Schwarzenegger is 77 years' old
+Arnold Schwarzenegger is 37 years' old

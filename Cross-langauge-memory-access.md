@@ -78,3 +78,70 @@ print(actor);
 Arnold Schwarzenegger is 77 years' old
 Arnold Schwarzenegger is 37 years' old
 ```
+
+Native code is capable of directly modifying the bytes in the `ArrayBuffer`. On the other hand 
+WebAssembly code has no access to JavaScript memory. When a function call occurs, arguments are 
+copied into WebAssembly memory and copied back afterward (when modifications are possible).
+
+Copying can also occur during native code execution when a misaligned pointer is encountered. The 
+example above still works when the object’s position in memory is off by one byte thanks to this
+correction mechanism:
+
+```js
+import { __zigar, Actor, print, deage } from './memory-example-1.zig';
+
+console.log(`alignment = ${__zigar.alignOf(Actor)}`);
+const size = __zigar.sizeOf(Actor);
+const buffer = new ArrayBuffer(size + 1);
+const dv = new DataView(buffer, 1);
+const actor = Actor(dv);
+actor.$ = {
+  name: 'Arnold Schwarzenegger',
+  age: 77,
+};
+
+print(actor);
+deage(actor, 40);
+print(actor);
+```
+```
+alignment = 8
+Arnold Schwarzenegger is 77 years' old
+Arnold Schwarzenegger is 37 years' old
+```
+
+Pointers passed to a function can be assumed to be valid only during the call. Afterward, the 
+memory they referred to could be freed by JavaScript’s garbage collector. If the function 
+accepts a [`Promise`](Promise) or [`Generator`](Generator) as an argument, then the lifetime of 
+pointers is extended until the promise is resolved or the generator is stopped. Consider the 
+following:
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+pub fn print(text: []const u8, promise: zigar.function.Promise(void)) !void {
+    try zigar.thread.use();
+    const thread = try std.Thread.spawn(.{}, output, .{ text, promise });
+    thread.detach();
+    // text will survive beyound this point
+}
+
+fn output(text: []const u8, promise: zigar.function.Promise(void)) void {
+    std.debug.print("{s}\n", .{text});
+    promise.resolve({});
+    // text can now be gc'ed
+    zigar.thread.end();
+}
+```
+```js
+import { print } from './memory-example-2.zig';
+
+await print('Hello world');
+```
+```
+Hello world
+```
+
+If `promise` were not present, there would be non-zero chance that `text` could be 
+garbage-collected before the new thread get around to it.
