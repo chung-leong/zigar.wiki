@@ -143,5 +143,175 @@ await print('Hello world');
 Hello world
 ```
 
-If `promise` were not present, there would be non-zero chance that `text` could be 
+If `promise` were not present, there would be a non-zero chance that `text` could be
 garbage-collected before the new thread get around to it.
+
+## Returning values to JavaScript from Zig
+
+When a Zig function returns a primitive like `bool` or `i32`, it becomes the corresponding
+primitive on the JavaScript side:
+
+```zig
+pub fn returnBool() bool {
+    return true;
+}
+
+pub fn returnInt() i32 {
+    return 123;
+}
+```
+```js
+import { returnBool, returnInt } from './memory-example-3.zig';
+
+console.log(typeof returnBool());
+console.log(typeof returnInt());
+```
+```
+boolean
+number
+```
+
+When the function returns a `struct`, it’s a Zig data object:
+
+```zig
+pub fn returnStruct() struct {
+    int: i32,
+    float: f64,
+} {
+    return .{ .int = 123, .float = 3.14 };
+}
+```
+```js
+import { returnStruct } from './memory-example-4.zig';
+
+console.log(returnStruct());
+console.log(returnStruct().valueOf());
+```
+```
+S0 {
+  [Symbol(memory)]: DataView {
+    byteLength: 16,
+    byteOffset: 0,
+    buffer: ArrayBuffer {
+      [Uint8Contents]: <1f 85 eb 51 b8 1e 09 40 7b 00 00 00 00 00 00 00>,
+      byteLength: 16
+    }
+  }
+}
+{ int: 123, float: 3.14 }
+```
+
+This object sits in JavaScript memory.
+
+What happens when a function returns a pointer? 
+
+```zig
+pub fn returnString() []const u8 {
+    return "Hello world";
+}
+```
+```
+import { returnString } from './memory-example-5.zig';
+
+console.log(returnString().string);
+console.log(returnString().dataView);
+```
+```
+Hello world
+DataView {
+  byteLength: 11,
+  byteOffset: 0,
+  buffer: ArrayBuffer {
+    [Uint8Contents]: <48 65 6c 6c 6f 20 77 6f 72 6c 64>,
+    byteLength: 11,
+    [Symbol(zig)]: { address: 140352294253853n, len: 11 }
+  },
+  [Symbol(zig)]: { address: 140352294253853n, len: 11 }
+}
+```
+
+The slice pointer itself is in JavaScript memory. But what memory is it pointing to? Where is 
+"Hello world!" stored? The answer is the `.rodata` section of our shared library, a memory region
+carved out by the compiler to store constants. We can confirm this by attempting to modify this
+memory:
+
+```js
+import { returnString } from './memory-example-5.zig';
+
+const { typedArray } = returnString();
+typedArray[0] = 123;
+```
+```
+Segmentation fault (core dumped)
+```
+
+Yup, it’s read-only.
+
+A pointer to a `var` would point to memory in the `.data` section instead:
+
+```zig
+const std = @import("std");
+
+var string = [_]u8{ 'H', 'e', 'l', 'l', 'o' };
+
+pub fn returnString() []const u8 {
+    return &string;
+}
+
+pub fn print() void {
+    std.debug.print("{s}\n", .{&string});
+}
+```
+```js
+import { print, returnString } from './memory-example-6.zig';
+
+print();
+const { typedArray } = returnString();
+typedArray[0] = 123;
+print();
+```
+```
+Hello
+{ello
+```
+
+Heap memory can be allocated from an [`Allocator`](Allocator) and returned to the 
+JavaScript side:
+
+```zig
+const std = @import("std");
+
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
+
+pub fn returnString() ![]const u8 {
+    return allocator.dupe(u8, "Hello world");
+}
+
+pub fn freeString(str: []const u8) void {
+    allocator.free(str);
+}
+```
+```
+import { returnString, freeString } from './memory-example-7.zig';
+
+const s = returnString();
+console.log(s.string);
+freeString(s);
+```
+```
+Hello world
+```
+
+This memory needs to be manually freed latter. Attempts to use pointer again would lead to a crash:
+
+```
+import { returnString, freeString } from './memory-example-7.zig';
+
+const s = returnString();
+freeString(s);
+console.log(s.string);
+```
+```
+Segmentation fault (core dumped)
+```
