@@ -5,7 +5,7 @@ DataView {
   buffer: ArrayBuffer {
     [Uint8Contents]: <48 65 6c 6c 6f 20 77 6f 72 6c 64>,
     byteLength: 11,
-    [Symbol(zig)]: { address: 139651806920704n, len: 11 }
+    [Symbol(zig)]: { address: 140390405111808n, len: 11 }
   },
-  [Symbol(zig)]: { address: 139651806920704n, len: 11 }
+  [Symbol(zig)]: { address: 140390405111808n, len: 11 }
 }

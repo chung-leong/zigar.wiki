@@ -1,0 +1,11 @@
+{ x: 1.5, y: 2.5 }
+DataView {
+  byteLength: 8,
+  byteOffset: 0,
+  buffer: ArrayBuffer {
+    [Uint8Contents]: <00 00 c0 3f 00 00 20 40>,
+    byteLength: 8,
+    [Symbol(zig)]: { address: 140736111398768n, len: 8 }
+  },
+  [Symbol(zig)]: { address: 140736111398768n, len: 8 }
+}

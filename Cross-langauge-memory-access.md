@@ -297,13 +297,26 @@ import { returnString, freeString } from './memory-example-7.zig';
 
 const s = returnString();
 console.log(s.string);
+console.log(s.dataView);
 freeString(s);
 ```
 ```
 Hello world
+DataView {
+  byteLength: 11,
+  byteOffset: 0,
+  buffer: ArrayBuffer {
+    [Uint8Contents]: <48 65 6c 6c 6f 20 77 6f 72 6c 64>,
+    byteLength: 11,
+    [Symbol(zig)]: { address: 140390405111808n, len: 11 }
+  },
+  [Symbol(zig)]: { address: 140390405111808n, len: 11 }
+}
 ```
 
-This memory needs to be manually freed latter. Attempts to use pointer again would lead to a crash:
+The `Symbol(zig)` field attached to both the `DataView` and `ArrayBuffer` object tells you that 
+they're referencing Zig memory. This memory needs to be manually freed. Afterward, an attempt to 
+use pointer again would lead to a crash:
 
 ```
 import { returnString, freeString } from './memory-example-7.zig';
@@ -315,3 +328,172 @@ console.log(s.string);
 ```
 Segmentation fault (core dumped)
 ```
+
+An `Allocator` recevied from JavaScript allocates JavaScript memory:
+
+```zig
+const std = @import("std");
+
+pub fn returnString(allocator: std.mem.Allocator) ![]const u8 {
+    return allocator.dupe(u8, "Hello world!");
+}
+```
+```js
+import { returnString } from './memory-example-8.zig';
+
+const s = returnString();
+console.log(s.string);
+console.log(s.dataView);
+```
+```
+Hello world!
+DataView {
+  byteLength: 12,
+  byteOffset: 0,
+  buffer: ArrayBuffer {
+    [Uint8Contents]: <48 65 6c 6c 6f 20 77 6f 72 6c 64 21>,
+    byteLength: 12
+  }
+}
+```
+
+Note the absence of a `Symbol(zig)` field here. This is JavaScript memory and it'll automatically
+get garbage collected.
+
+Generally, you should return JavaScript memory to JavaScript when it's meant to be consumed there.
+Only return pointers to Zig memory when they're expected to be used later by Zig code.
+
+## Passing arguments to JavaScript from Zig
+
+When Zig passes primitives like `bool` or `i32` to a JavaScript function, they become the 
+corresponding primitives on the JavaScript side:
+
+```zig
+pub fn call(cb: *const fn (bool, i32) void) void {
+    cb(false, 1234);
+}
+```
+```js
+import { call } from './memory-example-9.zig';
+
+call((arg1, arg2) => {
+  console.log(typeof arg1);
+  console.log(typeof arg2);
+});
+```
+```
+boolean
+number
+```
+
+When an argument is a `struct`, it becomes a Zig data object in JavaScript memory:
+
+```zig
+const Point = struct {
+    x: f32,
+    y: f32,
+};
+
+pub fn call(cb: *const fn (Point) void) void {
+    cb(.{ .x = 1.5, .y = 2.5 });
+}
+```
+```
+import { call } from './memory-example-10.zig';
+
+call((point) => {
+  console.log(point.valueOf());
+  console.log(point.dataView);
+});
+```
+```
+{ x: 1.5, y: 2.5 }
+DataView {
+  byteLength: 8,
+  byteOffset: 0,
+  buffer: ArrayBuffer {
+    [Uint8Contents]: <00 00 c0 3f 00 00 20 40>,
+    byteLength: 8
+  }
+}
+```
+
+Pointer arguments can potentially point to anything. Special care should be taken with pointers 
+that reference stack variables, as in the following example:
+
+```zig
+const Point = struct {
+    x: f32,
+    y: f32,
+};
+
+pub fn call(cb: *const fn (*Point) void) void {
+    var point: Point = .{ .x = 1.5, .y = 2.5 };
+    cb(&point);
+}
+```
+```js
+import { call } from './memory-example-11.zig';
+
+call((ptr) => {
+  const point = ptr['*'];
+  console.log(point.valueOf());
+  console.log(point.dataView);
+});
+```
+```
+{ x: 1.5, y: 2.5 }
+DataView {
+  byteLength: 8,
+  byteOffset: 0,
+  buffer: ArrayBuffer {
+    [Uint8Contents]: <00 00 c0 3f 00 00 20 40>,
+    byteLength: 8,
+    [Symbol(zig)]: { address: 140736111398768n, len: 8 }
+  },
+  [Symbol(zig)]: { address: 140736111398768n, len: 8 }
+}
+```
+
+Stack variables are only valid within the function that contains them. This is not a problem in
+the above example, as the JavaScript function runs within the scope of the Zig function. It becomes
+a problem when a [`Promise`](Promise) is used:
+
+```zig
+const zigar = @import("zigar");
+
+const Point = struct {
+    x: f32,
+    y: f32,
+};
+const Promise = zigar.function.Promise(void);
+
+pub fn call(cb: *const fn (*Point, Promise) void) void {
+    var point: Point = .{ .x = 1.5, .y = 2.5 };
+    cb(&point, Promise.init(null, callback));
+}
+
+pub fn callback(_: *anyopaque, _: void) void {}
+```
+```js
+import { call } from './memory-example-12.zig';
+
+call(async (ptr) => {
+  const point = ptr['*'];
+  console.log(point.valueOf());
+  await Promise.resolve();
+  console.log(point.valueOf());
+});
+```
+```
+{ x: 1.5, y: 2.5 }
+{ x: 0, y: 0 }
+```
+
+The first `await` statement is where the synchronous portion of the JavaScript ends. That's 
+when the caller receive a `Promise` object. On the Zig side, `call()` will exit at this point,
+causing its `point` variable to be overwritten. When the JavaScript function looks at that 
+memory again, it'll find garbage data.
+
+The same problem affects [`Generator`](Generator) as well.
+
