@@ -1,0 +1,1 @@
+point = memory-example-14.Point{ .x = 1.5e0, .y = 2e0 }

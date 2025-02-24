@@ -497,3 +497,126 @@ memory again, it'll find garbage data.
 
 The same problem affects [`Generator`](Generator) as well.
 
+## Returning values to Zig from JavaScript
+
+As usual, primitives like `bool` and `i32` behave as you'd expect:
+
+```zig
+const std = @import("std");
+
+pub fn getBool(cb: *const fn () bool) void {
+    std.debug.print("bool = {}\n", .{cb()});
+}
+
+pub fn getInt(cb: *const fn () i32) void {
+    std.debug.print("int = {}\n", .{cb()});
+}
+```
+```js
+import { getBool, getInt } from './memory-example-13.zig';
+
+getBool(_ => false);
+getInt(_ => 1234);
+```
+```
+bool = false
+int = 1234
+```
+
+Simple `struct`s also do not require special consideration:
+
+```zig
+const std = @import("std");
+
+const Point = struct {
+    x: f32,
+    y: f32,
+};
+
+pub fn getPoint(cb: *const fn () Point) void {
+    std.debug.print("point = {}\n", .{cb()});
+}
+```
+```js
+import { getPoint } from './memory-example-14.zig';
+
+getPoint(_ => ({ x: 1.5, y: 2.0 }));
+```
+```
+point = memory-example-14.Point{ .x = 1.5e0, .y = 2e0 }
+```
+
+When you return variable-length values like strings that require new memory, that's when you need 
+to think about where that memory is coming from. Per Zig's convention, new memory needed by a 
+function comes from a caller-supplied allocator:
+
+```zig
+const std = @import("std");
+
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
+
+const Player = struct {
+    first_name: []const u8,
+    last_name: []const u8,
+};
+
+pub fn getPlayer(cb: *const fn (std.mem.Allocator) Player) void {
+    const player = cb(allocator);
+    defer allocator.free(player.first_name);
+    defer allocator.free(player.last_name);
+    std.debug.print("first_name = {s}\n", .{player.first_name});
+    std.debug.print("last_name = {s}\n", .{player.last_name});
+}
+```
+```js
+import { getPlayer } from './memory-example-15.zig';
+
+getPlayer(_ => ({ 
+    first_name: 'José',
+    last_name: 'Canseco'
+}));
+```
+```
+first_name = José
+last_name = Canseco
+```
+
+Here, heap memory is returned. With the help of a
+[`StackFallbackAllocator`](https://ziglang.org/documentation/master/std/#std.heap.StackFallbackAllocator)
+you can make JavaScript write into the stack instead:
+
+```zig
+const std = @import("std");
+
+var gpa = std.heap.DebugAllocator(.{}).init;
+
+const Player = struct {
+    first_name: []const u8,
+    last_name: []const u8,
+};
+
+pub fn getPlayer(cb: *const fn (std.mem.Allocator) Player) void {
+    var sfb = std.heap.stackFallback(1024, gpa.allocator());
+    const allocator = sfb.get();
+    const player = cb(allocator);
+    defer allocator.free(player.first_name);
+    defer allocator.free(player.last_name);
+    std.debug.print("first_name = {s}\n", .{player.first_name});
+    std.debug.print("last_name = {s}\n", .{player.last_name});
+    std.debug.print("buffer = {s}\n", .{sfb.buffer[0..12]});
+}
+```
+```js
+import { getPlayer } from './memory-example-16.zig';
+
+getPlayer(_ => ({ 
+    first_name: 'Rickey',
+    last_name: 'Henderson'
+}));
+```
+```
+first_name = Rickey
+last_name = Henderson
+buffer = RickeyHender
+```
