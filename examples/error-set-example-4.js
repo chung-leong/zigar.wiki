@@ -1,7 +1,7 @@
 import { fail } from './error-set-example-4.zig';
 
 try {
-  fail();
+    fail();
 } catch (err) {
-  console.log(err.message);
+    console.log(err.message);
 }

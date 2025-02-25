@@ -6,8 +6,8 @@ const buffer = new ArrayBuffer(size + 1);
 const dv = new DataView(buffer, 1);
 const actor = Actor(dv);
 actor.$ = {
-  name: 'Arnold Schwarzenegger',
-  age: 77,
+    name: 'Arnold Schwarzenegger',
+    age: 77,
 };
 
 print(actor);
