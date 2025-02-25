@@ -37,12 +37,12 @@ fn generateSequence(text: []const u8, delimiter: []const u8, generator: Generato
 import { splitSequence, start, stop } from './generator-example-4.zig';
 
 try {
-  start();
-  for await (const s of splitSequence('hello||world||123||chicken', '||')) {
-    console.log(s.string);
-  }
+    start();
+    for await (const s of splitSequence('hello||world||123||chicken', '||')) {
+        console.log(s.string);
+    }
 } finally {
-  stop();
+    stop();
 }
 ```
 ```

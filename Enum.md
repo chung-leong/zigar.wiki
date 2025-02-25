@@ -33,9 +33,9 @@ import { print } from './enum-example-1.zig';
 print('dog');
 print(1);
 try {
-  print('dingo');
+    print('dingo');
 } catch (err) {
-  console.log(err.message);
+    console.log(err.message);
 }
 ```
 ```

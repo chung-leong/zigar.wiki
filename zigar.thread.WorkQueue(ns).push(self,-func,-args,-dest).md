@@ -53,14 +53,14 @@ import { getOneNumber, getMultipleNumbers, startup, shutdown } from './work-queu
 
 startup();
 try {
-  const number = await getOneNumber();
-  console.log(`One number: ${number}`);
-  console.log(`Multiple numbers:`);
-  for await (const number of getMultipleNumbers()) {
-    console.log(number);
-  }
+    const number = await getOneNumber();
+    console.log(`One number: ${number}`);
+    console.log(`Multiple numbers:`);
+    for await (const number of getMultipleNumbers()) {
+        console.log(number);
+    }
 } finally {
-  shutdown();
+    shutdown();
 }
 ```
 ```

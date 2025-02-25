@@ -28,10 +28,10 @@ pub fn fail(reason: u32) !bool {
 import { FileOpenError, fail } from './error-set-example-1.zig';
 
 try {
-  fail(2);
+    fail(2);
 } catch (err) {
-  console.log(err.message);
-  console.log(err === FileOpenError.out_of_memory);
+    console.log(err.message);
+    console.log(err === FileOpenError.out_of_memory);
 }
 ```
 ```
@@ -62,11 +62,11 @@ Use the `in` operator to check whether an error is in an error set instead:
 import { AllocationError, fail } from './error-set-example-1.zig';
 
 for (let i = 1; i <= 3; i++) {
-  try {
-    fail(i);
-  } catch (err) {
-    console.log(`${err.message}: ${err in AllocationError}`);
-  }
+    try {
+        fail(i);
+    } catch (err) {
+        console.log(`${err.message}: ${err in AllocationError}`);
+    }
 }
 ```
 ```
@@ -147,9 +147,9 @@ applications:
 import { fail } from './error-set-example-1.zig';
 
 try {
-  fail(3);
+    fail(3);
 } catch (err) {
-  console.log(JSON.stringify(err));
+    console.log(JSON.stringify(err));
 }
 ```
 ```
@@ -192,7 +192,7 @@ pub const AnyError = anyerror;
 import { AnyError } from './error-set-example-2.zig';
 
 for (const [ name, err ] of AnyError) {
-  console.log(err.message);
+    console.log(err.message);
 }
 ```
 ```
@@ -220,9 +220,9 @@ pub fn fail() anyerror!bool {
 import { fail } from './error-set-example-3.zig';
 
 try {
-  fail();
+    fail();
 } catch (err) {
-  console.log(err.message);
+    console.log(err.message);
 }
 ```
 ```
@@ -243,9 +243,9 @@ pub fn fail() !bool {
 import { fail } from './error-set-example-4.zig';
 
 try {
-  fail();
+    fail();
 } catch (err) {
-  console.log(err.message);
+    console.log(err.message);
 }
 ```
 ```

@@ -96,8 +96,8 @@ const buffer = new ArrayBuffer(size + 1);
 const dv = new DataView(buffer, 1);
 const actor = Actor(dv);
 actor.$ = {
-  name: 'Arnold Schwarzenegger',
-  age: 77,
+    name: 'Arnold Schwarzenegger',
+    age: 77,
 };
 
 print(actor);
@@ -377,8 +377,8 @@ pub fn call(cb: *const fn (bool, i32) void) void {
 import { call } from './memory-example-9.zig';
 
 call((arg1, arg2) => {
-  console.log(typeof arg1);
-  console.log(typeof arg2);
+    console.log(typeof arg1);
+    console.log(typeof arg2);
 });
 ```
 ```
@@ -436,9 +436,9 @@ pub fn call(cb: *const fn (*Point) void) void {
 import { call } from './memory-example-11.zig';
 
 call((ptr) => {
-  const point = ptr['*'];
-  console.log(point.valueOf());
-  console.log(point.dataView);
+    const point = ptr['*'];
+    console.log(point.valueOf());
+    console.log(point.dataView);
 });
 ```
 ```
@@ -479,10 +479,10 @@ pub fn callback(_: *anyopaque, _: void) void {}
 import { call } from './memory-example-12.zig';
 
 call(async (ptr) => {
-  const point = ptr['*'];
-  console.log(point.valueOf());
-  await Promise.resolve();
-  console.log(point.valueOf());
+    const point = ptr['*'];
+    console.log(point.valueOf());
+    await Promise.resolve();
+    console.log(point.valueOf());
 });
 ```
 ```

@@ -105,11 +105,11 @@ not backed by an `ArrayBuffer`. A return value of `DataView` or `Uint8Array` wou
 import { call } from './allocator-example-3.zig';
 
 call(() => {
-  const dv = new DataView(new ArrayBuffer(5));
-  for (const [ index, c ] of [ ...'Hello'].entries()) {
-    dv.setUint8(index, c.charCodeAt(0));
-  }
-  return dv;
+    const dv = new DataView(new ArrayBuffer(5));
+    for (const [ index, c ] of [ ...'Hello'].entries()) {
+        dv.setUint8(index, c.charCodeAt(0));
+    }
+    return dv;
 });
 ```
 ```
@@ -127,11 +127,11 @@ A manual request to duplicate the memory is necessary here:
 import { call } from './allocator-example-3.zig';
 
 call(({ allocator }) => {
-  const dv = new DataView(new ArrayBuffer(5));
-  for (const [ index, c ] of [ ...'Hello'].entries()) {
-    dv.setUint8(index, c.charCodeAt(0));
-  }
-  return allocator.dupe(dv);
+    const dv = new DataView(new ArrayBuffer(5));
+    for (const [ index, c ] of [ ...'Hello'].entries()) {
+        dv.setUint8(index, c.charCodeAt(0));
+    }
+    return allocator.dupe(dv);
 });
 ```
 ```
@@ -144,11 +144,11 @@ A better approach is to use Zig memory from the allocator in the first place:
 import { call } from './allocator-example-3.zig';
 
 call(({ allocator }) => {
-  const dv = allocator.alloc(5);
-  for (const [ index, c ] of [ ...'Hello'].entries()) {
-    dv.setUint8(index, c.charCodeAt(0));
-  }
-  return dv;
+    const dv = allocator.alloc(5);
+    for (const [ index, c ] of [ ...'Hello'].entries()) {
+        dv.setUint8(index, c.charCodeAt(0));
+    }
+    return dv;
 });
 ```
 
@@ -237,12 +237,12 @@ The following code performs the same action as above more explicitly:
 import { call, Avenger } from './allocator-example-5.zig';
 
 call(({ allocator }) => {
-  const fields = {
-    real_name: 'Tony Stark',
-    superhero_name: 'Ironman',
-    age: 53,
-  };
-  return new Avenger(fields, { allocator });
+    const fields = {
+        real_name: 'Tony Stark',
+        superhero_name: 'Ironman',
+        age: 53,
+    };
+    return new Avenger(fields, { allocator });
 });
 ```
 

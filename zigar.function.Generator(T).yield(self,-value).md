@@ -34,14 +34,14 @@ fn generateStrings(a: std.mem.Allocator, generator: Generator) void {
 import { getStrings, start, stop } from './generator-example-2.zig';
 
 try {
-  start();
-  for await (const s of getStrings()) {
-    console.log(s.string);
-    break;
-  }
+    start();
+    for await (const s of getStrings()) {
+        console.log(s.string);
+        break;
+    }
 } finally {
-  console.log('finally');
-  stop();
+    console.log('finally');
+    stop();
 }
 ```
 ```
