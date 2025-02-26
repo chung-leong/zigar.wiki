@@ -7,5 +7,5 @@ try {
         console.log(`${file.name.string} (${file.kind})`);
     }
 } finally {
-    stop();
+    await stop();
 }

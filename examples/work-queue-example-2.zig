@@ -14,8 +14,8 @@ pub fn startup(num_threads: usize) !void {
     });
 }
 
-pub fn shutdown() !void {
-    work_queue.deinit();
+pub fn shutdown(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn print(promise: zigar.function.PromiseOf(ns.print)) !void {

@@ -11,4 +11,4 @@ pub fn call(cb: *const fn (*Point, Promise) void) void {
     cb(&point, Promise.init(null, callback));
 }
 
-pub fn callback(_: *anyopaque, _: void) void {}
+pub fn callback(_: ?*anyopaque, _: void) void {}

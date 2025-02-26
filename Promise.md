@@ -126,16 +126,14 @@ const zigar = @import("zigar");
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
 pub fn start(threads: usize) !void {
-    try zigar.thread.use();
     try work_queue.init(.{
         .allocator = zigar.mem.getDefaultAllocator(),
         .n_jobs = threads,
     });
 }
 
-pub fn stop() void {
-    work_queue.deinit();
-    zigar.thread.end();
+pub fn stop(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 const Promise = zigar.function.PromiseOf(thread_ns.calcFactorial);
@@ -166,7 +164,7 @@ try {
     const f = await calcFactorial(500);
     console.log(f);
 } finally {
-    stop();
+    await stop();
 }
 ```
 ```

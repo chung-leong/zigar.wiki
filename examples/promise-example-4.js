@@ -6,5 +6,5 @@ try {
     const f = await calcFactorial(500);
     console.log(f);
 } finally {
-    stop();
+    await stop();
 }

@@ -28,8 +28,8 @@ pub fn startup(num_threads: usize) !void {
     });
 }
 
-pub fn shutdown() !void {
-    work_queue.deinit();
+pub fn shutdown(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn hello(name: []const u8, promise: zigar.function.PromiseOf(ns.hello)) !void {
@@ -56,7 +56,7 @@ import { hello, world, startup, shutdown } from './work-queue-example-1.zig';
 startup(4);
 await hello('Tony');
 await world();
-shutdown();
+await shutdown();
 ```
 ```
 Hello, Tony!
@@ -77,7 +77,6 @@ The world is yours!
 **Functions:**
 
 * [`clear(self)`](zigar.thread.WorkQueue(ns).clear(self))
-* [`deinit(self)`](zigar.thread.WorkQueue(ns).deinit(self))
 * [`deinitAsync(self, promise)`](zigar.thread.WorkQueue(ns).deinitAsync(self,-promise))
 * [`init(self, options)`](zigar.thread.WorkQueue(ns).init(self,-options))
 * [`push(self, func, args, dest)`](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest))

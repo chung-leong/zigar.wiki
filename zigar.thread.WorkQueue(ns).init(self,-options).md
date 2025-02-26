@@ -19,8 +19,8 @@ pub fn startup(num_threads: usize) !void {
     });
 }
 
-pub fn shutdown() !void {
-    work_queue.deinit();
+pub fn shutdown(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn print(promise: zigar.function.PromiseOf(ns.print)) !void {
@@ -48,7 +48,7 @@ import { print, startup, shutdown } from './work-queue-example-2.zig';
 
 startup(4);
 await print();
-shutdown();
+await shutdown();
 ```
 ```
 number = 1234, string = Rats live on no evil star

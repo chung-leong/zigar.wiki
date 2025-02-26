@@ -6,16 +6,14 @@ var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 pub fn start(threads: usize) !void {
-    try zigar.thread.use();
     try work_queue.init(.{
         .allocator = allocator,
         .n_jobs = threads,
     });
 }
 
-pub fn stop() void {
-    work_queue.deinit();
-    zigar.thread.end();
+pub fn stop(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 const Promise = zigar.function.PromiseOf(thread_ns.calcFactorial);

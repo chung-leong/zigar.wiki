@@ -88,19 +88,16 @@ const DatabaseParams = struct {
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
 pub fn openDatabase(params: DatabaseParams) !void {
-    try zigar.thread.use();
     try work_queue.init(.{
         .allocator = zigar.mem.getDefaultAllocator(),
         .n_jobs = params.threads,
         .thread_start_params = .{params},
     });
-    errdefer work_queue.deinit();
     try work_queue.wait();
 }
 
-pub fn closeDatabase() void {
-    work_queue.deinit();
-    zigar.thread.end();
+pub fn closeDatabase(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 const thread_ns = struct {

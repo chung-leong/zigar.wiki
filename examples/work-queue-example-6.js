@@ -9,5 +9,5 @@ try {
         console.log(number);
     }
 } finally {
-    shutdown();
+    await shutdown();
 }

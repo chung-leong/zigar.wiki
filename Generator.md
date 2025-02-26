@@ -220,16 +220,14 @@ var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 const allocator = zigar.mem.getDefaultAllocator();
 
 pub fn start(threads: usize) !void {
-    try zigar.thread.use();
     try work_queue.init(.{
         .allocator = allocator,
         .n_jobs = threads,
     });
 }
 
-pub fn stop() void {
-    work_queue.deinit();
-    zigar.thread.end();
+pub fn stop(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 const Generator = zigar.function.GeneratorOf(thread_ns.scanDir);
@@ -255,7 +253,7 @@ try {
         console.log(`${file.name.string} (${file.kind})`);
     }
 } finally {
-    stop();
+    await stop();
 }
 ```
 ```

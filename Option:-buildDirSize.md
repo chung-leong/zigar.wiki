@@ -1,6 +1,6 @@
-Limit in bytes on the directory holding temporary build directories. When exceeded, Zigar will
-start purging old files.
+Limit in bytes on the size of the parent directory holding temporary build directories. When 
+exceeded, Zigar will start purging old files.
 
 **Default:**
 
-`1_000_000_000`
+`4_294_967_296` (4GB)

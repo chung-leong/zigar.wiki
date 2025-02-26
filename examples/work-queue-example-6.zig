@@ -9,8 +9,8 @@ pub fn startup() !void {
     try work_queue.init(.{ .allocator = allocator });
 }
 
-pub fn shutdown() void {
-    work_queue.deinit();
+pub fn shutdown(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn getOneNumber(promise: zigar.function.PromiseOf(thread_ns.getOneNumber)) !void {
