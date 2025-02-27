@@ -4,6 +4,8 @@ encountered by any of the threads.
 A deadlock will occur if this function is called in the main thread and `ns.onThreadStart()` calls 
 a JavaScript function.
 
+When this function returns an error, a shutdown of the queue will have already occurred.
+
 **Usage**
 
 ```zig
