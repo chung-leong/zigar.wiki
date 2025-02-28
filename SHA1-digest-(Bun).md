@@ -1,9 +1,11 @@
 In this example we're going to create a server-side app that calculates SHA-1 digests,
-using a built-in function of Zig's standard library.
+using a built-in function of Zig's 
+[standard library](https://ziglang.org/documentation/0.14.0/std/#std).
 
 ## Creating the app
 
 First, we'll initialize the project:
+
 ```sh
 mkdir sha1
 cd sha1
@@ -17,6 +19,7 @@ entry point (index.ts): src/index.js
 ```
 
 Next, we install bun-zigar and add a sub-directory for zig files:
+
 ```sh
 bun install bun-zigar
 bunx bun-zigar preload
@@ -24,6 +27,7 @@ mkdir zig
 ```
 
 Then we add `sha1.zig`:
+
 ```zig
 const std = @import("std");
 
@@ -35,6 +39,7 @@ pub fn sha1(bytes: []const u8) [std.crypto.hash.Sha1.digest_length * 2]u8 {
 ```
 
 Followed by `index.js`:
+
 ```js
 import { sha1 } from '../zig/sha1.zig';
 
@@ -42,16 +47,19 @@ console.log(sha1('hello world').string);
 ```
 
 Then we run it:
+
 ```sh
 bun src/index.js
 ```
 
 After a while, we get the result:
+
 ```
 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
 ```
 
 We would get the same digest if we calculate it using sha1sum:
+
 ```sh
 echo -n "hello world" | sha1sum
 ```
@@ -61,8 +69,9 @@ echo -n "hello world" | sha1sum
 
 ## Configuring the app for deployment
 
-We follow the same steps as described in the [the hello world example](Hello-world-(Bun)).
-First we change the import statement:
+We follow the same steps as described in the [hello world example](Hello-world-(Bun)). First we 
+change the import statement:
+
 ```js
 import { sha1 } from '../lib/sha1.zigar';
 
@@ -70,6 +79,7 @@ console.log(sha1('hello world').string);
 ```
 
 Then we create `bun-zigar.toml`:
+
 ```toml
 optimize = "ReleaseSmall"
 
@@ -94,14 +104,14 @@ arch = "arm64"
 ```
 
 Finally we build the necessary libraries for platforms we intend to support:
+
 ```sh
 bunx bun-zigar build
 ```
 
 ## Source dode
 
-You can find the complete source code for this example
-[here](../tree/main/bun-zigar/demos/sha1).
+You can find the complete source code for this example [here](../tree/main/bun-zigar/demos/sha1).
 
 ## Conclusion
 
