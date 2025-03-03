@@ -1,4 +1,4 @@
-import { set } from './data-transfer-example-1.zig';
+import { set } from './misalignment-example-1.zig';
 
 const buffer = new ArrayBuffer(16);
 const int32 = new DataView(buffer, 1, 4);

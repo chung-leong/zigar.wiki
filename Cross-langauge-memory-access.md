@@ -83,7 +83,8 @@ Native code is capable of directly modifying the bytes in the `ArrayBuffer`. On 
 WebAssembly code has no access to JavaScript memory. When a function call occurs, arguments are 
 copied into WebAssembly memory and copied back afterward (when modifications are possible).
 
-Copying can also occur during native code execution when a misaligned pointer is encountered. The 
+Copying can also occur during native code execution when a 
+[misaligned pointer is encountered](Misalignment-handling). The 
 example above still works when the object’s position in memory is off by one byte thanks to this
 correction mechanism:
 
