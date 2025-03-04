@@ -502,7 +502,7 @@ of an expected argument:
 You can see the web app in action
 [here](https://chung-leong.github.io/zigar/demos/vite/snprintf/?format=Hello%20%25s%2C%20employee%20%2509d!&args=%22Bob%22%2C%2024601).
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/node/snprintf)

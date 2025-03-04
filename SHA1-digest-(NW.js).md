@@ -132,7 +132,7 @@ npx node-zigar build
 
 At this point the app is ready to be packaged.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/nw/sha1).

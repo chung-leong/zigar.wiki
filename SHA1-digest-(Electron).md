@@ -289,7 +289,7 @@ In Fedora:
 
 ![Fedora](images/electron-sha1-fedora.png)
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/electron/sha1).

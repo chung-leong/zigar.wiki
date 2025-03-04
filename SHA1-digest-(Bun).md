@@ -109,7 +109,7 @@ Finally we build the necessary libraries for platforms we intend to support:
 bunx bun-zigar build
 ```
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example [here](../tree/main/bun-zigar/demos/sha1).
 

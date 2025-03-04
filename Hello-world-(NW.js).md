@@ -203,7 +203,7 @@ at the appropriate locations. You will need to copy the following:
 
 You must omit `node-zigar.config.json` to prevent node-zigar from attempting recompilation.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/nw/hello).

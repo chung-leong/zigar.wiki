@@ -169,7 +169,7 @@ Run `bun src/index.js` again to confirm that the configuration is correct.
 When you upload the app to a server, omit files in the `zig` directory and `bun-zigar.toml`
 so that bun-zigar will never attempt recompilation.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example [here](../tree/main/bun-zigar/demos/hello).
 

@@ -384,7 +384,7 @@ npx node-zigar build
 
 When you run the app again, you'll notice that zzz's debug output is gone.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/node/zzz).

@@ -177,7 +177,7 @@ npm run preview
 
 Verify that the production build behaves the same.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/zigar-loader/demos/webpack/hello).

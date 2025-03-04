@@ -311,7 +311,7 @@ functionality. We'll proceed with doing so now that we see that the basic code f
 app is working.
 
 First, download
-[`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/filter/zig/sepia.zig)
+[`sepia.zig`](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/filter/zig/sepia.zig)
 into the `zig` sub-directory.
 
 The code in question was translated from a
@@ -601,29 +601,25 @@ Now, let us our Zig code. We'll start with `startThreadPool()`:
 
 ```zig
 pub fn startThreadPool(count: u32) !void {
-    const allocator = zigar.mem.getDefaultAllocator();
     try work_queue.init(.{
-        .allocator = allocator,
+        .allocator = internal_allocator,
         .stack_size = 65536,
         .n_jobs = count,
     });
-    try zigar.thread.use();
 }
 ```
 
-`zigar.thread.use()` turns on multithreading support in Node.js. Here it's an no-op.
-
-`work_queue` is a struct containing non-blocking queue and a thread pool. It has the following
+`work_queue` is a struct containing a thread pool and non-blocking queue. It has the following
 declaration:
 
 ```zig
 var work_queue: WorkQueue(thread_ns) = .{};
 ```
 
-`thread_ns` is a namespace containing functions that will run in the queue's worker threads. For
-this example there's only one:
+The queue stores requests for function invocation and runs them in separate threads. `thread_ns` 
+contains public functions that can be used. For this example we only have one:
 
-```
+```zig
 const thread_ns = struct {
     pub fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) !Output {
         var instance = kernel.create(input, output, params);
@@ -644,16 +640,26 @@ const thread_ns = struct {
 };
 ```
 
-`processSlice()` processes a part of the image, specified by `start` and `count`. It initiates an
-instance of the kernel is initialized, then calls `evaluatePixel()` on each coordinate pair,
-checking after each iteration whether the given abort signal is on. If so, it immediately returns
-an `Aborted` error. Otherwise it returns the output image when it finishes.
+The logic is pretty straight forward. We initialize an instance of the kernel then loop
+through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
+we check the abort signal to see if termination has been requested.
 
-`createOutputAsync()` takes an input image, divide it in `n_jobs` parts, and push them onto the
-work queue:
+`createOutputAsync()` pushes multiple `processSlice` call requests into the work queue to 
+process an image in parellel. Let us first look at its arguments:
 
 ```zig
 pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
+```
+
+[`Allocator`](Allocator), [`Promise`](Promise), and [`AbortSignal`](Abort-signal) are special 
+parameters that Zigar provides automatically. On the JavaScript side, the function has only four
+required arguments. It will also accept a fifth argument: `options`, which may contain an alternate
+allocator, a callback function, and an
+[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
+
+The function starts out by allocating memory for the output struct:
+
+```zig
     var output: Output = undefined;
     // allocate memory for output image
     const fields = std.meta.fields(Output);
@@ -673,11 +679,23 @@ pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSi
         };
         allocated += 1;
     }
+```
+
+Then it divides the image into multiple slices. It divides the given `Promise` struct as well:
+
+```zig
     // add work units to queue
     const workers: u32 = @intCast(@max(1, work_queue.thread_count));
     const scanlines: u32 = height / workers;
     const slices: u32 = if (scanlines > 0) workers else 1;
-    const multipart_promise = try promise.partition(zigar.mem.getDefaultAllocator(), slices);
+    const multipart_promise = try promise.partition(internal_allocator, slices);
+```
+
+[`partition()`](zigar.function.Promise(T).partition(self,-allocator,-count)) creates a new promise
+that fulfills the original promise when its `resolve()` method has been called a certain number of
+times. It is used as the output argument for `work_queue.push()`:
+
+```
     var slice_num: u32 = 0;
     while (slice_num < slices) : (slice_num += 1) {
         const start = scanlines * slice_num;
@@ -687,15 +705,21 @@ pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSi
 }
 ```
 
-The key function here is `Promise.partition()`. It creates a new promise that fulfills the original
-promise only after its callback has been invoked a certain number of times; or rejects it right away
-upon encountering any error.
+The first argument to `push()` is the function to be invoked. The second is a tuple containing 
+arguments. The third is the output argument. The return value of `processSlice()`, either the 
+`Output` struct or `error.Aborted`, will be fed to this promise's `resolve()` method. When the
+last slice has been processed, the promise on the JavaScript side becomes fulfilled.
 
-On the JavaScript siode, `Allocator`, `Promise`, and `AbortSignal` are treated as special arguments.
-Zigar will automatically provides them. So `createOutputAsync()` has only four required arguments
-there. It will also take a fifth argument: `options`, an object that may contain an alternate
-allocator, a callback function, and an
-[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
+Let us look at one last function: `stopThreadPoolAsync`:
+
+```zig
+pub fn stopThreadPoolAsync(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
+}
+```
+
+Shutdown of the work queue can only happen asynchronously, since blocking the main thread can lead
+to a deadlock. In any event, it's prohibited to do so in the web browser. 
 
 ## Creating production build
 
@@ -715,7 +739,7 @@ Without the overhead of Zig runtime safety, the app should be much snappier. It 
 that nothing stops you from adding `optimize: 'ReleaseSmall'` to the plugin options so you would
 get full performance from WASM code even during development.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/filter).
