@@ -170,7 +170,7 @@ npm run preview
 
 And check the app once more in Chrome.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/hello).

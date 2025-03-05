@@ -144,7 +144,7 @@ dist/assets/index-DoBMgcnF.js   201.57 kB │ gzip: 66.83 kB
 
 A saving of about 3K.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/sha1).

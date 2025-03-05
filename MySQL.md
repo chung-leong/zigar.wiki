@@ -565,7 +565,7 @@ npm run build
 As we've now set the optimization level to `ReleaseSmall`, our app will no longer complain about
 Thor's age since runtime safety is turned off. He'll just be 1024 years too young.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/node/myzql).

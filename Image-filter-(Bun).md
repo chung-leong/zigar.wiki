@@ -106,7 +106,7 @@ When you open the link, you should see the following:
 ![Without filter](images/bun-filter-before.png)
 
 Okay, now it's the time to implement the image filtering functionality. Download
-[`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/bun-zigar/demos/filter/zig/sepia.zig)
+[`sepia.zig`](https://github.com/chung-leong/zigar/blob/main/bun-zigar/demos/filter/zig/sepia.zig)
 into the `zig` directory:
 
 The code in question was translated from a
@@ -315,9 +315,9 @@ const thread_ns = struct {
 
 The logic is pretty straight forward. We initialize an instance of the kernel then loop
 through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
-the abort signal to see if termination has been requested.
+we check the abort signal to see if termination has been requested.
 
-`createOutputAsync()` pushes multiple call requests to `processSlice` into the work queue to 
+`createOutputAsync()` pushes multiple `processSlice` call requests into the work queue to 
 process an image in parellel. Let us first look at its arguments:
 
 ```zig
@@ -325,9 +325,9 @@ pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSi
 ```
 
 [`Allocator`](Allocator), [`Promise`](Promise), and [`AbortSignal`](Abort-signal) are special 
-parameters that Zigar provides automatically. On the JavaScript side, the function has only 
-four required parameters. It will also accept a fifth parameter: `options`, which may contain 
-an alternate allocator, a callback function, and an
+parameters that Zigar provides automatically. On the JavaScript side, the function has only four
+required arguments. It will also accept a fifth argument: `options`, which may contain an alternate
+allocator, a callback function, and an
 [abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
 
 The function starts out by allocating memory for the output struct:
@@ -354,7 +354,7 @@ The function starts out by allocating memory for the output struct:
     }
 ```
 
-Then it divides the image into multiple slices as well as the given `Promise` struct:
+Then it divides the image into multiple slices. It divides the given `Promise` struct as well:
 
 ```zig
     // add work units to queue
@@ -399,7 +399,11 @@ to a deadlock.
 Follow the same steps as described in the [the hello world example](Hello-world-(Bun)).
 First change the import statement:
 ```js
-  const { createOutput } = await import(`../lib/${filter}.zigar`);
+  const {
+    createOutputAsync,
+    startThreadPool, 
+    stopThreadPoolAsync,
+  } = await import(`../lib/${filter}.zigar`);
 ```
 
 Then create `bun-zigar.toml`:
@@ -431,7 +435,7 @@ And build the libraries:
 bunx bun-zigar build
 ```
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/bun-zigar/demos/filter).

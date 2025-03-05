@@ -169,7 +169,7 @@ You should notice that the app runs faster now than in dev mode. zigar-loader by
 `optimize` to `ReleaseSmall` when building for production. That removes overhead from Zig's
 runtime safety system.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/zigar-loader/demos/webpack/sha1).

@@ -97,7 +97,7 @@ Finally we build the necessary libraries for platforms we intend to support:
 npx node-zigar build
 ```
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/node-zigar/demos/node/sha1).

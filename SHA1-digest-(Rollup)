@@ -85,7 +85,7 @@ echo -n "hello world" | sha1sum
 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed  -
 ```
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/rollup/sha1).

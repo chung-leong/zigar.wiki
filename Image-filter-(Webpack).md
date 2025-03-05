@@ -376,7 +376,7 @@ functionality. We'll proceed with doing so now that we see that the basic code f
 app is working.
 
 First, download
-[`sepai.zig`](https://github.com/chung-leong/zigar/blob/main/zigar-loader/demos/webpack/filter/zig/sepia.zig)
+[`sepia.zig`](https://github.com/chung-leong/zigar/blob/main/zigar-loader/demos/webpack/filter/zig/sepia.zig)
 into the `zig` sub-directory.
 
 The code in question was translated from a
@@ -582,35 +582,31 @@ work triggered by prior changes should simply be abandoned.
 Add the following class to the bottom of `App.jsx`:
 
 ```js
-class AbortManager {
-  currentOp = null;
+class AsyncTaskManager {
+  currentTask = null;
 
   async call(cb) {
-    const controller = new AbortController;
-    const { signal } = controller;
-    const prevOp = this.currentOp;
-    const thisOp = this.currentOp = { controller, promise: null };
-    if (prevOp) {
-      // abort previous call and wait for promise rejection
-      prevOp.controller.abort();
-      await prevOp.promise?.catch(() => {});
+    const controller = (cb?.length > 0) ? new AbortController : null;
+    const promise = this.perform(cb, controller?.signal);
+    const thisTask = this.currentTask = { controller, promise };
+    try {
+      return await thisTask.promise;
+    } finally {
+      if (thisTask === this.currentTask) this.currentTask = null;
     }
-    if (signal.aborted) {
-      // throw error now if the operation was aborted,
-      // before the function is even called
-      throw new Error('Aborted');
-    }
-    const result = await (this.currentOp.promise = cb?.(signal));
-    if (thisOp === this.currentOp) {
-      this.currentOp = null;
-    }
-    return result;
   }
 
-  async stop() {
-    await this.call(null);
+  async perform(cb, signal) {
+    if (this.currentTask) {
+      this.currentTask.controller?.abort();
+      await this.currentTask.promise?.catch(() => {});
+      // throw error now if the task was aborted before the function is called
+      if (signal?.aborted) throw new Error('Aborted');
+    }
+    return cb?.(signal);
   }
 }
+const atm = new AsyncTaskManager();
 ```
 
 The above above creates an
@@ -619,18 +615,12 @@ passes its signal to the callback function. It expects a promise as return value
 this promise fails to resolve before `call()` is invoked again, then we abort it and
 await its rejection.
 
-In the `App` component, add an instance of `AbortManager`:
-
-```js
-  const [ am ] = useState(new AbortManager());
-```
-
 Then in the `useEffect` hook, change the call to `createOutputAsync`:
 
 ```js
       try {
           // ...
-          const output = await am.call(signal => createOutputAsync(width, height, input, params, { signal }));
+          const output = await atm.call(signal => createOutputAsync(width, height, input, params, { signal }));
           // ...
       } catch (err) {
         if (err.message != 'Aborted') {
@@ -646,11 +636,8 @@ cancellation of any ongoing operation before shutting down the thread pool:
 
 ```js
   useEffect(() => {
-    startThreadPool(navigator.hardwareConcurrency);
-    return async () => {
-      await am.stop();
-      stopThreadPool();
-    };
+    atm.call(() => startThreadPool(navigator.hardwareConcurrency));
+    return () => atm.call(() => stopThreadPoolAsync());
   }, []);
 ```
 
@@ -660,138 +647,125 @@ Now, let us our Zig code. We'll start with `startThreadPool()`:
 
 ```zig
 pub fn startThreadPool(count: u32) !void {
-    start_count += 1;
-    if (start_count == 1) {
-        const allocator = zigar.mem.getDefaultAllocator();
-        try zigar.thread.use(true);
-        try job_queue.init(allocator);
-        if (count > 1) {
-            try thread_pool.init(.{ .n_jobs = count, .allocator = allocator });
-        }
-        thread_count = count;
-    }
+    try work_queue.init(.{
+        .allocator = internal_allocator,
+        .stack_size = 65536,
+        .n_jobs = count,
+    });
 }
 ```
 
-`zigar.thread.use(true)` turns on multithreading support.
-
-`job_queue` is a struct containing a thread and non-blocking queue. It has the following
+`work_queue` is a struct containing a thread pool and non-blocking queue. It has the following
 declaration:
 
 ```zig
-var job_queue: JobQueue(.{
-    .create = createOutputInThreads,
-    .stop = stopThreadPoolInThread,
-}) = undefined;
+var work_queue: WorkQueue(thread_ns) = .{};
 ```
 
-The queue stores requests for function invocation and runs them one at a time in a separate
-thread. In this case we have two functions: `createOutputInThreads` and `stopThreadPoolInThread`.
-The former is invoked when we call `createOutputAsync()`:
+The queue stores requests for function invocation and runs them in separate threads. `thread_ns` 
+contains public functions that can be used. For this example we only have one:
+
+```zig
+const thread_ns = struct {
+    pub fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) !Output {
+        var instance = kernel.create(input, output, params);
+        if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
+            instance.evaluateDependents();
+        }
+        const end = start + count;
+        instance.outputCoord[1] = start;
+        while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
+            instance.outputCoord[0] = 0;
+            while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
+                instance.evaluatePixel();
+                if (signal.on()) return error.Aborted;
+            }
+        }
+        return output;
+    }
+};
+```
+
+The logic is pretty straight forward. We initialize an instance of the kernel then loop
+through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
+we check the abort signal to see if termination has been requested.
+
+`createOutputAsync()` pushes multiple `processSlice` call requests into the work queue to 
+process an image in parellel. Let us first look at its arguments:
 
 ```zig
 pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
-    if (thread_count == 0) {
-        return OutputError.NoThreadsAvailable;
-    }
-    return job_queue.push(.create, .{ allocator, promise, signal, width, height, input, params });
-}
 ```
 
-`Allocator`, `Promise`, and `AbortSignal` are special parameters that Zigar automatically provides.
-On the JavaScript side, the function has only four required parameters. It will also accept a fifth
-parameter: `options`, which may contain an alternate allocator, a callback function, and an
+[`Allocator`](Allocator), [`Promise`](Promise), and [`AbortSignal`](Abort-signal) are special 
+parameters that Zigar provides automatically. On the JavaScript side, the function has only four
+required arguments. It will also accept a fifth argument: `options`, which may contain an alternate
+allocator, a callback function, and an
 [abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
 
-In `createOutputInThreads()`, the first thing we do is allocating memory for the output struct:
+The function starts out by allocating memory for the output struct:
 
 ```zig
     var output: Output = undefined;
+    // allocate memory for output image
     const fields = std.meta.fields(Output);
-    inline for (fields, 0..) |field, i| {
+    var allocated: usize = 0;
+    errdefer inline for (fields, 0..) |field, i| {
+        if (i < allocated) {
+            allocator.free(@field(output, field.name).data);
+        }
+    };
+    inline for (fields) |field| {
         const ImageT = @TypeOf(@field(output, field.name));
-        const data = allocator.alloc(ImageT.Pixel, width * height) catch {
-            inline for (0..i) |j| {
-                allocator.free(@field(output, fields[j].name).data);
-            }
-            promise.resolve(OutputError.OutOfMemory);
-            return;
-        };
+        const data = try allocator.alloc(ImageT.Pixel, width * height);
         @field(output, field.name) = .{
             .data = data,
             .width = width,
             .height = height,
         };
+        allocated += 1;
     }
 ```
 
-Then we divide the image into slices and process them across multiple threads:
+Then it divides the image into multiple slices. It divides the given `Promise` struct as well:
 
 ```zig
-    const scanlines: u32 = if (thread_count > 0) height / thread_count else 0;
-    if (thread_count > 1 and scanlines > 0) {
-        const child_count: u32 = thread_count - 1;
-        var wg: std.Thread.WaitGroup = .{};
-        var thread_num: u32 = 0;
-        while (thread_num < child_count) : (thread_num += 1) {
-            thread_pool.spawnWg(&wg, processSlice, .{
-                signal,
-                width,
-                scanlines * thread_num,
-                scanlines,
-                input,
-                output,
-                params,
-            });
-        }
-        const remaining_start = scanlines * child_count;
-        const remaining_count = height - remaining_start;
-        processSlice(signal, width, remaining_start, remaining_count, input, output, params);
-        wg.wait();
-    } else {
-        processSlice(signal, width, 0, height, input, output, params);
-    }
+    // add work units to queue
+    const workers: u32 = @intCast(@max(1, work_queue.thread_count));
+    const scanlines: u32 = height / workers;
+    const slices: u32 = if (scanlines > 0) workers else 1;
+    const multipart_promise = try promise.partition(internal_allocator, slices);
 ```
 
-When that's done, we check the abort signal. Depending on its status `promise.resolve()`
-will receive either the output struct or an error:
+[`partition()`](zigar.function.Promise(T).partition(self,-allocator,-count)) creates a new promise
+that fulfills the original promise when its `resolve()` method has been called a certain number of
+times. It is used as the output argument for `work_queue.push()`:
 
-```zig
-    if (signal.off()) {
-        promise.resolve(output);
-    } else {
-        inline for (std.meta.fields(Output)) |field| {
-            allocator.free(@field(output, field.name).data);
-        }
-        promise.resolve(OutputError.Aborted);
-    }
 ```
-
-The promise object on the JavaScript side will then be either fulfilled or rejected.
-
-Finally, let us look at `processSlice()`:
-
-```zig
-fn processSlice(signal: AbortSignal, width: u32, start: u32, count: u32, input: Input, output: Output, params: Parameters) void {
-    var instance = kernel.create(input, output, params);
-    if (@hasDecl(@TypeOf(instance), "evaluateDependents")) {
-        instance.evaluateDependents();
-    }
-    const end = start + count;
-    instance.outputCoord[1] = start;
-    while (instance.outputCoord[1] < end) : (instance.outputCoord[1] += 1) {
-        instance.outputCoord[0] = 0;
-        while (instance.outputCoord[0] < width) : (instance.outputCoord[0] += 1) {
-            instance.evaluatePixel();
-            if (signal.on()) return;
-        }
+    var slice_num: u32 = 0;
+    while (slice_num < slices) : (slice_num += 1) {
+        const start = scanlines * slice_num;
+        const count = if (slice_num < slices - 1) scanlines else height - (scanlines * slice_num);
+        try work_queue.push(thread_ns.processSlice, .{ signal, width, start, count, input, output, params }, multipart_promise);
     }
 }
 ```
 
-The logic here is pretty straight forward. We initialize an instance of the kernel then loop
-through all coordinate pairs, running `evaluatePixel()` for each of them. After each iteration
-the abort signal to see if termination has been requested.
+The first argument to `push()` is the function to be invoked. The second is a tuple containing 
+arguments. The third is the output argument. The return value of `processSlice()`, either the 
+`Output` struct or `error.Aborted`, will be fed to this promise's `resolve()` method. When the
+last slice has been processed, the promise on the JavaScript side becomes fulfilled.
+
+Let us look at one last function: `stopThreadPoolAsync`:
+
+```zig
+pub fn stopThreadPoolAsync(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
+}
+```
+
+Shutdown of the work queue can only happen asynchronously, since blocking the main thread can lead
+to a deadlock. In any event, it's prohibited to do so in the web browser. 
 
 ## Creating production build
 
@@ -806,7 +780,7 @@ Without the overhead of Zig runtime safety, the app should be much snappier. It 
 that nothing stops you from adding `optimize: 'ReleaseSmall'` to the plugin options so you would
 get full performance from WASM code even during development.
 
-## Source dode
+## Source code
 
 You can find the complete source code for this example
 [here](../tree/main/zigar-loader/demos/webpack/filter).
