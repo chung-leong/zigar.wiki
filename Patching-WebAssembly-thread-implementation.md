@@ -213,6 +213,15 @@ Since the stack pointer would be set already, we need to make sure it doesn't ge
         }
 ```
 
+Scroll down further and replace the code in the `.detached` case with the following:
+
+```zig
+                // use free in the vtable so the stack doesn't get set to undefined when optimize = Debug
+                const free = arg.thread.allocator.vtable.free;
+                const ptr = arg.thread.allocator.ptr;
+                free(ptr, arg.thread.memory, std.mem.Alignment.@"1", 0);
+```
+
 That's it! Hopefully by Zig 0.15.0, we will have all these teething issues fully ironed out.
 
 ## Issues in 0.13.0
