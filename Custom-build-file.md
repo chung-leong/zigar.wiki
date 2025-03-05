@@ -1,49 +1,21 @@
 Zigar uses its built-in `build.zig` when compiling your Zig files. There are occasions when you
-might to customize the build settings. For instance, when you're employing third-party packages.
+might need to customize the build settings. For instance, when you're employing third-party 
+packages.
 
-Copy and paste the following code into a `build.zig` in the same directory as your Zig module
-(potentially alongside a `build.zig.zon`) and make the necessary changes:
+To obtain a copy of Zigar's `build.zig`, go to the directory where your Zig file is stored and run
+one of the following commands:
 
-```zig
-const std = @import("std");
-const cfg = @import("./build-cfg.zig");
-
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
-    const lib = b.addSharedLibrary(.{
-        .name = cfg.module_name,
-        .root_source_file = .{ .cwd_relative = cfg.stub_path },
-        .target = target,
-        .optimize = optimize,
-    });
-    const imports = .{};
-    const mod = b.createModule(.{
-        .root_source_file = .{ .cwd_relative = cfg.module_path },
-        .imports = &imports,
-    });
-    mod.addIncludePath(.{ .cwd_relative = cfg.module_dir });
-    lib.root_module.addImport("module", mod);
-    if (cfg.is_wasm) {
-        // WASM needs to be compiled as exe
-        lib.kind = .exe;
-        lib.linkage = .static;
-        lib.entry = .disabled;
-        lib.rdynamic = true;
-        lib.wasi_exec_model = .reactor;
-    }
-    if (cfg.use_libc) {
-        lib.linkLibC();
-    }
-    const wf = switch (@hasDecl(std.Build, "addUpdateSourceFiles")) {
-        true => b.addUpdateSourceFiles(),
-        false => b.addWriteFiles(),
-    };
-    wf.addCopyFileToSource(lib.getEmittedBin(), cfg.output_path);
-    wf.step.dependOn(&lib.step);
-    b.getInstallStep().dependOn(&wf.step);
-}
 ```
+npx node-zigar custom
+```
+```
+npx rollup-plugin-zigar custom
+```
+```
+npx zigar-loader custom
+```
+
+You can then make the necessary changes.
 
 ## Adding a package
 
@@ -53,9 +25,10 @@ Place dependent packages in the `imports` tuple. Example:
     const ziglua = b.dependency("ziglua", .{
         .target = target,
         .optimize = optimize,
-    });
-    const imports = .{
-        .{ .name = "ziglua", .module = ziglua.module("ziglua") },
+    }).module("ziglua");
+    const imports = [_]std.Build.Module.Import{
+        .{ .name = "zigar", .module = zigar },
+        .{ .name = "ziglua", .module = ziglua },
     };
 ```
 
@@ -74,41 +47,42 @@ to add the source file itself.
 
 ## Fields in build-cfg.zig
 
-* [output_path](#output_path)
-* [module_name](#module_name)
-* [module_path](#module_path)
-* [module_dir](#module_dir)
-* [stub_path](#stub_path)
-* [use_libc](#use_libc)
-* [is_wasm](#is_wasm)
+    
+    'omitFunctions', 'omitVariables',
 
-### output_path
 
-The full path to the .so, .dylib, or .dll. file being generated.
-
-### module_name
-
-The name of the module, i.e. the name of the Zig file without the extension.
-
-### module_path
-
-The full path to the Zig file specified in the import statement (directly or indirectly through
-[`sourceFiles`](Configuration#sourcefiles)).
-
-### module_dir
-
-The full path to the parent directory of `module_path`.
-
-### stub_path
-
-The full path to the Zigar module entry point.
-
-### use_libc
-
-Whether the C standard library should be linked in. Corresponds to the
-[`useLibc`](Configuration#uselibc) configuration option. Relevant only for compilation to WASM.
-Always `true` for node-zigar.
-
-### is_wasm
-
-Whether the target archecture is WebAssembly.
+* `eval_branch_quota`  
+  Value provided to 
+  [`@setEvalBranchQuota()`](https://ziglang.org/documentation/0.14.0/#setEvalBranchQuota) during 
+  export. Corresponds to the [`evalBranchQuota`](Option:-evalBranchQuota) configuration option.
+* `is_wasm`  
+  Whether the target archecture is WebAssembly. 
+* `max_memory`  
+  The maximum amount of memory that the WebAssembly VM can use. Corresponds to the 
+  [`maxMemory`](Option:-maxMemory) configuration option.
+* `module_dir`  
+  The full path to the parent directory of `module_path`.
+* `module_name`  
+  The name of the module, i.e. the name of the Zig file without the extension.
+* `module_path`  
+  The full path to the Zig file specified in the import statement (directly or indirectly through
+[`sourceFiles`](Options:-sourceFiles)).
+* `multithreaded`  
+  Whether multithreading is enabled. Corresponds to the [`multithreaded`](Option:-multithreaded)
+  configuration option.
+* `omit_functions`  
+  Whether functions are being exported. Corresponds to the [`omitFunctions`](Option:-omitFunctions)
+  configuration option. 
+* `omit_variables`  
+  Whether variables are being exported. Corresponds to the [`omitVariables`](Option:-omitVariables)
+  configuration option. 
+* `output_path`  
+  The full path to the .so, .dylib, or .dll. file being generated.
+* `stack_size`  
+  The size of the call stack in bytes.  Corresponds to the [`stackSize`](Option:-stackSize)
+  configuration option.  
+* `use_libc`  
+  Whether the C standard library should be linked in. Corresponds to the
+  [`useLibc`](Option:-useLibc) configuration option. Relevant only for compilation to WASM. 
+* `zigar_src_path`  
+  The full path to the directory holding Zigar's zig files.
