@@ -3,4 +3,4 @@ The maximum amount of memory in bytes that the WebAssembly VM can use. Must be s
 
 **Default value:**
 
-`16777216` (16MB) when `multithreaded` is `true`, `undefined` otherwise.
+`67_108_864` (64MB) when `multithreaded` is `true`, `undefined` otherwise.
