@@ -166,7 +166,7 @@ print(4,
 7777000000000000
 ```
 
-For now you should not use this feature. As of version 0.13.0, support for variadic functions
+For now you should not use this feature. As of version 0.14.0, support for variadic functions
 is still incomplete. It does not work at all when the compilation target is `x86_64-windows`
 or `aarch64-linux`. `printf` and friends do work on these platforms.
 
