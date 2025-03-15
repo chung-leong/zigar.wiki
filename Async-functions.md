@@ -8,5 +8,5 @@ asynchronously to the caller through the struct's
 [`yield()`](zigar.function.Generator(T).yield(self,-value)) method.
 
 ---
-[zigar.function.Promise](zigar.function.Promise(T)) | 
-[zigar.function.Generator](zigar.function.Generator(T))
+[`Promise`](zigar.function.Promise(T)) | 
+[`Generator`](zigar.function.Generator(T))

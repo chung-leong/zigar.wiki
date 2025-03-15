@@ -31,7 +31,7 @@ console.log(callback);
 }
 ```
 
-Constructor creates a Zig-to-JavaScript bridge, a small dynamically generated Zig function that
+The constructor creates a Zig-to-JavaScript bridge, a small dynamically generated Zig function that
 invokes the given JavaScript function. You can see its address in the print-out.
 
 In the example above, we can pass `callback` to `setCallback()`. It wouldn't do anything,
@@ -72,10 +72,10 @@ number = 123, text = Hello world
 ```
 
 The Zig-to-JavaScript bridge sits in manually managed memory. When it's no longer needed you have
-to free it using `zigar.function.release()`. Besides releasing memory on the Zig side, doing so
-also removing a reference on the JavaScript function, allowing it to be garbage-collected
-eventually. If the function given is an ordinary function (which `callback` points to initially)
-`zigar.function.release()` does nothing.
+to free it using [`zigar.function.release()`](zigar.function.release(fn_ptr)). Besides releasing 
+memory on the Zig side, doing so also removing the reference on the JavaScript function, allowing 
+it to be garbage-collected eventually. If the function given is an ordinary Zig function (which 
+`callback` points to initially) `release()` does nothing.
 
 Taking advantage of Zigar's [auto-vification](Pointer#auto-vivification) mechanism, you generally
 don't need to explicitly create the function object:
@@ -93,9 +93,9 @@ number = 123, text = Hello world
 
 ## Allocator
 
-An instance of [`std.mem.Allocator`](Allocator#zig-to-JavaScript-function-calls) can be passed
-to the JavaScript side when the function is expected to return variable-length data. Consult its
-documentation for details.
+An `Allocator`(Allocator#zig-to-JavaScript-function-calls) can be passed to the JavaScript side 
+when the function is expected to return variable-length data. Consult its documentation for
+details.
 
 ## Async function
 
@@ -141,8 +141,8 @@ error = Deadlock
 ```
 
 In the above code, because `callback` is invoked in the main thread, the main thread would end up
-waiting for itself. In real-world usage, Zig-to-JavaScript calls (both sync and async) will occur
-in a different thread. The following works properly:
+waiting for itself. In real-world usage, Zig-to-JavaScript calls (both sync and async) will nearly
+always occur in a different thread. The following works properly:
 
 ```zig
 const std = @import("std");
@@ -195,19 +195,15 @@ runCallback();
 result = 1234
 ```
 
-When using threads in Node.js, you must call `zigar.thread.use()` to tell the main thread (where
-JavaScript execution occurs) to listen for call requests from other threads. When your app is
-ready to exit, you should call `zigar.thread.end()`. This allows Node's event loop to terminate.
+When using threads in Node.js, you must call [`zigar.thread.use()`](zigar.thread.use()) to tell the
+main thread (where JavaScript execution occurs) to listen for call requests from other threads. 
+When your app is ready to exit, you should call [`zigar.thread.end()`](zigar.thread.end()). 
+This allows Node's event loop to terminate.
 
 Zig code can receive data from JavaScript asynchronously using
-[`zigar.function.Promise`](Promise#zig-to-javascript-function-calls)
-and  [`zigar.function.Generator`](Generator#zig-to-javascript-function-calls).
+[`Promise`](Promise#zig-to-javascript-function-calls) and 
+[`Generator`](Generator#zig-to-javascript-function-calls).
 Examples can be found in their respected pages.
-
----
-[`Allocator`](Allocator) |
-[`Promise`](Promise) |
-[`Generator`](Generator)
 
 
 

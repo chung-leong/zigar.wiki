@@ -5,7 +5,7 @@ Struct containing options for `WorkQueue`.
 * `allocator`: `std.mem.Allocator`  
    Allocator for obtaining memory used to store work items.
 * `n_jobs`: `usize`  
-   Number of worker threads. Defaults to 1.
+   Number of worker threads. Defaults to `1`.
 * `stack_size`: `usize`  
    Size of thread stack in bytes. Defaults to `262144` (256K) for WASM and `1048576` (1MB) for 
    other platforms.
@@ -16,5 +16,5 @@ Struct containing options for `WorkQueue`.
 
 ---
 [`WorkQueue`](zigar.thread.WorkQueue(ns)) |
-[`ThreadStartParams`](zigar.thread.WorkQueue(ns).ThreadStartParams) |  
+[`ThreadStartParams`](zigar.thread.WorkQueue(ns).ThreadStartParams) |
 [`ThreadEndParams`](zigar.thread.WorkQueue(ns).ThreadStartParams)  
