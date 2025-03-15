@@ -63,44 +63,20 @@ try {
 ```
 ```
 nobody (none)
-Pointers in fixed memory cannot point to garbage-collected object
+Pointers in Zig memory cannot point to garbage-collected object
 ```
 
-In order to create an object that exists in Zig's memory space, you'd need to use the constructor's
-`fixed` option:
+In order to create an object that exists in Zig's memory space, you'd need to get an 
+[`Allocator`](Allocator) from Zig and supply it to the constructor using its optional
+`options` argument:
 ```js
-import module, { printCurrentUser, User } from './variable-example-2.zig';
+import module, { allocator, printCurrentUser, User } from './variable-example-2.zig';
 
 printCurrentUser();
-module.current_user = new User({ name: 'batman72', role: 'vigilante' }, { fixed: true });
+module.current_user = new User({ name: 'batman72', role: 'vigilante' }, { allocator });
 printCurrentUser();
 ```
 ```
 nobody (none)
 batman72 (vigilante)
-```
-
-When the object is created through [auto-vivification](Pointer#auto-vivification), Zigar will
-automatically select the right memory:
-```js
-import module, { printCurrentUser } from './variable-example-2.zig';
-
-printCurrentUser();
-module.current_user = { name: 'joker1999', role: 'clown' };
-printCurrentUser();
-```
-```
-nobody (none)
-joker1999 (clown)
-```
-
-Zigar does not automatically free memory allocated in this manner. When overwritting a pointer, you need have to manually free what it points to first:
-```js
-import module, { printCurrentUser } from './variable-example-2.zig';
-
-printCurrentUser();
-module.current_user.name.delete();
-module.current_user.delete();
-module.current_user = { name: 'joker1999', role: 'clown' };
-printCurrentUser();
 ```
