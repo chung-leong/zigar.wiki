@@ -52,7 +52,7 @@ Salt in coffee
 **Arguments:**
 
 * `self`: `@This()`
-* `allocator`: [`std.mem.Allocator`](https://ziglang.org/documentation/0.14.0/std/#std.mem.Allocator)  
+* `allocator`: `std.mem.Allocator`  
   Allocator used to obtain and free memory for the new promise object.
 * `count`: `usize`  
   The number of times the new promise object's `resolve()` method needs to be called before the 

@@ -65,4 +65,4 @@ number = 1234, string = Rats live on no evil star
 
 ---
 [`WorkQueue`](zigar.thread.WorkQueue(ns)) |
-[`Options](zigar.thread.WorkQueue(ns).Options)
+[`Options`](zigar.thread.WorkQueue(ns).Options)

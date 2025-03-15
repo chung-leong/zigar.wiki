@@ -66,4 +66,4 @@ number = 1234, string = Rats live on no evil star
 
 ---
 [`WorkQueue`](zigar.thread.WorkQueue(ns)) |
-[Promise](zigar.function.Promise(T))
+[`Promise`](zigar.function.Promise(T))
