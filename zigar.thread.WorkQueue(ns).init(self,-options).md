@@ -56,9 +56,13 @@ number = 1234, string = Rats live on no evil star
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.thread.WorkQueue(ns))
-* `options`: [`Options`](zigar.thread.WorkQueue(ns).Options)
+* `self`: `@This()`
+* `options`: `Options`
 
 **Return value:**
 
 `error{ OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 
+
+---
+[`WorkQueue`](zigar.thread.WorkQueue(ns)) |
+[`Options](zigar.thread.WorkQueue(ns).Options)

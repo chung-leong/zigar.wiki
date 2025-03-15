@@ -32,4 +32,7 @@ comptime {
 
 **Return value:**
 
-[`Generator(T)`](zigar.function.Generator(T))
+`Generator(T)`
+
+---
+[`Generator`](zigar.function.Generator(T))

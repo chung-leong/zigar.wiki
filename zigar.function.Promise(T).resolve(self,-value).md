@@ -25,9 +25,12 @@ Hello world
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Promise(T))
+* `self`: `@This()`
 * `value`: `T`
 
 **Return value:**
 
 `void`
+
+---
+[`Promise`](zigar.function.Promise(T))

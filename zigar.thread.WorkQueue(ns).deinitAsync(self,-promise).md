@@ -57,9 +57,13 @@ number = 1234, string = Rats live on no evil star
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.thread.WorkQueue(ns))
-* `promise`: [?Promise(void)](zigar.function.Promise(T))
+* `self`: `@This()`
+* `promise`: `?Promise(void)`
 
 **Return value:**
 
 `void` 
+
+---
+[`WorkQueue`](zigar.thread.WorkQueue(ns)) |
+[Promise](zigar.function.Promise(T))

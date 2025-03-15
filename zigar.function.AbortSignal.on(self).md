@@ -7,3 +7,6 @@ Return `true` when the abort signal is on.
 **Return value:**
 
 `bool`
+
+---
+[`AbortSignal`](zigar.function.AbortSignal)

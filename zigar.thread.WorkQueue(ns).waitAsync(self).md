@@ -40,10 +40,14 @@ await startup(4);
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.thread.WorkQueue(ns))
-* `promise`: [`Promise`](zigar.function.Promise(T))`(`[`ThreadStartError!void`](zigar.thread.WorkQueue(ns).ThreadStartError)`)`
+* `self`: `@This()`
+* `promise`: `Promise(ThreadStartError!void)`
 
 **Return value:**
 
 `void`
 
+---
+[`WorkQueue`](zigar.thread.WorkQueue(ns)) |
+[`Promise`](zigar.function.Promise(T)) |
+[`ThreadStartError`](zigar.thread.WorkQueue(ns).ThreadStartError)

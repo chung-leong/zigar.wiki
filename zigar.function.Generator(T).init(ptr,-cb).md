@@ -58,7 +58,7 @@ Bart: ¡Ay, caramba!
   Basically any pointer--or `null`. If a `const` pointer is given, it's
   [`@constCast()`](https://ziglang.org/documentation/master/#constCast) to `*anyopaque`, with the 
   expectation that `cb` will take a matching `const` pointer.
-* `callback`: `anytype`
+* `callback`: `anytype`  
   A function or a pointer to one that accepts a pointer as the first argument and `T` as the 
   second. For convenience sake the first argument can be any single pointer. It does not need to be
   `?*anyopaque`. Any pointer, optional or not, will do.
@@ -66,3 +66,6 @@ Bart: ¡Ay, caramba!
 **Return value:**
 
 `Generator(T)`
+
+---
+[`Generator`](zigar.function.Generator(T))

@@ -53,9 +53,12 @@ finally
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Generator(T))
+* `self`: `@This()`
 * `value`: `T`
 
 **Return value:**
 
 `bool`
+
+---
+[`Generator`](zigar.function.Generator(T))

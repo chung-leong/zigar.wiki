@@ -44,8 +44,11 @@ try {
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Promise(T))
+* `self`: `@This()`
 
 **Return value:**
 
 `void`
+
+---
+[`Generator`](zigar.function.Generator(T))

@@ -51,7 +51,7 @@ Salt in coffee
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Promise(T))
+* `self`: `@This()`
 * `allocator`: [`std.mem.Allocator`](https://ziglang.org/documentation/0.14.0/std/#std.mem.Allocator)  
   Allocator used to obtain and free memory for the new promise object.
 * `count`: `usize`  
@@ -61,3 +61,6 @@ Salt in coffee
 **Return value:**
 
 * `error{OutOfMemory}|Promise(T)`
+
+---
+[`Promise`](zigar.function.Promise(T))

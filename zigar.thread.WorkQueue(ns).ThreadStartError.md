@@ -2,3 +2,6 @@ Error set returned by `ns.onThreadStart()` when the function is present and it r
 union. `error{}` otherwise.
 
 This error set is returned by [`wait()`](zigar.thread.WorkQueue(ns).wait(self)).
+
+---
+[`WorkQueue`](zigar.thread.WorkQueue(ns))

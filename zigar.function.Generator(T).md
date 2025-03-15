@@ -27,4 +27,4 @@ generator throws.
 * [`yield(self, value)`](zigar.function.Generator(T).yield(self,-value))
 
 ---
-[Generator](Generator)
+[`Generator`](Generator)

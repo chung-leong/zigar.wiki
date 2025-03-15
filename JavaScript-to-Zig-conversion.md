@@ -100,7 +100,7 @@ documentation for details.
 ## Async function
 
 If a JavaScript callback returns a
-[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise),
+[`Promise`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise),
 code execution on the Zig side will pause until the promise is resolved. The following example will
 not work, however:
 

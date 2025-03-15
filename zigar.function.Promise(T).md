@@ -27,4 +27,4 @@ function is given an error instead, then a rejection occurs.
 * [`resolve(self, value)`](zigar.function.Promise(T).resolve(self,-value))
 
 ---
-[Promise](Promise)
+[`Promise`](Promise)
