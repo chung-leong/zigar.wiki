@@ -2,4 +2,7 @@
 * [Cowsay](Cowsay) (Vite/React)
 * [Lua interpreter](Lua-interpreter) (Electron)
 * [SQLite](SQLite) (Electron)
-* [Using snprintf](Snprintf) (Node.js and Vite/React)
+* [snprintf](Snprintf) (Node.js and Vite/React)
+* [MySQL/MaraiDB](MySQL) (Node.js)
+* [HTTP server (zzz)](HTTP-server-(zzz)) (Node.js)
+* [Donut](Dont) (Vite/React)
