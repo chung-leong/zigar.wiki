@@ -1,4 +1,5 @@
-The `zigar.function.Promise` parametric struct provides an interface to a JavaScript
+The [`zigar.function.Promise`](zigar.function.Promise(T)) parametric struct provides an interface 
+to a JavaScript
 [Promise object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
 It's used to asynchronously return data to JavaScript code. It can also be used to receive data
 from JavaScript asynchronously.
@@ -74,9 +75,9 @@ Error: Dingo ate my baby
 ```
 
 Generally, you would perform time-consuming tasks in separate threads. In a order to resolve a
-promise in a different thread, you need to call `zigar.thread.use()` to make the main thread
-listen for function call requests from outside it. At the end of your program, you need to call
-`zigar.thread.end()` to allow the event loop to terminate.
+promise in a different thread, you need to call [`zigar.thread.use()`](zigar.thread.use()) to make
+the main thread listen for function call requests from outside it. At the end of your program, you
+need to call [`zigar.thread.end()`](zigar.thread.end()) to allow the event loop to terminate.
 
 ```zig
 const std = @import("std");
@@ -116,8 +117,8 @@ try {
 Hello world
 ```
 
-You can use `zigar.thread.WorkQueue`, a parametric struct that contains a queue and a thread pool, to
-handle the dispatching of asynchronous tasks:
+You can use [`zigar.thread.WorkQueue`](zigar.thread.WorkQueue(ns)), a parametric struct that 
+contains a queue and a thread pool, to handle the dispatching of asynchronous tasks:
 
 ```zig
 const std = @import("std");
@@ -185,10 +186,12 @@ try {
 00000000000000000000000000000n
 ```
 
-`WorkQueue()` expects to be given a namespace. Its `push()` method accepts any public function
-in this namespace as the first argument, then a tuple containing arguments to that function,
-followed by a `Promise` to be resolved. In the code above we use `zigar.function.PromiseOf()` to
-define a promise type based on the return value of `calcFactorial()`.
+`WorkQueue()` expects a namespace. Its 
+[`push()`](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)) method accepts any public 
+function in this namespace as the first argument, then a tuple containing arguments to that 
+function, followed by a `Promise` to be resolved. In the code above we use 
+[`zigar.function.PromiseOf()`](zigar.function.PromiseOf(function)) to define a promise type based 
+on the return value of `calcFactorial()`.
 
 ## Zig-to-JavaScript function calls
 
@@ -275,10 +278,10 @@ call(async () => 'Hello world');
 received = Hello world
 ```
 
-In this example, we're using `Promise.init()` to create the promise object. The function will
-conviniently cast any function with a compatible signature to `*const fn (?*anyopaque, T)` so
-you don't need to unbox the optional and perform a cast yourself. For demonstrative purpose
-we're passing a pointer to `allocator` here.
+In this example, we're using [`Promise.init()`](zigar.function.Promise(T).init(ptr,-cb)) to create
+the promise object. This function will conviniently cast any function with a compatible signature 
+to  `*const fn (?*anyopaque, T)` so you don't need to unbox the optional and perform a cast 
+yourself. For demonstrative purpose we're passing a pointer to `allocator` here.
 
 We're also using `Promise.payload` as the payload type, which is now an error union. In the
 previous example, if an error occurs on the JavaScript side, the result is a panic since there's

@@ -221,7 +221,7 @@ After a page refresh, you should see the following:
 
 ![Donut](images/donut-browser-1.png)
 
-Yeh, we get ourselves a donut!
+Yeh, we got ourselves a donut!
 
 As a final touch, let us add a title to our page:
 
@@ -249,6 +249,11 @@ And we're done:
 ![Donut](images/donut-browser-2.png)
 
 You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/donut/).
+
+## Source code
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/donut).
 
 ## Conclusion
 

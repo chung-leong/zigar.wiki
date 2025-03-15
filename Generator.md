@@ -1,6 +1,7 @@
-The `zigar.function.Generation` parametric struct provides an interface to a JavaScript
+The [`zigar.function.Generation`](zigar.function.Generator(T)) parametric struct provides an 
+interface to a JavaScript
 [Async Generator object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator).
-It's analogous to a [`Promise`](Promise), except that it yields data multiple times.
+It's analogous to a [`Promise`](Promise) except that it yields data multiple times.
 
 ## JavaScript-to-Zig function calls
 
@@ -58,11 +59,11 @@ string 8
 string 9
 ```
 
-The code above spawns a thread, which sends strings to the JavaScript side, one after another.
+The code above spawns a thread which sends strings to the JavaScript side, one after another.
 Generation would pause when result previously sent hasn't been processed yet.
 
-The `yield()` method returns false when the `for async ()` loop on the JavaScript side is
-broken by a `break`, `return`, or `throw` statement:
+The [`yield()`](zigar.function.Generator(T).yield(self,-value)) method returns false when the 
+for async ()` loop on the JavaScript side is broken by a `break`, `return`, or `throw` statement:
 
 ```zig
 const std = @import("std");
@@ -114,8 +115,8 @@ finally
 Note the order of the printed lines. The `finally` clause is reached only after `yield()` has
 returned false (i.e. after the stoppage of content generation on the Zig side).
 
-`end()` is simply `yield(null)`, with the return value ignored. It should not be called when
-`yield()` has previously returned `false`.
+[`end()`](zigar.function.Generator(T).end(self)) is simply `yield(null)` with the return value 
+ignored. It should not be called when `yield()` has previously returned `false`.
 
 If the function returns an error, the async generator would throw it on the JavaScript side:
 
@@ -157,7 +158,8 @@ Error: Out of memory
 }
 ```
 
-You can use the `pipe()` method to generate results from a Zig iterator:
+You can use the [`pipe()`](zigar.function.Generator(T).pipe(self,-iterator)) method to generate 
+results from a Zig iterator:
 
 ```zig
 const std = @import("std");
@@ -209,8 +211,9 @@ world
 chicken
 ```
 
-As in case of [`Promise`](Promise), you can use `zigar.thread.WorkQueue` to handle the
-asynchronous generation of results:
+As in case of [`Promise`](Promise), you can use 
+[`zigar.thread.WorkQueue`](zigar.thread.WorkQueue(ns)) to handle the asynchronous generation of 
+results:
 
 ```zig
 const std = @import("std");
@@ -264,16 +267,18 @@ generator-example-2.zig (file)
 ...
 ```
 
-Because `scanDir()` returns an iterator, the third argument to `push()` is expected to
-be a compatible `Generator` type. We use `zigar.function.GeneratorOf` to define it, based on the
+Because `scanDir()` returns an iterator, the third argument to 
+[`push()`](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)) is expected to be a 
+compatible `Generator` type. We use 
+[`zigar.function.GeneratorOf`](zigar.function.GeneratorOf(function)) to define it, based on the 
 return value of the iterator's `next()` method
 ([`IteratorError`](https://ziglang.org/documentation/master/std/#std.fs.Dir.IteratorError) `!`
 [`Entry`](https://ziglang.org/documentation/master/std/#std.fs.Dir.Entry) in this case) with
 the error set of the function itself
 ([`OpenError`](https://ziglang.org/documentation/master/std/#std.fs.File.OpenError) from
 [`openDirAbsolute()`](https://ziglang.org/documentation/master/std/#std.fs.openDirAbsolute))
-added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is called on it to send its
-output through to the JavaScript generator.
+added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is used to send its output 
+through to the JavaScript generator.
 
 ## Zig-to-JavaScript function calls
 
@@ -387,7 +392,7 @@ finally
 ```
 
 You can pass an `Allocator` to the JavaScript function. The generator will allocate memory from it
-when it perform conversion to Zig objects:
+when it converts regular JavaScript values to Zig objects:
 
 ```zig
 const std = @import("std");
@@ -459,8 +464,9 @@ real_name = Natasha Romanoff, superhero_name = Black Widow, age = 37
 error = Unexpected
 ```
 
-`init()` of `Generator`, like its counterpart in `Promise`, will cast any compatible callback
-function to the required type. Instead of `?*anyopaque`, we want the first argument to be
-be `*std.mem.Allocator` for convenience's sake.
+[`init()`](zigar.function.Generator(T).init(ptr,-cb)) of `Generator`, like its counterpart in 
+`Promise`, will cast any compatible callback function to the required type. 
+Instead of `?*anyopaque`, for convenience's sake we want the first argument to be
+`*std.mem.Allocator`.
 
 `error{Unexpected}` is used here to capture all possible errors.
