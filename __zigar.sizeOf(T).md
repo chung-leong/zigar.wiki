@@ -22,3 +22,6 @@ console.log(sizeOf(Struct2));
 8
 16
 ```
+
+---
+[Special exports: __zigar](Special-exports-__zigar)

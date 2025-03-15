@@ -42,3 +42,6 @@ const doc = openDoc('/local/file.ext');
 ```
 
 The file would have to be transpiled with `topLevelAwait` set to `false`.
+
+---
+[Special exports: __zigar](Special-exports-__zigar)
