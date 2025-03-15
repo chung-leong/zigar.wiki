@@ -79,8 +79,8 @@ Multiple numbers:
   A public function in `ns`.
 * `args`: `std.meta.ArgsTuple(@TypeOf(func))`
   Tuple holding arguments for `func`.
-* `dest`: [`?PromiseOf(func)`](zigar.function.PromiseOf(function).md) or 
-  [`?GeneratorOf(func)`](zigar.function.GeneratorOf(function).md)
+* `dest`: [`?PromiseOf(func)`](zigar.function.PromiseOf(function)) or 
+  [`?GeneratorOf(func)`](zigar.function.GeneratorOf(function))
   Optional `Promise` or `Generator` struct depending on whether `func` returns an [Iterator](Iterator).
 
 **Return value:**

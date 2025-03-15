@@ -29,4 +29,4 @@ comptime {
 
 **Return value:**
 
-* [`Promise(T)`](zigar.function.Promise(T).md)
+* [`Promise(T)`](zigar.function.Promise(T))
