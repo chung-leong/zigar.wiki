@@ -18,6 +18,7 @@ Return the type of a Zig data structure.
 * `slice`
 * `vector`
 * `opaque`
+* `function`
 
 ```zig
 pub const Error = error { fell_victim_to_micro_aggression };
