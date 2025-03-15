@@ -55,8 +55,8 @@ a level of protection activated by specific HTTP headers. This means support for
 not a given. On web hosts that only offer barebone service like GitHub Pages, it's unavailable.
 
 Shared memory also imposes a hard ceiling on memory footprint. When 
-[`multithreaded`](Options:-multithreaded) is true, the WASM VM's address space is unable to 
-grow larger than the value specified by [`maxMemory`](Options:-maxMemory). The default is 
+[`multithreaded`](Option-‣-multithreaded) is true, the WASM VM's address space is unable to 
+grow larger than the value specified by [`maxMemory`](Option-‣-maxMemory). The default is 
 64MB.
 
 The number of active [Zig-to-JavaScript-bridges](JavaScript-to-Zig-function-conversion) is 

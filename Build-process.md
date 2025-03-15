@@ -18,7 +18,7 @@ Zigar would go through the following steps:
 5. Copy `/home/eric/project_x/zig/build.zig.zon` to `/tmp/zigar-build/project_x-3127ddfd` if it exists.
 6. Run the command `zig build -Doptimize=ReleaseSmall -Dtarget=linux-x86_64-gnu`.
 7. If an error occurs, write the compiler output to `/tmp/zigar-build/project_x-3127ddfd/log`
-8. Remove `/tmp/zigar-build/project_x-3127ddfd` if [`clean`](Options:-clean) is `true`
+8. Remove `/tmp/zigar-build/project_x-3127ddfd` if [`clean`](Option-‣-clean) is `true`
 
 The build directory would look like this afterward:
 ```
