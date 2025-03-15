@@ -93,7 +93,7 @@ number = 123, text = Hello world
 
 ## Allocator
 
-An `Allocator`(Allocator#zig-to-JavaScript-function-calls) can be passed to the JavaScript side 
+An [`Allocator`](Allocator#zig-to-JavaScript-function-calls) can be passed to the JavaScript side 
 when the function is expected to return variable-length data. Consult its documentation for
 details.
 

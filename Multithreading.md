@@ -55,13 +55,13 @@ a level of protection activated by specific HTTP headers. This means support for
 not a given. On web hosts that only offer barebone service like GitHub Pages, it's unavailable.
 
 Shared memory also imposes a hard ceiling on memory footprint. When 
-[`multithreaded`](Configuration#multithreaded) is true, the WASM VM's address space is unable to 
-grow larger than the value specified by [`maxMemory`](Configuration#maxmemory). The default is 
+[`multithreaded`](Options:-multithreaded) is true, the WASM VM's address space is unable to 
+grow larger than the value specified by [`maxMemory`](Options:-maxMemory). The default is 
 64MB.
 
-The number of active [Zig-to-bridges](JavaScript-Zig-function-conversion) is limited when 
-`multithreaded` is true. For each function type you can only point to 16 different JavaScript 
-functions.
+The number of active [Zig-to-JavaScript-bridges](JavaScript-to-Zig-function-conversion) is 
+limited  when  `multithreaded` is true. For each function type you can only point to 16 different 
+JavaScript functions.
 
 The web browser generally doesn't allow synchronous wait in the main thread (due to the 
 potential impact on the user interface). Functions like 

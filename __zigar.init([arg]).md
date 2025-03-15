@@ -18,7 +18,7 @@ hello();
 hello
 ```
 
-Use of this function is only necessary when [`topLevelAwait`](Configuration#toplevelawait) is 
+Use of this function is only necessary when [`topLevelAwait`](Options:-topLevelAwait) is 
 `false`. For node-zigar, this function is useless. It returns a promise that resolves immediately.
 
 `init()` accepts WASI interface object as an a optional argument. Suppose you have transcoded a

@@ -1,5 +1,5 @@
 As of Zig 0.14.0, thread support for WebAssembly is still a work in progress. When 
-[`multithreaded`](Configuration#multithreaded) is set to true, the Zig compiler will fail with a 
+[`multithreaded`](Options:-multithreaded) is set to true, the Zig compiler will fail with a 
 message informing you that multithread support for `WasmAllocator` is still a TODO item.
 
 In order to use multithreading in your app, you will have to hot-patch the Zig standard library. 
