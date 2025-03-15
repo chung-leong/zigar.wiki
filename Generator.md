@@ -272,11 +272,11 @@ Because `scanDir()` returns an iterator, the third argument to
 compatible `Generator` type. We use 
 [`zigar.function.GeneratorOf`](zigar.function.GeneratorOf(function)) to define it, based on the 
 return value of the iterator's `next()` method
-([`IteratorError`](https://ziglang.org/documentation/master/std/#std.fs.Dir.IteratorError) `!`
-[`Entry`](https://ziglang.org/documentation/master/std/#std.fs.Dir.Entry) in this case) with
+([`IteratorError`](https://ziglang.org/documentation/0.14.0/std/#std.fs.Dir.IteratorError) `!`
+[`Entry`](https://ziglang.org/documentation/0.14.0/std/#std.fs.Dir.Entry) in this case) with
 the error set of the function itself
-([`OpenError`](https://ziglang.org/documentation/master/std/#std.fs.File.OpenError) from
-[`openDirAbsolute()`](https://ziglang.org/documentation/master/std/#std.fs.openDirAbsolute))
+([`OpenError`](https://ziglang.org/documentation/0.14.0/std/#std.fs.File.OpenError) from
+[`openDirAbsolute()`](https://ziglang.org/documentation/0.14.0/std/#std.fs.openDirAbsolute))
 added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is used to send its output 
 through to the JavaScript generator.
 

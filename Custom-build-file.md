@@ -35,9 +35,9 @@ Place dependent packages in the `imports` tuple. Example:
 ## Adding a C source file
 
 Call
-[`addIncludePath`](https://ziglang.org/documentation/master/std/#std.Build.Step.Compile.addIncludePath)
+[`addIncludePath`](https://ziglang.org/documentation/0.14.0/std/#std.Build.Step.Compile.addIncludePath)
 to add directories holding expected header files. Call
-[`addCSourceFile`](https://ziglang.org/documentation/master/std/#std.Build.Step.Compile.addCSourceFile)
+[`addCSourceFile`](https://ziglang.org/documentation/0.14.0/std/#std.Build.Step.Compile.addCSourceFile)
 to add the source file itself.
 
 ```zig
