@@ -5,11 +5,7 @@ Return the type of a Zig data structure.
 * `primitive`
 * `array`
 * `struct`
-* `extern struct`
-* `packed struct`
-* `extern union`
-* `bare union`
-* `tagged union`
+* `union`
 * `error union`
 * `error set`
 * `enum`
@@ -57,7 +53,7 @@ error set
 struct
 error union
 optional
-tagged union
+union
 ```
 
 ---
