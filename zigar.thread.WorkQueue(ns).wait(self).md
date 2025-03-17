@@ -52,7 +52,7 @@ Error: File not found
 
 **Return value:**
 
-`ThreadStartError!void`
+`void` or `ThreadStartError!void`
 
 ---
 [`WorkQueue`](zigar.thread.WorkQueue(ns)) | 

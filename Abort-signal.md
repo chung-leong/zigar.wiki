@@ -53,7 +53,7 @@ try {
 }
 ```
 ```
-[Error: Aborted] { number: 101 }
+[Error: Aborted] { number: 169 }
 ```
 
 The Zig code above spawns a thread that doesn't do anything except spin in place until the abort
@@ -74,20 +74,21 @@ how 32 threads are told to stop performing a pointless task:
 const std = @import("std");
 const zigar = @import("zigar");
 
-const allocator = zigar.mem.getDefaultAllocator();
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
 const Promise = zigar.function.PromiseOf(thread_ns.pointless);
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
-pub fn start() !void {
-    try zigar.thread.use();
+pub fn start(promise: zigar.function.Promise(void)) !void {
     try work_queue.init(.{
         .allocator = allocator,
         .n_jobs = 32,
     });
+    work_queue.waitAsync(promise);
 }
 
-pub fn stop() void {
-    zigar.thread.end();
+pub fn stop(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn pointless(a: std.mem.Allocator, promise: Promise, signal: zigar.function.AbortSignal) !void {
@@ -110,12 +111,12 @@ const thread_ns = struct {
 import { pointless, start, stop } from './abort-signal-example-2.zig';
 
 try {
-    start();
+    await start();
     const signal = AbortSignal.timeout(200);
     const numbers = await pointless({ signal });
     console.log(numbers.valueOf());
 } finally {
-    stop();
+    await stop();
 }
 ```
 ```

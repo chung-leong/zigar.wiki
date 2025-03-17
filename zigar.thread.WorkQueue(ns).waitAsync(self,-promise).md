@@ -41,7 +41,7 @@ await startup(4);
 **Arguments:**
 
 * `self`: `@This()`
-* `promise`: `Promise(ThreadStartError!void)`
+* `promise`: `Promise(void)` or `Promise(ThreadStartError!void)`
 
 **Return value:**
 

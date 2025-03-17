@@ -6,16 +6,16 @@ const allocator = gpa.allocator();
 const Promise = zigar.function.PromiseOf(thread_ns.pointless);
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
-pub fn start() !void {
-    try zigar.thread.use();
+pub fn start(promise: zigar.function.Promise(void)) !void {
     try work_queue.init(.{
         .allocator = allocator,
         .n_jobs = 32,
     });
+    work_queue.waitAsync(promise);
 }
 
-pub fn stop() void {
-    zigar.thread.end();
+pub fn stop(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn pointless(a: std.mem.Allocator, promise: Promise, signal: zigar.function.AbortSignal) !void {
