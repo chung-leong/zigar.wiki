@@ -24,7 +24,7 @@ console.log(jedi.valueOf());
 console.log(jedi.toJSON());
 ```
 ```
-{ age: 72n, err: [ZigError: Fell to the dark side] { number: 47 } }
+{ age: 72n, err: [Error: Fell to the dark side] { number: 169 } }
 { age: 72, err: { error: 'Fell to the dark side' } }
 ```
 

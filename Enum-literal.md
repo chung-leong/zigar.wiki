@@ -14,7 +14,7 @@ console.log(value);
 console.log(literal);
 ```
 ```
-enum-literal-example-1.Pet {
+Pet {
   [Symbol(memory)]: DataView {
     byteLength: 1,
     byteOffset: 0,

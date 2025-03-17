@@ -267,27 +267,27 @@ pub fn setI8(array: []i8, value: i8) void {
 }
 ```
 ```js
-import { setI8 } from './pointer-example-4.zig';
+import { setU8 } from './pointer-example-4.zig';
 
 const buffer = new ArrayBuffer(5);
-setI8(buffer, 8);
+setU8(buffer, 8);
 console.log(buffer);
 ```
 ```
 ArrayBuffer { [Uint8Contents]: <08 08 08 08 08>, byteLength: 5 }
 ```
 
-As you can see, the function modifies the buffer. A `[]i8` pointer also accepts a typed array:
+As you can see, the function modifies the buffer. A `[]u8` pointer also accepts a typed array:
 
 ```js
-import { findMeaning } from './pointer-example-4.zig';
+import { setU8 } from './pointer-example-4.zig';
 
-const array = new Int8Array(1);
-setI8(array, 42);
+const array = new Uint8Array(1);
+setU8(array, 42);
 console.log(array);
 ```
 ```
-Int8Array(5) [ 42, 42, 42, 42, 42 ]
+Uint8Array(5) [ 42, 42, 42, 42, 42 ]
 ```
 
 The chart below shows which pointer type is compatible with which JavaScript objects:
@@ -295,7 +295,7 @@ The chart below shows which pointer type is compatible with which JavaScript obj
 | Zig pointer type | JavaScript object types                                      |
 |------------------|--------------------------------------------------------------|
 | `[]u8`           | `Uint8Array`, `Uint8ClampedArray`, `DataView`, `ArrayBuffer` |
-| `[]i8`           | `Int8Array`, `DataView`, `ArrayBuffer`,                      |
+| `[]i8`           | `Int8Array`, `DataView`                                      |
 | `[]u16`          | `Unt16Array`, `DataView`                                     |
 | `[]i16`          | `Int16Array`, `DataView`                                     |
 | `[]u32`          | `Uint32Array`, `DataView`                                    |
@@ -307,22 +307,6 @@ The chart below shows which pointer type is compatible with which JavaScript obj
 
 These mappings are also applicable to single pointers (e.g. `*i32`) and slice pointers to arrays
 and vectors (e.g. `[][4]i32`, `[]@Vector(4, f32)`).
-
-If you pass an incompatible array, auto-vivification would occur. A object with its own memory gets
-created and its content filled with values from the given array. It is then passed to the function,
-gets modified, and is tossed out immediately. As that's unlikely the desired behavior, Zigar will
-issue a warning when that happens:
-```js
-import { setI8 } from './pointer-example-4.zig';
-
-const array = new Uint8Array(5);
-setI8(array, 42);
-console.log(array);
-```
-```
-Implicitly creating an Int8Array from an Uint8Array
-Uint8Array(5) [ 0, 0, 0, 0, 0 ]
-```
 
 ## Explicit casting
 

@@ -122,15 +122,15 @@ The reverse is also possible. Strings and numbers can be casted into errors:
 ```js
 import { FileOpenError } from './error-set-example-1.zig';
 
-console.log(FileOpenError(47));
+console.log(FileOpenError(169));
 console.log(FileOpenError('Error: Access denied'));
 console.log(FileOpenError('access_denied'));
 console.log(FileOpenError(42));
 ```
 ```
-[ZigError: Access denied] { number: 28 }
-[ZigError: Access denied] { number: 28 }
-[ZigError: Access denied] { number: 28 }
+[Error: Access denied] { number: 169 }
+[Error: Access denied] { number: 169 }
+[Error: Access denied] { number: 169 }
 undefined
 ```
 
@@ -164,7 +164,7 @@ import { FileOpenError } from './error-set-example-1.zig';
 console.log(FileOpenError(JSON.parse('{"error":"File not found"}')));
 ```
 ```
-[ZigError: File not found] { number: 30 }
+[Error: File not found] { number: 30 }
 ```
 
 ## anyerror

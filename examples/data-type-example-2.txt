@@ -1,7 +1,7 @@
-data-type-example-2.Line {
+Line {
   [Symbol(slots)]: {
-    '0': data-type-example-2.Point { [Symbol(memory)]: [DataView] },
-    '1': data-type-example-2.Point { [Symbol(memory)]: [DataView] }
+    '0': Point { [Symbol(memory)]: [DataView] },
+    '1': Point { [Symbol(memory)]: [DataView] }
   },
   [Symbol(memory)]: DataView {
     byteLength: 16,
@@ -12,7 +12,7 @@ data-type-example-2.Line {
     }
   }
 }
-data-type-example-2.Point {
+Point {
   [Symbol(memory)]: DataView {
     byteLength: 8,
     byteOffset: 0,
@@ -22,7 +22,7 @@ data-type-example-2.Point {
     }
   }
 }
-data-type-example-2.Point {
+Point {
   [Symbol(memory)]: DataView {
     byteLength: 8,
     byteOffset: 8,

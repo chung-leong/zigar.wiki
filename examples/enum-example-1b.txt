@@ -1,0 +1,3 @@
+pet = dog
+pet = cat
+args[0]: Enum item of the type Pet expected, received dingo
