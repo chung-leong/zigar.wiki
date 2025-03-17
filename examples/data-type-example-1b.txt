@@ -1,13 +1,4 @@
 {
-  name: '$',
-  desc: {
-    get: [Function: getSelf],
-    set: [Function: initializer],
-    enumerable: false,
-    configurable: true
-  }
-}
-{
   name: 'dataView',
   desc: {
     get: [Function: get] { special: true },
@@ -28,18 +19,27 @@
 {
   name: 'x',
   desc: {
-    get: [Function: getValue],
-    set: [Function: setValue] { required: true },
-    enumerable: true,
+    get: [Function: get],
+    set: [Function: set] { required: true },
+    enumerable: false,
     configurable: true
   }
 }
 {
   name: 'y',
   desc: {
-    get: [Function: getValue],
-    set: [Function: setValue] { required: true },
-    enumerable: true,
+    get: [Function: get],
+    set: [Function: set] { required: true },
+    enumerable: false,
+    configurable: true
+  }
+}
+{
+  name: '$',
+  desc: {
+    get: [Function: Ae],
+    set: [Function: u],
+    enumerable: false,
     configurable: true
   }
 }

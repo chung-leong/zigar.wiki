@@ -13,6 +13,7 @@ In JavaScript, Zig data types are represented by objects with hidden fields. One
 `Symbol(memory)`, which holds a
 [DataView](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView). 
 You can see these objects' internals if you dump them into the console:
+
 ```zig
 pub const Uint32 = u32;
 pub const Point = struct { x: f32, y: f32 };
@@ -58,6 +59,7 @@ Point {
 [Getters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get) and 
 [setters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/set) provide 
 access to the underlying bytes:
+
 ```js
 import { Point } from './data-type-example-1.zig';
 
