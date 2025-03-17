@@ -5,7 +5,7 @@ u32 {
     buffer: ArrayBuffer { [Uint8Contents]: <ff 01 00 00>, byteLength: 4 }
   }
 }
-data-type-example-1.Point {
+Point {
   [Symbol(memory)]: DataView {
     byteLength: 8,
     byteOffset: 0,

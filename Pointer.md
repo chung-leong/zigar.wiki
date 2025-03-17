@@ -48,9 +48,9 @@ module.b.pointer.print();
 module.a.print();
 ```
 ```
-pointer-example-1.StructA{ .number1 = -123, .number2 = -456 }
-pointer-example-1.StructA{ .number1 = 123, .number2 = 456 }
-pointer-example-1.StructA{ .number1 = 1, .number2 = 2 }
+pointer-example-1.StructA{ .number1 = -123, .number2 = -2 }
+pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
+pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
 ```
 
 Notice how `a` has been modified through the pointer.

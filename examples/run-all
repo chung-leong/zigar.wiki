@@ -1,2 +1,2 @@
 #!/bin/bash
-find . -type f -name "*.js" -exec ./run "{}" \;
+find ./*.js -type f -print0 | sort -z | xargs -L1 -r0 ./run

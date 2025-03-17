@@ -488,7 +488,7 @@ call(async (ptr) => {
 ```
 ```
 { x: 1.5, y: 2.5 }
-{ x: 0, y: 0 }
+{ x: -3.067365169704512e+29, y: 4.591354418360263e-41 }
 ```
 
 The first `await` statement is where the synchronous portion of the JavaScript ends. That's 

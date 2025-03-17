@@ -26,7 +26,7 @@ const ns = struct {
     threadlocal var text: []const u8 = undefined;
 
     pub fn onThreadStart(a: std.mem.Allocator, number: i32, string: []const u8) !void {
-        text = try std.fmt.allocPrint(a, "number = {d}, string = {s}", .{ number, string });
+        text = try std.fmt.allocPrint(a, "number = {d}, string = {s}\n", .{ number, string });
     }
 
     pub fn onThreadEnd(a: std.mem.Allocator) void {
