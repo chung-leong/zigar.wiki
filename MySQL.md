@@ -527,8 +527,9 @@ integer type:
 
 ## Configuring the app for deployment
 
-Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
-First change the import statements:
+Follow the same steps as described in the 
+[the hello world example](Hello-world-(Node)#configuring-the-app-for-deployment). First change the 
+import statements:
 
 ```js
 import { closeDatabase, findPersons, insertPerson, openDatabase } from '../lib/mysql.zigar';

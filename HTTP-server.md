@@ -555,8 +555,9 @@ Getting stats from the server:
 
 ## Configuring the app for deployment
 
-Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
-First change the import statement so it loads a Zigar module instead of a Zig file:
+Follow the same steps as described in the 
+[the hello world example](Hello-world-(Node)#configuring-the-app-for-deployment). First change the
+import statement so it loads a Zigar module instead of a Zig file:
 
 ```js
 import { getServerStats, startServer, stopServer, storeText } from '../lib/server.zigar';

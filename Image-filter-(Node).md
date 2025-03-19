@@ -392,8 +392,9 @@ to a deadlock.
 
 ## Configuring the app for deployment
 
-Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
-First change the import statement:
+Follow the same steps as described in the 
+[the hello world example](Hello-world-(Node)#configuring-the-app-for-deployment). First change the 
+import statement:
 
 ```js
   const { 

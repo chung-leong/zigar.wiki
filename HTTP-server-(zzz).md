@@ -442,8 +442,9 @@ using two very different programming languages. That's kidna neat.
 
 ## Configuring the app for deployment
 
-Follow the same steps as described in the [the hello world example](Hello-world-(Node)).
-First change the import statements:
+Follow the same steps as described in the 
+[the hello world example](Hello-world-(Node)#configuring-the-app-for-deployment). First change the
+import statements:
 
 ```js
 import { startServer, setBaseHandler, setCatHandler } from '../lib/server.zigar';

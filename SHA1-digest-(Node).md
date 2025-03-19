@@ -33,7 +33,8 @@ import { sha1 } from '../zig/sha1.zig';
 console.log(sha1('hello world').string);
 ```
 
-We make the same changes to `package.json` as we had in [the previous example](Hello-world-(Node)):
+We make the same changes to `package.json` as we had in 
+[the previous example](Hello-world-(Node)#configuring-the-app-for-deployment):
 
 ```json
   "type": "module",
