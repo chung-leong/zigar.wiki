@@ -55,35 +55,30 @@ pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
 
 Notice how `a` has been modified through the pointer.
 
-## Auto-vivification
+Certain operations that use
+[`Symbol.toPrimitive()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive)
+trigger auto-defererencing of primitive pointers:
 
-Assignment to a pointer changes its target:
+```zig
+var int: i32 = 123;
+pub var int_ptr = &int;
+```
 ```js
-import module from './pointer-example-1.zig';
+import module from './pointer-example-2.zig';
 
-module.b.child = { number1: -123, number2: -456 };
-module.b.pointer = { number1: 123, number2: 456 };
-module.b.child.print();
-module.b.pointer.print();
-module.a.print();
+console.log(`${module.int_ptr}`);
+console.log(Number(module.int_ptr));
+console.log(module.int_ptr == 123);
 ```
 ```
-pointer-example-1.StructA{ .number1 = -123, .number2 = -456 }
-pointer-example-1.StructA{ .number1 = 123, .number2 = 456 }
-pointer-example-1.StructA{ .number1 = 1, .number2 = 2 }
-```
-
-While the assignment to `child` altered the struct, the assignment to `pointer` actually changed
-the pointer's target to a new instance of `StructA`, created automatically by Zigar when it detected that
-the object given isn't an instance of `StructA`. It's equivalentt to doing the following:
-
-```js
-module.b.pointer = new StructA({ number1: 123, number2: 456 });
+123
+123
+true
 ```
 
 ## Explicitly dereferencing
 
-In order to modify the target of a pointer as a whole, you'd need to explicitly deference the
+In order to modify the target of a pointer as a whole, you need to explicitly deference the
 pointer:
 ```js
 import module from './pointer-example-1.zig';
@@ -112,9 +107,6 @@ import module from './pointer-example-2.zig';
 
 console.log(module.int_ptr['*']);
 module.int_ptr['*'] = 555;
-console.log(module.int);
-module.int_ptr = 42;
-console.log(module.int);
 ```
 ```
 123
@@ -122,24 +114,7 @@ console.log(module.int);
 555
 ```
 
-You can see once again here how assignment to a pointer changes its target (`int` was not set to
-42).
 
-Certain operations that use
-[`Symbol.toPrimitive`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive)
-would trigger auto-defererencing of primitive pointers:
-```js
-import module from './pointer-example-2.zig';
-
-console.log(`${module.int_ptr}`);
-console.log(Number(module.int_ptr));
-console.log(module.int_ptr == 123);
-```
-```
-123
-123
-true
-```
 
 ## Pointer arguments
 
