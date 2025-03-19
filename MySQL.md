@@ -31,7 +31,7 @@ manually create the `build.zig.zon` for this project:
 
 ```zig
 .{
-    .name = "mysql-test",
+    .name = .mysql_demo,
     .version = "0.0.0",
     .dependencies = .{
         .myzql = .{
@@ -44,12 +44,13 @@ manually create the `build.zig.zon` for this project:
         "build.zig.zon",
         "src",
     },
+    .fingerprint = 0xc120485323d8f57b,
 }
 ```
 
 Make sure the hash matches the one given by the `zig fetch` command.
 
-Open `build.zig` and add zzz as a dependency:
+Open `build.zig` and add myzql as a dependency:
 
 ```zig
     const zigar = b.createModule(.{
@@ -57,7 +58,6 @@ Open `build.zig` and add zzz as a dependency:
     });
     const myzql = b.dependency("myzql", .{}).module("myzql");
 ```
-
 
 And insert it into the list of imports:
 
@@ -86,10 +86,12 @@ const DatabaseParams = struct {
 };
 
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
 
 pub fn openDatabase(params: DatabaseParams) !void {
     try work_queue.init(.{
-        .allocator = zigar.mem.getDefaultAllocator(),
+        .allocator = allocator,
         .n_jobs = params.threads,
         .thread_start_params = .{params},
     });
@@ -125,15 +127,15 @@ const thread_ns = struct {
 ```
 
 `zigar.thread.WorkQueue` is a parameterized `struct` that contains a non-blocking queue and a
-number of threads. When we push work units onto the queue, one of its threads will pick it up and
+thread pool. When we push work units onto the queue, one of its threads will pick it up and
 perform the work. The types of work that can be performed are contained in the namespace passed to
 `WorkQueue()`, `thread_ns` in this case. At the moment we only have the initialization function
 `onThreadStart()` and the clean-up function `onThreadEnd()`. As their names suggest, these are run
 in each thread when it starts and when it ends.
 
-Here, `onThreadEnd()` tries to connect to the database. If successful, it stores the connection
-in a `threadlocal` variable. It receives parameters from `WorkQueue`, which in turns receives
-them from `openDatabase()`.
+`onThreadEnd()` tries to connect to the database. If successful, it stores the connection in a 
+`threadlocal` variable. It receives parameters from `WorkQueue`, which in turns receives them from
+`openDatabase()`.
 
 `openDatabase()` calls `work_queue.wait()` to ensure that all threads have successfully open a
 connection. If any calls to `onThreadStart()` had resulted in an error, `wait()` would return
@@ -141,9 +143,6 @@ that error.
 
 `onThreadEnd()` closes each thread's database connection. Since it accepts no arguments, there
 was no need to provide `thread_end_params` to `work_queue.init()`.
-
-We need to use `zigar.thread.use()` and `zigar.thread.end()` because we'll be calling JavaScript
-functions from threads other than the main.
 
 To test our code we need a working MySql or MariaDB server. If you have Docker installed on your
 computer, getting one up is easy enough:
@@ -189,11 +188,11 @@ Now, create `index.js` in the `src` sub-directory:
 import { closeDatabase, openDatabase } from '../zig/mysql.zig';
 
 openDatabase({
-  host: '172.17.0.2',
-  username: 'zig_user',
-  password: 'password123',
-  database: 'testdb',
-  threads: 4,
+    host: '172.17.0.2',
+    username: 'zig_user',
+    password: 'password123',
+    database: 'testdb',
+    threads: 4,
 });
 closeDatabase();
 ```
@@ -385,11 +384,11 @@ which can be either a `Promise` or a `Generator` struct. In this case, because
 
 `Generator` contains an `anyopaque` pointer and a function pointer. It serves as an interface to
 an [`AsyncGenerator`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
-object on the JavaScript side. The function pointer is of the type `fn (*anyopaque, error{ ... }!?T) bool`,
-with the second argument being the generator's "payload". When null is passed, the generator shuts
-down. When an error is passed, that gets thrown on the JavaScript side. The return value signals
-whether the caller expects more data. It'll be `false` if a `break`, `return`, or `throw` occurs
-within a `for await (...)` loop.
+object on the JavaScript side. The function pointer is of the type 
+`fn (*anyopaque, error{ ... }!?T) bool`, with the second argument being the generator's "payload". 
+When null is passed, the generator shuts down. When an error is passed, that gets thrown on the 
+JavaScript side. The return value signals whether the caller expects more data. It'll be `false` if
+a `break`, `return`, or `throw` occurs within a `for await (...)` loop.
 
 `GeneratorOf()` is a convenience function that defines a `Generator` using the given function's
 return value. It automatically merges the error set of the function with the error set of the
@@ -401,17 +400,17 @@ To see the code in action, let us modify `index.js`:
 import { closeDatabase, findPersons, openDatabase } from '../zig/mysql.zig';
 
 (async () => {
-  openDatabase({
-    host: '172.17.0.2',
-    username: 'zig_user',
-    password: 'password123',
-    database: 'testdb',
-    threads: 4,
-  });
-  for await (const person of findPersons()) {
-    console.log(person.valueOf());
-  }
-  closeDatabase();
+    openDatabase({
+        host: '172.17.0.2',
+        username: 'zig_user',
+        password: 'password123',
+        database: 'testdb',
+        threads: 4,
+    });
+    for await (const person of findPersons()) {
+        console.log(person.valueOf());
+    }
+    closeDatabase();
 })();
 ```
 
@@ -441,32 +440,32 @@ import { closeDatabase, findPersons, openDatabase } from '../zig/mysql.zig';
 const fastify = Fastify();
 fastify.register(FormBody);
 fastify.get('/', async (req, reply) => {
-  const stream = new PassThrough();
-  reply.type('html');
-  reply.send(stream);
-  stream.write(`<!doctype html>`);
-  stream.write(`<html lang="en"><head><meta charset="UTF-8" /><title>MyZql test</title></head><body>`);
-  stream.write(`<form method="POST"><ul>`);
-  for await (const person of findPersons()) {
-    stream.write(`<li>${person.name.string} (${person.age})</li>`);
-  }
-  stream.write(`<li><input name="name"> (<input name="age" size="2">) <button>Add</button></li>`)
-  stream.write(`</ul></form>`);
-  stream.write(`</body></html>`);
-  stream.end();
+    const stream = new PassThrough();
+    reply.type('html');
+    reply.send(stream);
+    stream.write(`<!doctype html>`);
+    stream.write(`<html lang="en"><head><meta charset="UTF-8" /><title>MyZql test</title></head><body>`);
+    stream.write(`<form method="POST"><ul>`);
+    for await (const person of findPersons()) {
+        stream.write(`<li>${person.name.string} (${person.age})</li>`);
+    }
+    stream.write(`<li><input name="name"> (<input name="age" size="2">) <button>Add</button></li>`)
+    stream.write(`</ul></form>`);
+    stream.write(`</body></html>`);
+    stream.end();
 });
 fastify.post('/', async (req, reply) => {
-  console.log(req.body);
-  reply.redirect('/', 302);
+    console.log(req.body);
+    reply.redirect('/', 302);
 })
 fastify.addHook('onClose', () => closeDatabase());
 
 openDatabase({
-  host: '172.17.0.2',
-  username: 'zig_user',
-  password: 'password123',
-  database: 'testdb',
-  threads: 4,
+    host: '172.17.0.2',
+    username: 'zig_user',
+    password: 'password123',
+    database: 'testdb',
+    threads: 4,
 });
 const address = await fastify.listen({ port: 3000 });
 console.log(`Listening at ${address}`);
@@ -497,7 +496,7 @@ Then the worker function:
     }
 ```
 
-And finally the work submitting function, callable from JavaScript:
+And finally the work-submitting function, callable from JavaScript:
 
 ```zig
 pub fn insertPerson(person: Person, promise: zigar.function.PromiseOf(thread_ns.insertPerson)) !void {
@@ -511,9 +510,9 @@ That's it! Now is just a matter of plugging it into POST handler:
 
 ```js
 fastify.post('/', async (req, reply) => {
-  const id = await insertPerson(req.body);
-  console.log({ id });
-  reply.redirect('/', 302);
+    const id = await insertPerson(req.body);
+    console.log({ id });
+    reply.redirect('/', 302);
 })
 ```
 
