@@ -1,12 +1,12 @@
-Define a [generator type](Generator) compatible with `function`. If the function has an argument 
-that is a `Generator`, that Generator type is returned. Otherwise the return value must be an 
-iterator or an error union of one. 
+Define a [generator type](Generator) with the return value type of `function` as the payload
 
 **Example:**
+
+```zig
 const std = @import("std");
 const zigar = @import("zigar");
 
-fn test1() error{InitFailed}!Iterator {
+fn hello() error{InitFailed}!Iterator {
     return error.InitFailed;
 }
 
@@ -16,14 +16,10 @@ const Iterator = struct {
     }
 };
 
-fn test2(generator: zigar.function.Generator(?bool)) void {
-    generator.end();
-}
-
 comptime {
-    std.debug.assert(zigar.function.GeneratorOf(test1) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32));
-    std.debug.assert(zigar.function.GeneratorOf(test2) == zigar.function.Generator(?bool));
+    std.debug.assert(zigar.function.GeneratorOf(hello) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32));
 }
+```
 
 **Arguments:**
 
@@ -35,4 +31,5 @@ comptime {
 `Generator(T)`
 
 ---
-[`Generator`](zigar.function.Generator(T))
+[`Generator`](zigar.function.Generator(T)) |
+[`GeneratorArgOf`](zigar.function.GeneratorArgOf(function))

@@ -22,6 +22,7 @@ function is given an error instead, then a rejection occurs.
 
 **Functions:**
 
+* [`any(self)`](zigar.function.Promise(T).any(self))
 * [`init(ptr, cb)`](zigar.function.Promise(T).init(ptr,-cb))
 * [`partition(self, allocator, count)`](zigar.function.Promise(T).partition(self,-allocator,-count))
 * [`resolve(self, value)`](zigar.function.Promise(T).resolve(self,-value))

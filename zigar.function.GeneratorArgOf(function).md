@@ -1,0 +1,29 @@
+Return the first [generator type](Generator) in the argument list of `function`.
+
+**Example:**
+
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+fn world(generator: zigar.function.Generator(?bool)) void {
+    generator.end();
+}
+
+comptime {
+    std.debug.assert(zigar.function.GeneratorArgOf(world) == zigar.function.Generator(?bool));
+}
+```
+
+**Arguments:**
+
+* `function: anytype`  
+  A function or a function type. 
+
+**Return value:**
+
+`Generator(T)`
+
+---
+[`Generator`](zigar.function.Generator(T)) | 
+[`GeneratorOf`](zigar.function.GeneratorOf(function))
