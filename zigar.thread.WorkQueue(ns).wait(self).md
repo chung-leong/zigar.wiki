@@ -55,5 +55,5 @@ Error: File not found
 `void` or `ThreadStartError!void`
 
 ---
-[`WorkQueue`](zigar.thread.WorkQueue(ns)) | 
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) | 
 [`ThreadStartError`](zigar.thread.WorkQueue(ns).ThreadStartError)

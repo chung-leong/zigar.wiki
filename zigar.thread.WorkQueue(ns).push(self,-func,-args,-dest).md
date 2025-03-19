@@ -87,7 +87,7 @@ Multiple numbers:
 `error{OutOfMemory}!void`
 
 ---
-[`WorkQueue`](zigar.thread.WorkQueue(ns)) |
-[`PromiseOf`](zigar.function.PromiseOf(function)) |
-[`GeneratorOf`](zigar.function.GeneratorOf(function)) |
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) |
+[`PromiseOf(function)`](zigar.function.PromiseOf(function)) |
+[`GeneratorOf(function)`](zigar.function.GeneratorOf(function)) |
 [`Iterator`](Iterator)

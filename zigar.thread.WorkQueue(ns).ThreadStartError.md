@@ -4,4 +4,4 @@ union. `error{}` otherwise.
 This error set is returned by [`wait()`](zigar.thread.WorkQueue(ns).wait(self)).
 
 ---
-[`WorkQueue`](zigar.thread.WorkQueue(ns))
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns))

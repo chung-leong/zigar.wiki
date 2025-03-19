@@ -15,6 +15,6 @@ Struct containing options for `WorkQueue`.
    Argument tuple for `ns.onThreadEnd()`. Default to `{}` when function is absent`.
 
 ---
-[`WorkQueue`](zigar.thread.WorkQueue(ns)) |
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) |
 [`ThreadStartParams`](zigar.thread.WorkQueue(ns).ThreadStartParams) |
 [`ThreadEndParams`](zigar.thread.WorkQueue(ns).ThreadStartParams)  

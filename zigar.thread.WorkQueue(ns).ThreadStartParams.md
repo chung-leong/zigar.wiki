@@ -5,4 +5,4 @@ Obtained from
 [`std.meta.ArgsTuple`](https://ziglang.org/documentation/0.14.0/std/#std.meta.ArgsTuple).
 
 ---
-[`WorkQueue`](zigar.thread.WorkQueue(ns))
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns))

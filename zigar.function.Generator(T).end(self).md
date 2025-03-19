@@ -51,4 +51,4 @@ try {
 `void`
 
 ---
-[`Generator`](zigar.function.Generator(T))
+[`Generator(T)`](zigar.function.Generator(T))

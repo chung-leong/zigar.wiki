@@ -48,6 +48,6 @@ await startup(4);
 `void`
 
 ---
-[`WorkQueue`](zigar.thread.WorkQueue(ns)) |
-[`Promise`](zigar.function.Promise(T)) |
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) |
+[`Promise(T)`](zigar.function.Promise(T)) |
 [`ThreadStartError`](zigar.thread.WorkQueue(ns).ThreadStartError)

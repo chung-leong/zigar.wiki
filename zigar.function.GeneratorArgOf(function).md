@@ -25,5 +25,5 @@ comptime {
 `Generator(T)`
 
 ---
-[`Generator`](zigar.function.Generator(T)) | 
-[`GeneratorOf`](zigar.function.GeneratorOf(function))
+[`Generator(T)`](zigar.function.Generator(T)) | 
+[`GeneratorOf(function)`](zigar.function.GeneratorOf(function))

@@ -52,4 +52,4 @@ Bart: Eat my shorts!
 `Promise(T)`
 
 ---
-[`Promise`](zigar.function.Promise(T))
+[`Promise(T)`](zigar.function.Promise(T))
