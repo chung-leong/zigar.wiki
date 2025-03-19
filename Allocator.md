@@ -152,7 +152,11 @@ call(({ allocator }) => {
 });
 ```
 
-Auto-vivification occurs for struct fields as well:
+`alloc()` and `dupe()` are methods in `Allocator`'s special 
+[JavaScript interface](Allocator-(JavaScript-interface)). They work in manners analogous to the same
+functions in Zig.
+
+When a struct is returned by a function, auto-vivification will occurs for its fields:
 
 ```zig
 const std = @import("std");
@@ -192,7 +196,7 @@ Age: 53
 
 In the above code, memory is allocated for `real_name` and `superhero_name` because they're
 pointers. If the callback function returns `*const Avenger` instead, memory would be allocated
-for the struct itself as well:
+for the struct itself:
 
 ```
 const std = @import("std");
@@ -248,4 +252,7 @@ call(({ allocator }) => {
 
 **NOTE:** The examples above all leak memory, as calls to `zigar.function.release()` were omitted
 for brevity sake. They are not meant to represent realistic usage scenarios. Passing a JavaScript
-function to the Zig side and calling immediately is almost never useful.
+function to the Zig side and calling it immediately is almost never useful.
+
+---
+[Allocator (JavaScript interface)](Allocator-(JavaScript-interface))
