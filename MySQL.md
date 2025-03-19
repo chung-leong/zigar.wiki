@@ -473,7 +473,7 @@ console.log(`Listening at ${address}`);
 
 It's as simple as can be:
 
-![Browser](/images/node-myzql-browser-1.png)
+![Browser](images/node-myzql-browser-1.png)
 
 Right now the app just dumps the submitted form data into the console. Let us fix that.
 
@@ -518,12 +518,12 @@ fastify.post('/', async (req, reply) => {
 
 And it works as intended:
 
-![Browser](/images/node-myzql-browser-2.png)
+![Browser](images/node-myzql-browser-2.png)
 
 Well, almost. Our app doesn't work if we try to add Thor to the list, due to a poor choice of
 integer type:
 
-![Browser](/images/node-myzql-browser-3.png)
+![Browser](images/node-myzql-browser-3.png)
 
 ## Configuring the app for deployment
 
