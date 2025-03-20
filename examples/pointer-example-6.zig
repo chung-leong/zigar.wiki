@@ -1,2 +1,5 @@
-var numbers = [_]u32{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-pub const ptr: []u32 = &numbers;
+pub fn setU8(array: []u8, value: u8) void {
+    for (array) |*element_ptr| {
+        element_ptr.* = value;
+    }
+}

@@ -1,5 +1,5 @@
-import { setU8 } from './pointer-example-4.zig';
+import { set, I32 } from './pointer-example-4.zig'
 
-const array = new Uint8Array(5);
-setU8(array, 42);
-console.log(array);
+var a = 1234;
+set(new I32(a), 5678);
+console.log(a);

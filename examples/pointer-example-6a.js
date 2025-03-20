@@ -1,7 +1,5 @@
-import { ptr } from './pointer-example-6.zig';
+import { setU8 } from './pointer-example-6.zig';
 
-console.log('Before:', [ ...ptr ]);
-ptr.length = 5;
-console.log('After:', [ ...ptr ]);
-ptr.length = 10;
-console.log('Restored:', [ ...ptr ]);
+const buffer = new ArrayBuffer(5);
+setU8(buffer, 8);
+console.log(buffer);

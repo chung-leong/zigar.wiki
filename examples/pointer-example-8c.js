@@ -1,4 +1,4 @@
-import { ptr } from './pointer-example-6.zig';
+import { ptr } from './pointer-example-8.zig';
 
 try {
     ptr.length = 11;
