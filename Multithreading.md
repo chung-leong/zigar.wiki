@@ -68,3 +68,6 @@ potential impact on the user interface). Functions like
 [`std.Thread.join()`](https://ziglang.org/documentation/0.14.0/std/#std.Thread.join) 
 and [`std.Thread.Futex.wait()`](https://ziglang.org/documentation/0.14.0/std/#std.Thread.Futex.wait)
 will cause a fault.
+
+---
+[Patching WebAssembly thread implementation](Patching-WebAssembly-thread-implementation)
