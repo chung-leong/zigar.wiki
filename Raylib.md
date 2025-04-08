@@ -445,7 +445,7 @@ window:
 Neat!
 
 As a final enhancement to our app, let us add a box showing us the last key-press received by 
-Raylib. This demonstrates Zigar's ability to marshal a call from Zig to JavaScript.
+Raylib. This demonstrates Zigar's ability to marshal calls from Zig to JavaScript.
 
 The Raylib function `GetKeyPressed()` returns a key code--or zero if no key press sits in the 
 queue. We add a call to our loop in `main()`:
