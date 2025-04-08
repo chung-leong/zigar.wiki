@@ -1,7 +1,7 @@
 In this example we're going to explore the use of [Raylib](https://www.raylib.com/) with Zigar. 
 Initially, the instructions will only cover Windows, as Raylib works "out of the box" on that 
-platform. I'll add instructions for Linux and MacOS once I've figure out the various 
-dependencies.
+platform. I'll add instructions for Linux and MacOS once I've figure out how to install the 
+necessary dependencies.
 
 ## Starting out with Node
 
@@ -67,7 +67,7 @@ The code above is simply a Zig version of
 
 In the `src` directory, create `index.js`:
 
-```
+```js
 import { main } from '../zig/main.zig';
 
 main();
@@ -178,28 +178,27 @@ We're good to go. Launch Electron with the following command:
 npm run start
 ```
 
-After a while we'll be greeted by the Electron boilerplate. Click the "Send IPC" button. The same
-Raylib window that you saw earlier should appear.
+After a while we'll be greeted by the Electron boilerplate app. Click the "Send IPC" button. The 
+same Raylib window that you saw earlier should appear.
 
 If you click the button a second time while the Raylib window is still open, you'd get a second 
-window that doesn't function correctly. This is due to Raylib being a single-threaded library. 
+window that doesn't function properly. This is due to Raylib being a single-threaded library. 
 You can't have two threads using the same copy of Raylib at the same time.
 
-We'll change our app so that opening a second window is not possible. The button be disabled 
+We'll change our app so that opening a second window is not possible. The button should be disabled
 until the promise returned by `launch()` is fulfilled.
 
 The first thing we need to do is change the IPC handler in `src/main/index.js`. Instead of `on()`
-we'll use the async-aware 
-[`handle()`](https://www.electronjs.org/docs/latest/api/ipc-main#ipcmainhandlechannel-listener`) 
-instead. 
+we'll instead use the async-aware 
+[`handle()`](https://www.electronjs.org/docs/latest/api/ipc-main#ipcmainhandlechannel-listener`):
 
 ```js
   ipcMain.handle('raylib:launch', () => launch())
 ```
 
-In `src/renderer/src/App.jsx`, we'll switch from `send()` to 
+In `src/renderer/src/App.jsx`, we switch from `send()` to 
 [`invoke()`](https://www.electronjs.org/docs/latest/api/ipc-renderer#ipcrendererinvokechannel-args).
-We'll use the occasion to get rid of unnecessary elements from the boilerplate app:
+We'll use the occasion to get rid of garbage from the boilerplate app:
 
 ```jsx
 import { useCallback, useState } from "react";
@@ -294,10 +293,10 @@ pub fn main() void {
 }
 ```
 
-Note: Electron does not allow `ArrayBuffer` referencing external memory. A workaround was 
+Note: Electron does not allow `ArrayBuffer` that references external memory. A workaround was 
 implemented in Zigar 0.14.0 but it does not seems to be working. That's the reason why `getText()` 
 accepts an allocator as an argument instead of simply returning `text`. Allocating memory from 
-JavaScript and copying the string into it means not running afoul of the restriction.
+JavaScript and copying the text into it means not running afoul of the restriction.
 
 We import these functions in `src/main/index.js`:
 
@@ -438,7 +437,7 @@ function parseColor(s) {
 export default App
 ```
 
-As you intereact with the HTML form, you'll see the changes immediately reflected in the Raylib 
+As you intereact with the HTML form, you'll see changes immediately reflected in the Raylib 
 window:
 
 ![Electron and Raylib windows](images/raylib-live-changes.png)
@@ -511,18 +510,24 @@ up in Electron:
 
 ![Electron window](images/raylib-electron-2.png)
 
+## Source code
+
+You can find the source code for the node example
+[here](../tree/main/node-zigar/demos/node/raylib). The code for Electron is 
+[here](../tree/main/node-zigar/demos/electron/raylib).
+
 ## Conclusion
 
 This example is really just scratching the surface. The browser brings a lot of capabilities to 
-the table. You can bring up a file selection dialog box and choose a new file. You can create 
+the table. You can open a file selection dialog box and choose a new file. You can create 
 a bitmap editor with relatively small effort. Electron gives your the full power of Node.js to 
 boot. You can potentially create a very nice dev tool that speeds game development with Raylib.
 
 The need to perform IPC operations is one of the major pain point with Electron. 
 [NW.js](https://nwjs.io/) is potentially a much better alternative. Since the browser and Node.js
 side run in the same process, your UI code would be able to call into Zig directly. No need for 
-stupid IPC plumbing. Electron's superiority capacity in building for final distribution wouldn't 
-be relevant here, since we'd be using it as a dev tool only.
+stupid IPC plumbing. Building for final distribution is easier with Electron, but that's not 
+relevant here, as we're using it as a dev tool only.
 
 If you're an experienced Raylib developer with knowledge on using the library on Linux and MacOS, 
 I would love to hear from you. I was simply unable to get it to build on those platforms due to 
