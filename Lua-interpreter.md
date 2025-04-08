@@ -22,7 +22,7 @@ Ok to proceed? (y)
 ✔ Enable Electron download mirror proxy? … [No] / Yes
 ```
 
-We'll then add the node-zigar module:
+We then add the node-zigar module:
 
 ```sh
 cd lua
