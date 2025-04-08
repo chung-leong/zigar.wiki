@@ -1,11 +1,11 @@
 In this example we're going to explore the use of [Raylib](https://www.raylib.com/) with Zigar. 
 Initially, the instructions will only cover Windows, as Raylib works "out of the box" on that 
-platform. I'll add instructions for Linux and MacOS once I've figure out how to install the 
+platform. I'll add instructions for Linux and MacOS once I've figured out how to install the 
 necessary dependencies.
 
 ## Starting out with Node
 
-We'll go through the usual steps of creating a Node project:
+We'll take the usual steps of creating a Node project:
 
 ```sh
 mkdir raylib
@@ -126,9 +126,9 @@ Node.js's event loop is no longer blocked.
 ## Switching to Electron
 
 Node.js is generally used to create server-side app. Using Raylib there doesn't make much sense. 
-Let us change track and create an Electron app instead. Electron lets us create an graphical user 
-interface with minimal effect. That can be quite useful during game development when you might
-need to ticker with or display the game's internal state.
+Let us switch track and build an Electron app instead. Electron lets us create an graphical user 
+interface with minimal effect. That can be quite useful during game development, when you might
+need to ticker with or display your game's internal state.
 
 We'll start by creating an Electron-Vite boilerplate app:
 
@@ -154,7 +154,7 @@ npm install
 npm install node-zigar
 ```
 
-Copy the `zig` directory from our Node project into this. Then open `src/main/index.js` and 
+Copy the `zig` directory from our Node project into this one. Then open `src/main/index.js` and 
 add the following lines at the top:
 
 ```js
@@ -162,7 +162,7 @@ require('node-zigar/cjs')
 const { launch } = require('../../zig/main.zig')
 ```
 
-Electron does not have native support for ESM currently, that's why we're sticking with 
+Electron does not have native support for ESM currently. That's why we're sticking with 
 CJS and `require()` here. 
 
 Scroll down further and change the IPC handler for `ping`:
@@ -293,10 +293,10 @@ pub fn main() void {
 }
 ```
 
-Note: Electron does not allow `ArrayBuffer` that references external memory. A workaround was 
-implemented in Zigar 0.14.0 but it does not seems to be working. That's the reason why `getText()` 
-accepts an allocator as an argument instead of simply returning `text`. Allocating memory from 
-JavaScript and copying the text into it means not running afoul of the restriction.
+Note: Electron does not allow creation of `ArrayBuffer` referencing external memory. A workaround 
+was implemented in Zigar 0.14.0 but it does not seems to be working. That's the reason why 
+`getText()` accepts an allocator as an argument instead of simply returning `text`. Allocating 
+memory from JavaScript and copying the text into it means not running afoul of the restriction.
 
 We import these functions in `src/main/index.js`:
 
@@ -311,7 +311,7 @@ And add IPC handlers for them:
   ipcMain.handle('raylib:get-text', () => getText().string)
   ipcMain.handle('raylib:get-settings', () => getSettings().valueOf())
   ipcMain.handle('raylib:set-text', (evt, text) => setText(text));
-  ipcMain.handle('raylib:set-settings', (evt, settings) => setSettings(settings));
+  ipcMain.handle('raylib:set-settings', (evt, settings) => setSettings(settings))
 ```
 
 `getText()` and `getSettings()` return Zig objects, which cannot be serialized. We need to 
@@ -444,11 +444,11 @@ window:
 
 Neat!
 
-As a final enhancement to our app, let us add a box showing us the last key press received by 
-Raylib. This demonstrates Zigar's ability to marshal a call from Zig to the JavaScript sidew.
+As a final enhancement to our app, let us add a box showing us the last key-press received by 
+Raylib. This demonstrates Zigar's ability to marshal a call from Zig to JavaScript.
 
-The Raylib function `GetKeyPressed()` returns a key code or zero if no key press has been queued. 
-We add a call to it to our loop in `main()`:
+The Raylib function `GetKeyPressed()` returns a key code--or zero if no key press sits in the 
+queue. We add a call to our loop in `main()`:
 
 ```zig
     while (!r.WindowShouldClose()) {
