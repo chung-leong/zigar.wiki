@@ -5,7 +5,7 @@ necessary dependencies.
 
 ## Starting out with Node
 
-We'll take the usual steps of creating a Node project:
+We take the usual steps of creating a Node project:
 
 ```sh
 mkdir raylib
@@ -73,7 +73,7 @@ import { main } from '../zig/main.zig';
 main();
 ```
 
-Open `package.json`. Set the package type to `module` and add a script command for launch the 
+Open `package.json`. Set the package type to `module` and add a script command for launching the
 program:
 
 ```json
@@ -87,7 +87,7 @@ Compilation will take a minute or two. When it's done, you should see the follow
 
 ![Raylib window](images/raylib-window-1.png)
 
-While `main()` runs, Node is basically frozen. That's not acceptable in a real application. 
+While `main()` runs, Node.js is basically frozen. That's not acceptable in a real application.
 Let us move `main()` into a separate thread:
 
 ```zig
@@ -98,11 +98,11 @@ const r = @cImport(@cInclude("raylib.h"));
 pub fn launch(promise: zigar.function.Promise(void)) !void {
     try zigar.thread.use();
     errdefer zigar.thread.end();
-    const thread = try std.Thread.spawn(.{}, run_main, .{promise});
+    const thread = try std.Thread.spawn(.{}, runMain, .{promise});
     thread.detach();
 }
 
-fn run_main(promise: zigar.function.Promise(void)) void {
+fn runMain(promise: zigar.function.Promise(void)) void {
     main();
     promise.resolve({});
     zigar.thread.end();
@@ -121,7 +121,7 @@ import { lanuch } from '../zig/main.zig';
 await lanuch();
 ```
 
-Node.js's event loop is no longer blocked.
+That frees up Node.js's event loop.
 
 ## Switching to Electron
 
@@ -241,11 +241,11 @@ const r = @cImport(@cInclude("raylib.h"));
 pub fn launch(promise: zigar.function.Promise(void)) !void {
     try zigar.thread.use();
     errdefer zigar.thread.end();
-    const thread = try std.Thread.spawn(.{}, run_main, .{promise});
+    const thread = try std.Thread.spawn(.{}, runMain, .{promise});
     thread.detach();
 }
 
-fn run_main(promise: zigar.function.Promise(void)) void {
+fn runMain(promise: zigar.function.Promise(void)) void {
     main();
     promise.resolve({});
     zigar.thread.end();
@@ -377,7 +377,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    window.electron.ipcRenderer.invoke('raylib:get-settings', settings.current).then((obj) => {
+    window.electron.ipcRenderer.invoke('raylib:get-settings').then((obj) => {
       settings.current = obj;
       setX(obj.x);
       setY(obj.y);
@@ -385,7 +385,7 @@ function App() {
       setTextColor(stringifyColor(obj.text_color));
       setBkColor(stringifyColor(obj.background_color));
     });
-    window.electron.ipcRenderer.invoke('raylib:get-text', settings.current).then((str) => {
+    window.electron.ipcRenderer.invoke('raylib:get-text').then((str) => {
       setText(str);
     });
   }, []);
@@ -445,7 +445,7 @@ window:
 Neat!
 
 As a final enhancement to our app, let us add a box showing us the last key-press received by 
-Raylib. This demonstrates Zigar's ability to marshal a call from Zig to JavaScript.
+Raylib. This demonstrates Zigar's ability to marshal calls from Zig to JavaScript.
 
 The Raylib function `GetKeyPressed()` returns a key code--or zero if no key press sits in the 
 queue. We add a call to our loop in `main()`:
@@ -510,6 +510,51 @@ up in Electron:
 
 ![Electron window](images/raylib-electron-2.png)
 
+## Building standalone executable
+
+Let us create the build file for standalone executable. Go to the root directory of the project
+and run the following command:
+
+```sh
+zig init
+```
+
+In addition to `build.zig` and `build.zig.zon`, Zig will create a `main.zig` and `root.zig` in 
+our `src` directory. Delete the former and move the latter into the `zig` directory. We won't 
+actually be using it. Keeping it saves us from having to delete its entries in the build file.
+
+Open `build.zig` and update `root_source_file` for `lib_mod` and `exe_mod` to use `zig` instead 
+of `src`. Copy the config for Raylib from `zig/build.zig`:
+
+```zig
+    const raylib = b.dependency("raylib", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    lib.linkLibrary(raylib.artifact("raylib"));
+    exe_mod.addIncludePath(raylib.path("src"));
+```
+
+And in `build.zig.zon`, the dependencies:
+
+```zig
+    .dependencies = .{
+        .raylib = .{
+            .url = "https://github.com/raysan5/raylib/archive/refs/heads/master.zip",
+            .hash = "raylib-5.5.0-whq8uDynMwRSRR9e6C0Kexq7thk62Iu6iLzwEQSg36XC",
+        },
+    },
+```
+
+Everything is set. We can now build and run it:
+
+```sh
+zig build run
+```
+
+In this build configuration, all our Zigar related functions will be ignored by the compiler 
+since only `main()` is being exported.
+
 ## Source code
 
 You can find the source code for the node example
@@ -527,7 +572,7 @@ The need to perform IPC operations is one of the major pain point with Electron.
 [NW.js](https://nwjs.io/) is potentially a much better alternative. Since the browser and Node.js
 side run in the same process, your UI code would be able to call into Zig directly. No need for 
 stupid IPC plumbing. Building for final distribution is easier with Electron, but that's not 
-relevant here, as we're using it as a dev tool only.
+relevant in this usage scenario.
 
 If you're an experienced Raylib developer with knowledge on using the library on Linux and MacOS, 
 I would love to hear from you. I was simply unable to get it to build on those platforms due to 
