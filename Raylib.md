@@ -263,8 +263,8 @@ const default_text: [:0]const u8 = "Congrats! You created your first window!";
 var text: [:0]const u8 = default_text;
 var settings: Settings = .{};
 
-pub fn getText(a: std.mem.Allocator) ![]const u8 {
-    return try a.dupe(u8, text);
+pub fn getText() []const u8 {
+    return text;
 }
 
 pub fn getSettings() Settings {
@@ -292,11 +292,6 @@ pub fn main() void {
     }
 }
 ```
-
-Note: Electron does not allow creation of `ArrayBuffer` referencing external memory. A workaround 
-was implemented in Zigar 0.14.0 but it does not seems to be working. That's the reason why 
-`getText()` accepts an allocator as an argument instead of simply returning `text`. Allocating 
-memory from JavaScript and copying the text into it means not running afoul of the restriction.
 
 We import these functions in `src/main/index.js`:
 
