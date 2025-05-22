@@ -33,7 +33,7 @@ Next, install the Zigar plugin:
 npm install --save-dev rollup-plugin-zigar
 ```
 
-Create a sub-directory for zig code:
+Create a sub-directory for Zig code:
 
 ```sh
 mkdir zig
