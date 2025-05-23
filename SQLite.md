@@ -37,7 +37,7 @@ Then click the "Browse files" button:
 
 ![Github - zig-sqlite](images/github-zig-sqlite-page-2.png)
 
-Then click the "Code" button, right-click on "Download ZIP", and select "Copy link address":
+Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
 
 ![Github - zig-sqlite](images/github-zig-sqlite-page-3.png)
 

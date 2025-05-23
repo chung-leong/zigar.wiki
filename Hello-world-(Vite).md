@@ -9,7 +9,7 @@ First, we'll create a boilerplate app. In a terminal window, run the following c
 npm create vite@latest
 ```
 
-Enter `hello` as name, and select `React` and `JavaScript + SWC`:
+Enter `hello` as name, then select `React` and `JavaScript + SWC`:
 
 ```
 Need to install the following packages:

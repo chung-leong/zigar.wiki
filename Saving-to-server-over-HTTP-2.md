@@ -11,7 +11,7 @@ terminal window, run the following command to create a boilerplate app:
 npm create vite@latest
 ```
 
-Enter `stream-upload` as name, and select `React` and `JavaScript + SWC`:
+Enter `stream-upload` as name, then select `React` and `JavaScript + SWC`:
 
 ```
 Need to install the following packages:
@@ -146,8 +146,17 @@ here with `undefined` as the transform. This create an identity transform stream
 `transform.writable` comes out of `transform.readable`. The `highWaterMark` setting allows the 
 stream to buffer a certain amount of data before it stalls the writer.
 
-Before we can test our app, we need to set up rollup-plugin-zigar. Open `vite.config.js` and add 
-the plugin:
+Start Vite's dev server with the following command:
+
+```sh
+npm run dev
+```
+
+Then open the link shown on-screen. After clicking on the button you should see a message 
+informing you that 12 bytes were received. You should also see an `uploads` directory. Within it
+there should be a file called `test1.txt` with the expected content.
+
+We're ready to move the write operation to Zig. Open `vite.config.js` and add roll-plugin-zigar:
 
 ```js
 import react from '@vitejs/plugin-react-swc';
@@ -169,17 +178,51 @@ export default defineConfig({
 
 Because threading is only possible when 
 [`crossOriginIsolated`](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)
-is true, we have to tell Vite's dev server to send special headers.
+is true, we have to tell Vite's dev server to send special HTTP headers.
 
-Once the setup is completed, you can start the dev server:
+In your code editor, create `save.zig` in the `zig` sub-directory:
 
-```sh
-npm run dev
+```zig
+const std = @import("std");
+const zigar = @import("zigar");
+
+var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+
+pub fn startup() !void {
+    try work_queue.init(.{ .allocator = std.heap.wasm_allocator });
+}
+
+pub fn shutdown(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
+}
+
+pub fn save(
+    writer: std.io.AnyWriter,
+    promise: zigar.function.PromiseOf(thread_ns.save),
+) !void {
+    try work_queue.push(thread_ns.save, .{writer}, promise);
+}
+
+const thread_ns = struct {
+    pub fn save(writer: std.io.AnyWriter) !void {
+        var buffer = std.io.bufferedWriter(writer);
+        var buffered_writer = buffer.writer();
+        for (0..100000) |i| {
+            try buffered_writer.print("Hello world {d}\n", .{i});
+        }
+        try buffer.flush();
+    }
+};
 ```
 
-After 
+`save()` in the namespace `thread_ns` is the function that does the heavy-lifting. We use 
+[`std.io.bufferedWriter()`](https://ziglang.org/documentation/master/std/#std.io.bufferedWriter) 
+to buffer the web stream. There's substantial latency going from Zig to JavaScript. Data transfer
+would be painfully slow if only a few bytes are written at a time. Zigar runtime actively checks 
+for this condition. It'll throw an error if it receives on average less than 8 bytes per call
+after a hundred calls. 
 
-And go to the 
+We then import the Zig functions into `App.jsx` and modify `sendData()`:
 
 ```js
 import { startup, shutdown, save } from '../zig/save.zig';
@@ -204,3 +247,12 @@ async function sendData() {
   }
 }
 ```
+
+When you press the button now, the server should respond with a message saying 1788890 bytes 
+was received. You should also see `test2/txt` in the `uploads` directory.
+
+## Source code
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/stream-upload).
+
