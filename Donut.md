@@ -248,6 +248,11 @@ And we're done:
 
 ![Donut](images/donut-browser-2.png)
 
+## Source code
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/donut).
+
 You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/donut/).
 
 ## Conclusion
