@@ -365,9 +365,13 @@ Then create `node-zigar.config.json`:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "lib/server.zigar": "zig/server.zig",
-    "lib/cat.zigar": "zig/cat.zig"
+  "modules": {
+    "lib/server.zigar": { 
+        "source": "zig/server.zig"
+    },
+    "lib/cat.zigar": {
+        "source": "zig/cat.zig"
+    }
   },
   "targets": [
     { "platform": "linux", "arch": "x64" },

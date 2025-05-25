@@ -686,8 +686,10 @@ Then we add `node-zigar.config.json` to the app's root directory:
 ```json
 {
   "optimize": "ReleaseFast",
-  "sourceFiles": {
-    "lib/sha1.zigar": "zig/sepia.zig"
+  "modules": {
+    "lib/sha1.zigar": {
+      "source": "zig/sepia.zig"
+    }
   },
   "targets": [
     { "platform": "win32", "arch": "x64" },

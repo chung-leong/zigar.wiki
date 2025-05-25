@@ -161,7 +161,7 @@ npx node-zigar init
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {},
+  "modules": {},
   "targets": [
     {
       "platform": "linux",
@@ -171,7 +171,7 @@ npx node-zigar init
 }
 ```
 
-`sourceFiles` maps `.zigar` modules to source files. Paths are relative to the config file.
+`modules` maps `.zigar` modules to source files. Paths are relative to the config file.
 
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
@@ -184,8 +184,10 @@ We insert the following into our config file:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "lib/hello.zigar": "zig/hello.zig"
+  "modules": {
+    "lib/hello.zigar": {
+      "source": "zig/hello.zig"
+    }
   },
   "targets": [
     { "platform": "linux", "arch": "x64" },

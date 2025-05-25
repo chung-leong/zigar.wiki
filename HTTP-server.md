@@ -568,8 +568,10 @@ the same declaring the platforms you intend to support:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "lib/server.zigar": "zig/server.zig"
+  "modules": {
+    "lib/server.zigar": { 
+        "source": "zig/server.zig"
+    }
   },
   "targets": [
     { "platform": "linux", "arch": "x64" },

@@ -408,8 +408,10 @@ Then create `node-zigar.config.json`:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "lib/sepia.zigar": "zig/sepia.zig"
+  "modules": {
+    "lib/sepia.zigar": {
+      "source": "zig/sepia.zig"
+    }
   },
   "targets": [
     { "platform": "linux", "arch": "x64" },

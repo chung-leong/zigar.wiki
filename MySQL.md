@@ -540,8 +540,10 @@ Then create `node-zigar.config.json`:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "lib/mysql.zigar": "zig/mysql.zig"
+  "modules": {
+    "lib/mysql.zigar": {
+      "source": "zig/mysql.zig"
+    }
   },
   "targets": [
     { "platform": "linux", "arch": "x64" },

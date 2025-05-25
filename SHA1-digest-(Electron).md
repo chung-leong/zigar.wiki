@@ -153,8 +153,10 @@ Then we add `node-zigar.config.json` to the app's root directory:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "lib/sha1.zigar": "zig/sha1.zig"
+  "modules": {
+    "lib/sha1.zigar": {
+      "source": "zig/sha1.zig"
+    }
   },
   "targets": [
     { "platform": "win32", "arch": "x64" },

@@ -311,8 +311,10 @@ in `out/lib`. This is the `node-zigar.config.json` we need:
 ```json
 {
   "optimize": "ReleaseSmall",
-  "sourceFiles": {
-    "out/lib/lua.zigar": "zig/lua.zig"
+  "modules": {
+    "out/lib/lua.zigar": {
+      "source": "zig/lua.zig"
+    }
   },
   "targets": [
     { "platform": "win32", "arch": "x64" },

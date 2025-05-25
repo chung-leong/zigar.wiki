@@ -66,7 +66,7 @@ to add the source file itself.
   The name of the module, i.e. the name of the Zig file without the extension.
 * `module_path`  
   The full path to the Zig file specified in the import statement (directly or indirectly through
-[`sourceFiles`](Options:-sourceFiles)).
+[`modules`](Options:-modules)).
 * `multithreaded`  
   Whether multithreading is enabled. Corresponds to the [`multithreaded`](Option:-multithreaded)
   configuration option.
