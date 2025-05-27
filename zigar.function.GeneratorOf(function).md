@@ -1,28 +1,34 @@
-Define a [generator type](Generator) compatible with `function`. If the function has an argument 
-that is a `Generator`, that Generator type is returned. Otherwise the return value must be an 
-iterator or an error union of one. 
+Define a [generator type](Generator) compatible with `function`, whose return value must
+be a iterator (or an error union of one). If the iterator's `next()` method accepts an 
+allocator, the generator will have an allocator attached. 
 
 **Example:**
 const std = @import("std");
 const zigar = @import("zigar");
 
-fn test1() error{InitFailed}!Iterator {
+fn test1() error{InitFailed}!Iterator1 {
     return error.InitFailed;
 }
 
-const Iterator = struct {
+const Iterator1 = struct {
     pub fn next(_: *@This()) error{NextFailed}!?i32 {
         return null;
     }
 };
 
-fn test2(generator: zigar.function.Generator(?bool)) void {
-    generator.end();
+fn test2() error{InitFailed}!Iterator2 {
+    return error.InitFailed;
 }
 
+const Iterator1 = struct {
+    pub fn next(_: *@This(), _: std.mem.Allocator) error{NextFailed}!?i32 {
+        return null;
+    }
+};
+
 comptime {
-    std.debug.assert(zigar.function.GeneratorOf(test1) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32));
-    std.debug.assert(zigar.function.GeneratorOf(test2) == zigar.function.Generator(?bool));
+    std.debug.assert(zigar.function.GeneratorOf(test1) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32), false);
+    std.debug.assert(zigar.function.GeneratorOf(test2) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32), true);
 }
 
 **Arguments:**
@@ -32,4 +38,4 @@ comptime {
 
 **Return value:**
 
-[`Generator(T)`](zigar.function.Generator(T))
+[`Generator(T, true|false)`](zigar.function.Generator(T,-allocating))

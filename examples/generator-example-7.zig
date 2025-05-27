@@ -1,7 +1,8 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?u32);
+const Generator = zigar.function.Generator(?u32, false);
 
 pub fn call(cb: *const fn (Generator) void) void {
     cb(.{ .ptr = null, .callback = &callback });

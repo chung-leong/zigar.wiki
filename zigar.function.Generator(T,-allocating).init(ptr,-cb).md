@@ -6,7 +6,7 @@ Initialize a generator struct using the given pointer and function reference.
 const std = @import("std");
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?[]const u8);
+const Generator = zigar.function.Generator(?[]const u8, false);
 var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
@@ -65,4 +65,4 @@ Bart: ¡Ay, caramba!
 
 **Return value:**
 
-`Generator(T)`
+`Generator(T,-allocating)`

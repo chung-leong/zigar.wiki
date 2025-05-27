@@ -54,7 +54,7 @@ chicken
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Generator(T))
+* `self`: [`@This()`](zigar.function.Generator(T,-allocating))
 * `iterator`: `anytype`
   An iterator producing `T` or an error union of one.
 

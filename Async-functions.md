@@ -5,8 +5,8 @@ the promise struct’s [resolve()](zigar.function.Promise(T).resolve(self,-value
 A [Generator](Generator) argument works in a similar manner. Its turns a Zig function into an async 
 generator function on the JavaScript side. Instead of one value, multiple values are returned 
 asynchronously to the caller through the struct's 
-[yield()](zigar.function.Generator(T).yield(self,-value)) method.
+[yield()](zigar.function.Generator(T,-allocating).yield(self,-value)) method.
 
 ---
 [zigar.function.Promise](zigar.function.Promise(T)) | 
-[zigar.function.Generator](zigar.function.Generator(T))
+[zigar.function.Generator](zigar.function.Generator(T,-allocating))

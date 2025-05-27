@@ -7,9 +7,14 @@ generator throws.
 
 * `T`: `type`  
   Payload type. Must be an [`optional`](Optional) type.
+* `allocating`: `bool`
+  Whether an allocator should be attached to the generator. 
 
 **Struct fields:**
 
+* `allocator`: `std.mem.Allocator`|`void`
+  Source of memory for generated items. Each time `yield()` is called, previously
+  allocated memory get released. 
 * `ptr`: `?*anyopaque`  
   Optional opaque pointer that gets passed to `callback`. Default to `null`.
 * `callback` `*const fn (?*anyopaque, T) void`  
@@ -21,10 +26,10 @@ generator throws.
 
 **Functions:**
 
-* [`init(ptr, cb)`](zigar.function.Generator(T).init(ptr,-cb))
-* [`end(self)`](zigar.function.Generator(T).end(self))
-* [`pipe(self, iterator)`](zigar.function.Generator(T).pipe(self,-iterator))
-* [`yield(self, value)`](zigar.function.Generator(T).yield(self,-value))
+* [`init(ptr, cb)`](zigar.function.Generator(T,-allocating).init(ptr,-cb))
+* [`end(self)`](zigar.function.Generator(T,-allocating).end(self))
+* [`pipe(self, iterator)`](zigar.function.Generator(T,-allocating).pipe(self,-iterator))
+* [`yield(self, value)`](zigar.function.Generator(T,-allocating).yield(self,-value))
 
 ---
 [Generator](Generator)

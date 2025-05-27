@@ -1,4 +1,4 @@
-The `zigar.function.Generation` parametric struct provides an interface to a JavaScript
+The `zigar.function.Generator` parametric struct provides an interface to a JavaScript
 [Async Generator object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator).
 It's analogous to a [`Promise`](Promise), except that it yields data multiple times.
 
@@ -9,9 +9,10 @@ async generator:
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?error{OutOfMemory}![]u8);
+const Generator = zigar.function.Generator(?error{OutOfMemory}![]u8, true);
 
 pub fn start() !void {
     try zigar.thread.use();
@@ -21,12 +22,13 @@ pub fn stop() void {
     zigar.thread.end();
 }
 
-pub fn getStrings(a: std.mem.Allocator, generator: Generator) !void {
-    const thread = try std.Thread.spawn(.{}, generateStrings, .{ a, generator });
+pub fn getStrings(generator: Generator) !void {
+    const thread = try std.Thread.spawn(.{}, generateStrings, .{generator});
     thread.detach();
 }
 
-fn generateStrings(a: std.mem.Allocator, generator: Generator) void {
+fn generateStrings(generator: Generator) void {
+    const a = generator.allocator;
     for (0..10) |i| {
         if (!generator.yield(std.fmt.allocPrint(a, "string {d}", .{i}))) break;
     } else generator.end();
@@ -61,14 +63,20 @@ string 9
 The code above spawns a thread, which sends strings to the JavaScript side, one after another.
 Generation would pause when result previously sent hasn't been processed yet.
 
+The second argument to `zigar.function.Generator()` determines whether the generator has
+an allocator attached to it. This allocator allocates JavaScript memory. It works differently 
+compared to an allocator that a function would receive. The latter releases memory when the 
+function returns. A generator's allocator releases memory each time `yield()` is called.
+
 The `yield()` method returns false when the `for async ()` loop on the JavaScript side is
 broken by a `break`, `return`, or `throw` statement:
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?error{OutOfMemory}![]u8);
+const Generator = zigar.function.Generator(?error{OutOfMemory}![]u8, true);
 
 pub fn start() !void {
     try zigar.thread.use();
@@ -78,12 +86,13 @@ pub fn stop() void {
     zigar.thread.end();
 }
 
-pub fn getStrings(a: std.mem.Allocator, generator: Generator) !void {
-    const thread = try std.Thread.spawn(.{}, generateStrings, .{ a, generator });
+pub fn getStrings(generator: Generator) !void {
+    const thread = try std.Thread.spawn(.{}, generateStrings, .{generator});
     thread.detach();
 }
 
-fn generateStrings(a: std.mem.Allocator, generator: Generator) void {
+fn generateStrings(generator: Generator) void {
+    const a = generator.allocator;
     for (0..10) |i| {
         std.debug.print("generating item {d}\n", .{i});
         if (!generator.yield(std.fmt.allocPrint(a, "string {d}", .{i}))) break;
@@ -123,7 +132,7 @@ If the function returns an error, the async generator would throw it on the Java
 const std = @import("std");
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?error{OutOfMemory}![]u8);
+const Generator = zigar.function.Generator(?error{OutOfMemory}![]u8, true);
 
 pub fn start() !void {
     try zigar.thread.use();
@@ -133,7 +142,7 @@ pub fn stop() void {
     zigar.thread.end();
 }
 
-pub fn getStrings(_: std.mem.Allocator, _: Generator) !void {
+pub fn getStrings(_: Generator) !void {
     return error.OutOfMemory;
 }
 ```
@@ -161,12 +170,13 @@ You can use the `pipe()` method to generate results from a Zig iterator:
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
-const Generator = zigar.function.Generator(?[]const u8);
+const Generator = zigar.function.Generator(?[]const u8, false);
 
 pub fn start() !void {
     try zigar.thread.use();
@@ -283,7 +293,7 @@ output through to the JavaScript generator.
 const std = @import("std");
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?[]const u8);
+const Generator = zigar.function.Generator(?[]const u8, false);
 
 pub fn call(cb: *const fn (Generator) void) void {
     cb(.{ .ptr = null, .callback = &callback });
@@ -344,7 +354,7 @@ a `return` had been inserted just below the `yield` statement:
 const std = @import("std");
 const zigar = @import("zigar");
 
-const Generator = zigar.function.Generator(?u32);
+const Generator = zigar.function.Generator(?u32, false);
 
 pub fn call(cb: *const fn (Generator) void) void {
     cb(.{ .ptr = null, .callback = &callback });
@@ -408,7 +418,7 @@ const Avenger = struct {
     }
 };
 const ErrorSet = error{Unexpected};
-const Generator = zigar.function.Generator(?ErrorSet!*const Avenger);
+const Generator = zigar.function.Generator(?ErrorSet!*const Avenger, false);
 
 pub fn call(cb: *const fn (std.mem.Allocator, Generator) void) void {
     const generator = Generator.init(&allocator, callback);

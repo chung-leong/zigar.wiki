@@ -1,4 +1,5 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
@@ -16,7 +17,7 @@ const Avenger = struct {
     }
 };
 const ErrorSet = error{Unexpected};
-const Generator = zigar.function.Generator(?ErrorSet!*const Avenger);
+const Generator = zigar.function.Generator(?ErrorSet!*const Avenger, false);
 
 pub fn call(cb: *const fn (std.mem.Allocator, Generator) void) void {
     const generator = Generator.init(&allocator, callback);

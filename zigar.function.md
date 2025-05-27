@@ -1,5 +1,5 @@
 * [AbortSignal](zigar.function.AbortSignal)
-* [Generator(T)](zigar.function.Generator(T))
+* [Generator(T, allocating)](zigar.function.Generator(T,-allocating))
 * [GeneratorOf(function)](zigar.function.GeneratorOf(function))
 * [Promise(T)](zigar.function.Promise(T))
 * [PromiseOf(function)](zigar.function.PromiseOf(function))

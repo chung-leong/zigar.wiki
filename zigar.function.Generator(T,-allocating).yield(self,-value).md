@@ -53,7 +53,7 @@ finally
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Generator(T))
+* `self`: [`@This()`](zigar.function.Generator(T,-allocating))
 * `value`: `T`
 
 **Return value:**
