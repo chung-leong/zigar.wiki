@@ -46,3 +46,6 @@ The random string attached to the name of the build directory is the first 8 let
 md5("/home/eric/project_x/zig/hello").
 
 The content of `build-cfg.zig` is described [here](Custom-build-file#fields-in-build-cfgzig).
+
+If `build.zig.zon` contains references to local modules, their paths will be updated to be 
+relative to the build directory.
