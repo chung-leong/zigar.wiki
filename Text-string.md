@@ -79,8 +79,8 @@ Spiderman
 { real_name: 'Peter Parker', superhero_name: 'Spiderman', age: 17 }
 ```
 
-The namespace `@"meta(zigar)"` must be defined in the root module. Defining a declaration by that
-name in an imported module has zero effect. Zigar wouldn't even have access to it.
+The namespace `@"meta(zigar)"` must be defined in the root module. Declaration by that name in an
+imported module would have zero effect. Zigar wouldn't even have access to it.
 
 You can also make the return value of a function a string:
 
