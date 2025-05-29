@@ -85,7 +85,9 @@ to camelCase ones, are recognized.
 
 * [`cacheDir`](Option-‣-cacheDir)
 * [`quiet`](Option-‣-quiet)
-* [`sourceFiles`](Option-‣-sourceFiles)
+* [`modules`](Option-‣-modules)
+* [`recompile`](Option-‣-recompile)
+* [`sourceFiles`](Option-‣-sourceFiles) (legacy)
 * [`targets`](Option-‣-targets)
 
 ## Additional options for zigar-loader and rollup-plugin-zigar
