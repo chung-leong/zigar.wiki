@@ -6,7 +6,7 @@ This function does nothing when the target platform is WebAssembly.
 
 **Arguments:**
 
-* `id`: [`std.Thread.Id`](https://ziglang.org/documentation/0.14.0/std/#std.Thread.Id)  
+* `id`: `std.Thread.Id`  
    Id of the thread where the JavaScript engine is running. Can be obtained by calling 
    [`std.Thread.getCurrentId()`](https://ziglang.org/documentation/0.14.0/std/#std.Thread.getCurrentId).
 

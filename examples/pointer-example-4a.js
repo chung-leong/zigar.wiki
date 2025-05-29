@@ -1,5 +1,5 @@
-import { setI8 } from './pointer-example-4.zig';
+import { set } from './pointer-example-4.zig'
 
-const buffer = new ArrayBuffer(5);
-setI8(buffer, 8);
-console.log(buffer);
+var a = 1234;
+set(a, 5678);
+console.log(a);

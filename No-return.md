@@ -1,6 +1,6 @@
 **noreturn** is not a real type in Zig, as it's logically impossible to create an actual instance.
 It is used to indicate that a function never returns.
-[`std.process.exit()`](https://ziglang.org/documentation/master/std/#std.process.exit) for example:
+[`std.process.exit()`](https://ziglang.org/documentation/0.14.0/std/#std.process.exit) for example:
 
 ```zig
 const std = @import("std");

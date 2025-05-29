@@ -1,1 +1,2 @@
-ArrayBuffer { [Uint8Contents]: <08 08 08 08 08>, byteLength: 5 }
+before = 1234, after = 5678
+1234

@@ -1,6 +1,4 @@
-Define a [promise type](Promise) compatible with `function`. If the function has an argument that 
-is a `Promise`, that particular promise type is returned. Otherwise a promise of the its return 
-value is returned.
+Define a [promise type](Promise) with the return value type of `function` as the payload. 
 
 **Example:**
 
@@ -8,25 +6,24 @@ value is returned.
 const std = @import("std");
 const zigar = @import("zigar");
 
-fn test1() anyerror!i32 {
+fn hello() anyerror!i32 {
     return 1234;
 }
 
-fn test2(promise: zigar.function.Promise(bool)) void {
-    promise.resolve(true);
-}
-
 comptime {
-    std.debug.assert(zigar.function.PromiseOf(test1) == zigar.function.Promise(anyerror!i32));
-    std.debug.assert(zigar.function.PromiseOf(test2) == zigar.function.Promise(bool));
+    std.debug.assert(zigar.function.PromiseOf(hello) == zigar.function.Promise(anyerror!i32));
 }
 ```
 
 **Arguments:**
 
 * `function`: `anytype`  
-   A function or a function type. The return value is going to be the promise's payload.
+   A function or a function type.
 
 **Return value:**
 
-* [`Promise(T)`](zigar.function.Promise(T).md)
+* `Promise(T)`
+
+---
+[`Promise(T)`](zigar.function.Promise(T)) |
+[`PromiseArgOf(function)`](zigar.function.PromiseArgOf(function))

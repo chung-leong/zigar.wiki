@@ -85,8 +85,7 @@ modules. It too comes in platform-specific versions.
 
 The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the
 `Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using
-for development (Linux in the example), which probably does not match the eventual server 
-environment.
+for development (Linux in the example), which might not match the eventual server environment.
 
 To prepare our app for deployment, we first change the `import` statement so that it references a
 `.zigar` instead, which is stored at a more permanent location:
@@ -119,8 +118,8 @@ arch = "x64"
 
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
-`targets` is a list of cross-compile targets. `platform` and `arch` can be one of the possible 
-values returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
+`targets` is a list of cross-compile targets. `platform` and `arch` should be a combination of 
+possible return values from [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
 [`os.arch`](https://nodejs.org/api/os.html#osarch).
 
 We put the following into our config file:

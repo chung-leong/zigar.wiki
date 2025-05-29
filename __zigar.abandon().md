@@ -28,5 +28,8 @@ Module was abandoned
 ```
 
 Unloading does not happen immediately. This function merely removes all references to the module,
-allowing it to be garbage-collected. It can fail if there're objects allocated from the fixed 
+allowing it to be garbage-collected. It can fail if there're objects allocated from the Zig 
 memory heap sitting somewhere.
+
+---
+[Special exports: __zigar](Special-exports-__zigar)

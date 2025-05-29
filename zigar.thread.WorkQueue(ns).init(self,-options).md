@@ -31,7 +31,7 @@ const ns = struct {
     threadlocal var text: []const u8 = undefined;
 
     pub fn onThreadStart(a: std.mem.Allocator, number: i32, string: []const u8) !void {
-        text = try std.fmt.allocPrint(a, "number = {d}, string = {s}", .{ number, string });
+        text = try std.fmt.allocPrint(a, "number = {d}, string = {s}\n", .{ number, string });
     }
 
     pub fn onThreadEnd(a: std.mem.Allocator) void {
@@ -56,9 +56,13 @@ number = 1234, string = Rats live on no evil star
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.thread.WorkQueue(ns))
-* `options`: [`Options`](zigar.thread.WorkQueue(ns).Options)
+* `self`: `@This()`
+* `options`: `Options`
 
 **Return value:**
 
 `error{ OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 
+
+---
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) |
+[`Options`](zigar.thread.WorkQueue(ns).Options)

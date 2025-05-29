@@ -138,8 +138,8 @@ npx node-zigar init
 
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
-`targets` is a list of cross-compile targets. `platform` and `arch` can be one of the possible values
-returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
+`targets` is a list of cross-compile targets. `platform` and `arch` should be a combination of 
+possible return values from [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
 [`os.arch`](https://nodejs.org/api/os.html#osarch).
 
 We insert the following into our config file:

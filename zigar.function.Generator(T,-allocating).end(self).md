@@ -1,5 +1,5 @@
 Indicate the end of content generation by calling 
-[`yield()`](zigar.function.Generator(T,-allocating).yield(self,-value).md) with `null`.
+[`yield()`](zigar.function.Generator(T,-allocating).yield(self,-value)) with `null`.
 
 **Usage:**
 
@@ -45,8 +45,11 @@ try {
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Generator(T,-allocating))
+* `self`: `@This()`
 
 **Return value:**
 
 `void`
+
+---
+[`Generator(T)`](zigar.function.Generator(T))

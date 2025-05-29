@@ -1,4 +1,4 @@
-Obtain contents from an [Iterator](Iterator) and send them to the JavaScript side.
+Obtain contents from an [iterator](Iterator) and send them to the JavaScript side.
 
 **Usage:**
 
@@ -54,10 +54,13 @@ chicken
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.function.Generator(T,-allocating))
-* `iterator`: `anytype`
+* `self`: `@This()`
+* `iterator`: `anytype`  
   An iterator producing `T` or an error union of one.
 
 **Return value:**
 
 `void`
+
+---
+[`Generator(T, allocating)`](zigar.function.Generator(T,-allocating))

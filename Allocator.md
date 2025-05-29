@@ -1,4 +1,4 @@
-The [std.mem.Allocator](https://ziglang.org/documentation/master/std/#std.mem.Allocator) struct
+The [std.mem.Allocator](https://ziglang.org/documentation/0.14.0/std/#std.mem.Allocator) struct
 provides an interface to a memory allocator. It is used by Zig code to allocate and free memory.
 It can be also be used in JavaScript to allocate memory that's meant for Zig code.
 
@@ -63,7 +63,7 @@ text = Hello world
 The first call to `dupe()` returns an object in JavaScript memory. Our attempt to assign it to
 `text_ptr` failed as a result, since the memory can be garbage-collected. The second call to
 `dupe()` on the other hand returns memory allocated from a
-[`GeneralPurposeAllocator`](https://ziglang.org/documentation/master/std/#std.heap.GeneralPurposeAllocator),
+[`GeneralPurposeAllocator`](https://ziglang.org/documentation/0.14.0/std/#std.heap.GeneralPurposeAllocator),
 which is acceptable as a pointer target.
 
 ## Zig-to-JavaScript function calls
@@ -152,7 +152,11 @@ call(({ allocator }) => {
 });
 ```
 
-Auto-vivification occurs for struct fields as well:
+`alloc()` and `dupe()` are methods in `Allocator`'s special 
+[JavaScript interface](Allocator-(JavaScript-interface)). They work in manners analogous to the same
+functions in Zig.
+
+When a struct is returned by a function, auto-vivification will occurs for its fields:
 
 ```zig
 const std = @import("std");
@@ -192,7 +196,7 @@ Age: 53
 
 In the above code, memory is allocated for `real_name` and `superhero_name` because they're
 pointers. If the callback function returns `*const Avenger` instead, memory would be allocated
-for the struct itself as well:
+for the struct itself:
 
 ```
 const std = @import("std");
@@ -248,4 +252,7 @@ call(({ allocator }) => {
 
 **NOTE:** The examples above all leak memory, as calls to `zigar.function.release()` were omitted
 for brevity sake. They are not meant to represent realistic usage scenarios. Passing a JavaScript
-function to the Zig side and calling immediately is almost never useful.
+function to the Zig side and calling it immediately is almost never useful.
+
+---
+[Allocator (JavaScript interface)](Allocator-(JavaScript-interface))

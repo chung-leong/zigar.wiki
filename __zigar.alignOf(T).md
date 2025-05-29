@@ -22,3 +22,6 @@ console.log(alignOf(Struct2));
 4
 8
 ```
+
+---
+[Special exports: __zigar](Special-exports-__zigar)

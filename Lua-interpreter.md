@@ -22,7 +22,7 @@ Ok to proceed? (y)
 ✔ Enable Electron download mirror proxy? … [No] / Yes
 ```
 
-We'll then add the node-zigar module:
+We then add the node-zigar module:
 
 ```sh
 cd lua
@@ -298,8 +298,9 @@ And here's the app running a code example from
 ## Configuring the app for deployment
 
 Because we're using Electron-Vite in this project, the deployments steps are somewhat different
-from [previous examples](Hello-world-(Electron)). The basic ideas are the same though. First,
-we need to change our require statement so it loads a `.zigar` instead:
+from [previous examples](Hello-world-(Electron)#configuring-the-app-for-deployment). The basic 
+ideas are the same though. First, we need to change our require statement so it loads a `.zigar` 
+instead:
 
 ```js
 const { __zigar, createLua, freeLua, runLuaCode } = require('../lib/lua.zigar')

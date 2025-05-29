@@ -67,7 +67,7 @@ try {
 }
 ```
 ```
-print8(args[0]): Int8 cannot represent the value given: 128
+args[0]: Int8 cannot represent the value given: 128
 ```
 
 When runtime safety is off, an integer overflow would not cause an error. Te value would simply wrap around.

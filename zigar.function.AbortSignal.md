@@ -42,7 +42,7 @@ try {
 }
 ```
 ```
-[Error: Aborted] { number: 101 }
+[Error: Aborted] { number: 169 }
 ```
 
 **Struct fields:**

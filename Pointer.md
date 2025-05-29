@@ -1,5 +1,5 @@
 A **pointer** is a variable that points to other variables. It holds a memory address. It also
-holds a length if it's a [slice pointer](https://ziglang.org/documentation/master/#Slices).
+holds a length if it's a [slice pointer](https://ziglang.org/documentation/0.14.0/#Slices).
 
 ## Auto-deferenecing
 
@@ -18,13 +18,13 @@ pub const StructA = struct {
 
 pub const StructB = struct {
     child: StructA,
-    pointer: *StructA,
+    ptr: *StructA,
 };
 
 pub var a: StructA = .{ .number1 = 1, .number2 = 2 };
 pub var b: StructB = .{
     .child = .{ .number1 = -1, .number2 = -2 },
-    .pointer = &a,
+    .ptr = &a,
 };
 ```
 ```js
@@ -32,6 +32,10 @@ import module from './pointer-example-1.zig';
 
 console.log(module.b.child.number1, module.b.child.number2);
 console.log(module.b.pointer.number1, module.b.pointer.number2);
+```
+```
+-1 -2
+1 2
 ```
 
 In the example above, `child` is a struct in `StructB` itself while `pointer` points to a struct
@@ -42,60 +46,79 @@ Assignment works the same way:
 import module from './pointer-example-1.zig';
 
 module.b.child.number1 = -123;
-module.b.pointer.number1 = 123;
+module.b.ptr.number1 = 123;
 module.b.child.print();
-module.b.pointer.print();
+module.b.ptr.print();
 module.a.print();
 ```
 ```
-pointer-example-1.StructA{ .number1 = -123, .number2 = -456 }
-pointer-example-1.StructA{ .number1 = 123, .number2 = 456 }
-pointer-example-1.StructA{ .number1 = 1, .number2 = 2 }
+pointer-example-1.StructA{ .number1 = -123, .number2 = -2 }
+pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
+pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
 ```
 
 Notice how `a` has been modified through the pointer.
 
-## Auto-vivification
+Certain operations that use
+[`Symbol.toPrimitive()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive)
+trigger auto-defererencing of primitive pointers:
 
-Assignment to a pointer changes its target:
+```zig
+var int: i32 = 123;
+pub var int_ptr = &int;
+```
 ```js
-import module from './pointer-example-1.zig';
+import module from './pointer-example-2.zig';
 
-module.b.child = { number1: -123, number2: -456 };
-module.b.pointer = { number1: 123, number2: 456 };
-module.b.child.print();
-module.b.pointer.print();
-module.a.print();
+console.log(`${module.int_ptr}`);
+console.log(Number(module.int_ptr));
+console.log(module.int_ptr == 123);
+console.log(module.int_ptr + 1);
 ```
 ```
-pointer-example-1.StructA{ .number1 = -123, .number2 = -456 }
-pointer-example-1.StructA{ .number1 = 123, .number2 = 456 }
-pointer-example-1.StructA{ .number1 = 1, .number2 = 2 }
+123
+123
+true
+124
 ```
 
-While the assignment to `child` altered the struct, the assignment to `pointer` actually changed
-the pointer's target to a new instance of `StructA`, created automatically by Zigar when it detected that
-the object given isn't an instance of `StructA`. It's equivalentt to doing the following:
+## Explicit dereferencing
 
-```js
-module.b.pointer = new StructA({ number1: 123, number2: 456 });
-```
-
-## Explicitly dereferencing
-
-In order to modify the target of a pointer as a whole, you'd need to explicitly deference the
+In order to modify the target of a pointer as a whole, you need to explicitly deference the
 pointer:
-```js
-import module from './pointer-example-1.zig';
 
-module.b.pointer['*'] = { number1: 123, number2: 456 };
+```zig
+const std = @import("std");
+
+pub const StructA = struct {
+    number1: i32,
+    number2: i32,
+
+    pub fn print(self: StructA) void {
+        std.debug.print("{any}\n", .{self});
+    }
+};
+
+pub var a: StructA = .{ .number1 = 1, .number2 = 2 };
+pub var ptr: *StructA = &a;
+
+var int: i32 = 123;
+pub var int_ptr = &int;
+```
+```js
+import module from './pointer-example-3.zig';
+
+module.ptr['*'] = { number1: 123, number2: 456 };
 module.a.print();
+```
+```
+pointer-example-3.StructA{ .number1 = 123, .number2 = 456 }
 ```
 
 The above code is equivalent to the following Zig code:
 
 ```zig
-b.pointer.* = .{ .number1 = 123, .number2 = 456 };
+b.ptr.* = .{ .number1 = 123, .number2 = 456 };
 a.print();
 ```
 
@@ -103,45 +126,77 @@ In both cases we're accessing '*`. JavaScript doesn't allow asterisk as a name s
 use the bracket operator.
 
 Explicity dereferencing is also required when the pointer target is a primitive like integers:
-```zig
-pub var int: i32 = 123;
-pub var int_ptr = &int;
-```
+
 ```js
-import module from './pointer-example-2.zig';
+import module from './pointer-example-3.zig';
 
 console.log(module.int_ptr['*']);
 module.int_ptr['*'] = 555;
-console.log(module.int);
-module.int_ptr = 42;
-console.log(module.int);
+console.log(module.int_ptr['*']);
 ```
 ```
 123
 555
-555
 ```
 
-You can see once again here how assignment to a pointer changes its target (`int` was not set to
-42).
+Again, this is essentially the same syntax required for the same operation in Zig:
 
-Certain operations that use
-[`Symbol.toPrimitive`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive)
-would trigger auto-defererencing of primitive pointers:
+```zig
+std.debug.print("{d}\n", .{int_ptr.*});
+int_ptr.* = 555;
+std.debug.print("{d}\n", .{int_ptr.*});
+```
+
+## Auto-vivication
+
+Zig pointers cannot point to regular JavaScript values like `number`, `string`, or `object`. Zig 
+is a low-level language that where everything is just bytes. Only objects backed by an 
+`ArrayBuffer` are valid point targets.
+
+When you assign a regular JavaScript value to a Zig pointer, a process called "auto-vivication" 
+occurs. Zigar automatically makes a valid pointer target come into being. Consider the following:
+
+```zig
+const std = @import("std");
+
+pub const I32 = i32;
+
+pub fn set(int_ptr: *i32, value: i32) void {
+    std.debug.print("before = {d}, after = {d}\n", .{ int_ptr.*, value });
+    int_ptr.* = value;
+}
+```
 ```js
-import module from './pointer-example-2.zig';
+import { set } from './pointer-example-4.zig'
 
-console.log(`${module.int_ptr}`);
-console.log(Number(module.int_ptr));
-console.log(module.int_ptr == 123);
+var a = 1234;
+set(a, 5678);
+console.log(a);
 ```
 ```
-123
-123
-true
+before = 1234, after = 5678
+1234
 ```
 
-## Pointer arguments
+`int_ptr` of `set()` cannot point at `a`. What actually happens here is that a new `I32` object
+comes into being automatically and is initialialized using the value of `a`. The bytes in this
+new object are what `int_ptr` points at. These bytes are modified by `set()` but are immediately
+discarded (and will eventually be reclaimed by the JavaScript garbage collector). `a` itself is 
+not changed.
+
+The code above is equivalent to the following:
+
+```js
+import { set, I32 } from './pointer-example-4.zig'
+
+var a = 1234;
+set(new I32(a), 5678);
+console.log(a);
+```
+
+Generally, you would use pointers to send data to the Zig side. You shouldn't use them to capture
+side-effects. Work done on the Zig side should be sent to JavaScript through a function's return 
+value or through a [`Promise`](Promise).
 
 The following example demonstrates how to provide a structure containing pointers to a function.
 The structure in question is a simplified directory tree:
@@ -189,7 +244,7 @@ pub fn printDirectoryTree(dir: *const Directory) void {
 }
 ```
 ```js
-import { printDirectoryTree } from './pointer-example-3.zig';
+import { printDirectoryTree } from './pointer-example-5.zig';
 
 const catImgData = new ArrayBuffer(8000);
 const dogImgData = new ArrayBuffer(16000);
@@ -267,27 +322,27 @@ pub fn setI8(array: []i8, value: i8) void {
 }
 ```
 ```js
-import { setI8 } from './pointer-example-4.zig';
+import { setU8 } from './pointer-example-6.zig';
 
 const buffer = new ArrayBuffer(5);
-setI8(buffer, 8);
+setU8(buffer, 8);
 console.log(buffer);
 ```
 ```
 ArrayBuffer { [Uint8Contents]: <08 08 08 08 08>, byteLength: 5 }
 ```
 
-As you can see, the function modifies the buffer. A `[]i8` pointer also accepts a typed array:
+As you can see, the function modifies the buffer. A `[]u8` pointer also accepts a typed array:
 
 ```js
-import { findMeaning } from './pointer-example-4.zig';
+import { setU8 } from './pointer-example-6.zig';
 
-const array = new Int8Array(1);
-setI8(array, 42);
+const array = new Uint8Array(1);
+setU8(array, 42);
 console.log(array);
 ```
 ```
-Int8Array(5) [ 42, 42, 42, 42, 42 ]
+Uint8Array(5) [ 42, 42, 42, 42, 42 ]
 ```
 
 The chart below shows which pointer type is compatible with which JavaScript objects:
@@ -295,7 +350,7 @@ The chart below shows which pointer type is compatible with which JavaScript obj
 | Zig pointer type | JavaScript object types                                      |
 |------------------|--------------------------------------------------------------|
 | `[]u8`           | `Uint8Array`, `Uint8ClampedArray`, `DataView`, `ArrayBuffer` |
-| `[]i8`           | `Int8Array`, `DataView`, `ArrayBuffer`,                      |
+| `[]i8`           | `Int8Array`, `DataView`                                      |
 | `[]u16`          | `Unt16Array`, `DataView`                                     |
 | `[]i16`          | `Int16Array`, `DataView`                                     |
 | `[]u32`          | `Uint32Array`, `DataView`                                    |
@@ -307,22 +362,6 @@ The chart below shows which pointer type is compatible with which JavaScript obj
 
 These mappings are also applicable to single pointers (e.g. `*i32`) and slice pointers to arrays
 and vectors (e.g. `[][4]i32`, `[]@Vector(4, f32)`).
-
-If you pass an incompatible array, auto-vivification would occur. A object with its own memory gets
-created and its content filled with values from the given array. It is then passed to the function,
-gets modified, and is tossed out immediately. As that's unlikely the desired behavior, Zigar will
-issue a warning when that happens:
-```js
-import { setI8 } from './pointer-example-4.zig';
-
-const array = new Uint8Array(5);
-setI8(array, 42);
-console.log(array);
-```
-```
-Implicitly creating an Int8Array from an Uint8Array
-Uint8Array(5) [ 0, 0, 0, 0, 0 ]
-```
 
 ## Explicit casting
 
@@ -344,7 +383,7 @@ pub fn printPoints(points: Points) void {
 }
 ```
 ```js
-import { Point, Points, printPoint, printPoints } from './pointer-example-5.zig';
+import { Point, Points, printPoint, printPoints } from './pointer-example-7.zig';
 
 const array = new Float64Array([ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]);
 printPoints(Points(array.buffer));
@@ -426,7 +465,7 @@ Length of slice can be 10 or less, received 11
 ## Many-item pointers
 
 Unlike slice pointers (`[]T`),
-[many-item pointers](https://ziglang.org/documentation/master/#Pointers) (`[*]T`) do not have
+[many-item pointers](https://ziglang.org/documentation/0.14.0/#Pointers) (`[*]T`) do not have
 explicit lengths. Zigar deals with the situation by assigning an initial length of one. To access
 the complete list you need to manually set the correct length:
 

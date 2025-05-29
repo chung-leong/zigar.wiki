@@ -1,7 +1,11 @@
 This is another example demonstrating how you can compile C code for running in a web browser.
-Like [our earlier effort](Cowspeak), the program in question serves no practical purpose. We're 
+Like [our earlier effort](Cowsay), the program in question serves no practical purpose. We're 
 going to use C code that's in the shape of a donut to draw a donut. It's a neat example that has 
 generated a bit of buzz on the Internet in recent years. 
+
+This example makes use of WebAssembly threads. As support in Zig 0.14.0 is still immature, 
+you'll need to [patch the standard library](Patching-WebAssembly-thread-implementation) before 
+continuing.
 
 ## Creating the app
 
@@ -53,7 +57,7 @@ in(B),t=c*h*g-f*        e;int x=40+30*D*
 The above code comes from [this blog post](https://www.a1k0n.net/2011/07/20/donut-math.html), which 
 also provides a detailed explanation on how it works.
 
-Unlike the [Cowspeak example](Cowspeak), here we cannot use `@cImport()` to bring in `main()`. The
+Unlike the [Cowsay example](Cowsay), here we cannot use `@cImport()` to bring in `main()`. The
 donut code relies on implicit declarations which is no longer allowed under the C99 standard. We 
 have to add the C file in `build.zig` instead so that a compiler flag can be added. That means we 
 need to create a custom `build.zig` for our project.
@@ -221,7 +225,7 @@ After a page refresh, you should see the following:
 
 ![Donut](images/donut-browser-1.png)
 
-Yeh, we get ourselves a donut!
+Yeh, we got ourselves a donut!
 
 As a final touch, let us add a title to our page:
 
@@ -254,6 +258,11 @@ You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/donut).
 
 You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/donut/).
+
+## Source code
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/donut).
 
 ## Conclusion
 

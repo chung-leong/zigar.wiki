@@ -91,7 +91,7 @@ npm run start:cjs
 ```
 
 The CommonJS version of node-zigar has the advantage of not requiring command-line flags. For this
-reason, you might choose to use it even in a ESM project.
+reason, you might choose to use it even in an ESM project.
 
 Create another file called `index.async.js`:
 
@@ -139,7 +139,7 @@ modules. It too comes in platform-specific versions.
 
 The files in the cache directory aren't ones we want delivered to end-users. They're compiled at the
 `Debug` level and are therefore large and slow. Moreover, they only cover the platform we're using
-for development (Linux in this case), which probably does not match the eventual server environment.
+for development (Linux in this case), which might not match the eventual server environment.
 
 To prepare our app for deployment, we first change the `import` statement so that it references a
 `.zigar` instead, stored at a more permanent location:
@@ -175,8 +175,8 @@ npx node-zigar init
 
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
-`targets` is a list of cross-compile targets. `platform` and `arch` can be one of the possible values
-returned by [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
+`targets` is a list of cross-compile targets. `platform` and `arch` should be a combination of 
+possible return values from [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
 [`os.arch`](https://nodejs.org/api/os.html#osarch).
 
 We insert the following into our config file:

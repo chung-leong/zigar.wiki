@@ -9,7 +9,7 @@ pub const Number = union(enum) {
     integer: i32,
     big_integer: i64,
     decimal: f64,
-    complex: std.math.complex.Complex(f64),
+    complex: S0,
 };
 
 pub const a: Number = .{ .integer = 123 };
@@ -229,7 +229,7 @@ pub const Number = union {
     integer: i32,
     big_integer: i64,
     decimal: f64,
-    complex: std.math.complex.Complex(f64),
+    complex: S0,
 };
 
 pub const a: Number = .{ .integer = 123 };

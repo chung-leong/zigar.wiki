@@ -11,16 +11,16 @@ pub const StructA = struct {
 
 pub const StructB = struct {
     child: StructA,
-    pointer: *StructA,
+    ptr: *StructA,
 };
 
 pub var a: StructA = .{ .number1 = 1, .number2 = 2 };
 pub var b: StructB = .{
     .child = .{ .number1 = -1, .number2 = -2 },
-    .pointer = &a,
+    .ptr = &a,
 };
 
 pub fn change() void {
-    b.pointer.* = .{ .number1 = 123, .number2 = 456 };
+    b.ptr.* = .{ .number1 = 123, .number2 = 456 };
     a.print();
 }

@@ -3,6 +3,8 @@ be a iterator (or an error union of one). If the iterator's `next()` method acce
 allocator, the generator will have an allocator attached. 
 
 **Example:**
+
+```zig
 const std = @import("std");
 const zigar = @import("zigar");
 
@@ -30,6 +32,7 @@ comptime {
     std.debug.assert(zigar.function.GeneratorOf(test1) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32), false);
     std.debug.assert(zigar.function.GeneratorOf(test2) == zigar.function.Generator(error{ InitFailed, NextFailed }!?i32), true);
 }
+```
 
 **Arguments:**
 
@@ -38,4 +41,8 @@ comptime {
 
 **Return value:**
 
-[`Generator(T, true|false)`](zigar.function.Generator(T,-allocating))
+`Generator(T, allocating)`
+
+---
+[`Generator(T, allocating)`](zigar.function.Generator(T,-allocating)) |
+[`GeneratorArgOf(function)`](zigar.function.GeneratorArgOf(function))

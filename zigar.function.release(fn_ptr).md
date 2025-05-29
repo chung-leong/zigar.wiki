@@ -1,4 +1,4 @@
-Release a [Zig-to-JavaScript function bridge](JavaScript-to-Zig-conversion), freeing memory 
+Release a [Zig-to-JavaScript function bridge](JavaScript-to-Zig-function-conversion), freeing memory 
 allocated for the Zig function and allowing the JavaScript function to be garbage-collected.  
 
 If the pointer given points to a regular Zig function, nothing happens.

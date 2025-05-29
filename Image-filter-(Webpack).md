@@ -2,6 +2,10 @@ In this example we're going to build a web app that apply a filter on an image. 
 versions: one that processes the image in the UI thread and another which offloads the task to web
 workers.
 
+This example makes use of WebAssembly threads. As support in Zig 0.14.0 is still immature, 
+you'll need to [patch the standard library](Patching-WebAssembly-thread-implementation) before 
+continuing.
+
 ## Creating the app
 
 First, we'll create the basic skeleton:

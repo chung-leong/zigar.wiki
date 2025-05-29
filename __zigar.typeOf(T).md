@@ -5,11 +5,7 @@ Return the type of a Zig data structure.
 * `primitive`
 * `array`
 * `struct`
-* `extern struct`
-* `packed struct`
-* `extern union`
-* `bare union`
-* `tagged union`
+* `union`
 * `error union`
 * `error set`
 * `enum`
@@ -18,6 +14,7 @@ Return the type of a Zig data structure.
 * `slice`
 * `vector`
 * `opaque`
+* `function`
 
 ```zig
 pub const Error = error { fell_victim_to_micro_aggression };
@@ -56,5 +53,8 @@ error set
 struct
 error union
 optional
-tagged union
+union
 ```
+
+---
+[Special exports: __zigar](Special-exports-__zigar)

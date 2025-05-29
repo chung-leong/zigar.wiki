@@ -97,8 +97,8 @@ Now we're ready to test the app:
 ## Configuring the app for deployment
 
 We're going to follow the same steps as described in the
-[hello world tutorial](Hello-world-(NW.js)). First, we'll alter the require statement so
-it references a node-zigar module instead of a Zig file:
+[hello world tutorial](Hello-world-(NW.js)#configuring-the-app-for-deployment). First, we'll alter
+the require statement so it references a node-zigar module instead of a Zig file:
 
 ```js
 const { sha1 } = require('../lib/sha1.zigar');

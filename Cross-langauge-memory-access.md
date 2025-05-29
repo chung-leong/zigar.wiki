@@ -488,7 +488,7 @@ call(async (ptr) => {
 ```
 ```
 { x: 1.5, y: 2.5 }
-{ x: 0, y: 0 }
+{ x: -3.067365169704512e+29, y: 4.591354418360263e-41 }
 ```
 
 The first `await` statement is where the synchronous portion of the JavaScript ends. That's 
@@ -584,7 +584,7 @@ last_name = Canseco
 ```
 
 Here, heap memory is returned. With the help of a
-[`StackFallbackAllocator`](https://ziglang.org/documentation/master/std/#std.heap.StackFallbackAllocator)
+[`StackFallbackAllocator`](https://ziglang.org/documentation/0.14.0/std/#std.heap.StackFallbackAllocator)
 you can make JavaScript write into the stack instead:
 
 ```zig

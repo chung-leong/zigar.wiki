@@ -1,4 +1,4 @@
-* [WorkQueue(ns)](zigar.thread.WorkQueue(ns).md)
-* [end()](zigar.thread.end().md)
-* [setParentId(id)](zigar.thread.setParentId(id).md)
-* [use()](zigar.thread.use().md)
+* [`WorkQueue(ns)`](zigar.thread.WorkQueue(ns))
+* [`end()`](zigar.thread.end())
+* [`setParentId(id)`](zigar.thread.setParentId(id))
+* [`use()`](zigar.thread.use())

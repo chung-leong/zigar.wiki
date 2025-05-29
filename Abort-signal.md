@@ -1,14 +1,15 @@
-The `zigar.function.AbortSignal` struct provides an interface to a JavaScript
+The [`zigar.function.AbortSignal`](zigar.function.AbortSignal)
+struct provides an interface to a JavaScript
 [AbortSignal object](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). It gives you
-the ability to terminate a time-consuming, asychronous task. It's always used alongside a
-[Promise](Promise).
+the ability to terminate a time-consuming asychronous task. It's always used alongside a
+[`Promise`](Promise).
 
 ## JavaScript-to-Zig function calls
 
-Like other special arguments like [Allocator](Allocator) and [Promise](Promise), Zigar will
-provide an `AbortSignal` automatically when it's in a function's list of arguments. This signal
-would be completely non-functional though, since you would not have a mean to activate it. To
-actually abort an async, you must create your own
+Like other special arguments like [Allocator](Allocator) and [`Promise`](Promise), Zigar will
+provide an `AbortSignal` automatically on the JavaScript side when it's in a function's list of 
+arguments. This signal would be completely non-functional though, since you wouldn't have a mean 
+to activate it. To actually abort an async operation, you must create your own
 [`AbortController`](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and pass its
 signal:
 
@@ -52,17 +53,19 @@ try {
 }
 ```
 ```
-[Error: Aborted] { number: 101 }
+[Error: Aborted] { number: 169 }
 ```
 
 The Zig code above spawns a thread that doesn't do anything except spin in place until the abort
 signal comes on. This happens when the timer function calls the abort controller's `abort()`
 method.
 
-`AbortSignal` contains a pointer to a `i32` that's initially zero, which is set to one when the
+`AbortSignal` contains a pointer to a `i32` that's initially zero. It is set to one when the
 JavaScript `AbortSignal` object emits an
 [`abort`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_event) event. On the
-Zig side, the `on()` and `off()` method simply check this `i32` for the corresponding value.
+Zig side, the [`on()`](zigar.function.AbortSignal.on(self)) and 
+[`off()`](zigar.function.AbortSignal.off(self)) methods simply check this `i32` for the 
+corresponding values.
 
 One `AbortSignal` can cause early termination in multiple threads. The following code demonstrates
 how 32 threads are told to stop performing a pointless task:
@@ -71,20 +74,21 @@ how 32 threads are told to stop performing a pointless task:
 const std = @import("std");
 const zigar = @import("zigar");
 
-const allocator = zigar.mem.getDefaultAllocator();
+var gpa = std.heap.DebugAllocator(.{}).init;
+const allocator = gpa.allocator();
 const Promise = zigar.function.PromiseOf(thread_ns.pointless);
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
-pub fn start() !void {
-    try zigar.thread.use();
+pub fn start(promise: zigar.function.Promise(void)) !void {
     try work_queue.init(.{
         .allocator = allocator,
         .n_jobs = 32,
     });
+    work_queue.waitAsync(promise);
 }
 
-pub fn stop() void {
-    zigar.thread.end();
+pub fn stop(promise: zigar.function.Promise(void)) void {
+    work_queue.deinitAsync(promise);
 }
 
 pub fn pointless(a: std.mem.Allocator, promise: Promise, signal: zigar.function.AbortSignal) !void {
@@ -107,12 +111,12 @@ const thread_ns = struct {
 import { pointless, start, stop } from './abort-signal-example-2.zig';
 
 try {
-    start();
+    await start();
     const signal = AbortSignal.timeout(200);
     const numbers = await pointless({ signal });
     console.log(numbers.valueOf());
 } finally {
-    stop();
+    await stop();
 }
 ```
 ```
@@ -128,11 +132,13 @@ try {
 ]
 ```
 
-We rely on `WorkQueue` for management of our threads. We use `Promise.partition()` to create a new
-promise object that would resolve the original promise after its `resolve()` method has been called
-the given number of times (32). The threads themselves just increment an element of an array
-continually, stopping only when the abort signal turns on. Instead of returning an error indicating
-an abort has occurred, here we just return the pointless results.
+We rely on [`WorkQueue`](zigar.thread.WorkQueue(ns)) for management of our threads. We use 
+[`Promise.partition()`](zigar.function.Promise(T).partition(self,-allocator,-count)) to create a 
+new promise object that would resolve the original promise after its 
+[`resolve()`](zigar.function.Promise(T).resolve(self,-value)) method has been called the given 
+number of times (32). The threads themselves just increment an element of an array continually, 
+stopping only when the abort signal turns on. Instead of returning an error indicating an abort has
+occurred, here we just return the pointless results.
 
 ## Zig-to-JavaScript function calls
 
@@ -157,5 +163,5 @@ AbortSignal { aborted: true }
 ```
 
 Usage scenarios for the feature are hard to imagine though. And the actual implementation is not
-very efficient, relying on a interval function to check if the value of the signal's `i32`
+very efficient, relying on an interval function to check if the value of the signal's `i32`
 pointer target has changed.

@@ -48,9 +48,12 @@ Error: File not found
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.thread.WorkQueue(ns))
+* `self`: `@This()`
 
 **Return value:**
 
-[`ThreadStartError!void`](zigar.thread.WorkQueue(ns).ThreadStartError.md)
+`void` or `ThreadStartError!void`
 
+---
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) | 
+[`ThreadStartError`](zigar.thread.WorkQueue(ns).ThreadStartError)

@@ -69,8 +69,9 @@ echo -n "hello world" | sha1sum
 
 ## Configuring the app for deployment
 
-We follow the same steps as described in the [hello world example](Hello-world-(Bun)). First we 
-change the import statement:
+We follow the same steps as described in the 
+[hello world example](Hello-world-(Bun)#configuring-the-app-for-deployment). First we change the
+import statement:
 
 ```js
 import { sha1 } from '../lib/sha1.zigar';

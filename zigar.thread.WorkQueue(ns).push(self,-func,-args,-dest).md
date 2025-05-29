@@ -74,15 +74,20 @@ Multiple numbers:
 
 **Arguments:**
 
-* `self`: [`@This()`](zigar.thread.WorkQueue(ns))
+* `self`: `@This()`
 * comptime `func`:  `anytype`  
   A public function in `ns`.
 * `args`: `std.meta.ArgsTuple(@TypeOf(func))`
   Tuple holding arguments for `func`.
-* `dest`: [`?PromiseOf(func)`](zigar.function.PromiseOf(function).md) or 
-  [`?GeneratorOf(func)`](zigar.function.GeneratorOf(function).md)
-  Optional `Promise` or `Generator` struct depending on whether `func` returns an [Iterator](Iterator).
+* `dest`: `?PromiseOf(func)` or `?GeneratorOf(func)`
+  Optional `Promise` or `Generator` struct depending on whether `func` returns an iterator.
 
 **Return value:**
 
 `error{OutOfMemory}!void`
+
+---
+[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) |
+[`PromiseOf(function)`](zigar.function.PromiseOf(function)) |
+[`GeneratorOf(function)`](zigar.function.GeneratorOf(function)) |
+[`Iterator`](Iterator)

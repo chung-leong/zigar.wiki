@@ -46,4 +46,5 @@ Hello world
 
 **Return value:**
 
-`error{UnableToUseThread}!void`{.zig}
+`error{UnableToUseThread}!void`
+

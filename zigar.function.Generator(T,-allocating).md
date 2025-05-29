@@ -26,10 +26,11 @@ generator throws.
 
 **Functions:**
 
-* [`init(ptr, cb)`](zigar.function.Generator(T,-allocating).init(ptr,-cb))
+* [`any(self)`](zigar.function.Generator(T,-allocating).any(self))
 * [`end(self)`](zigar.function.Generator(T,-allocating).end(self))
+* [`init(ptr, cb)`](zigar.function.Generator(T,-allocating).init(ptr,-cb))
 * [`pipe(self, iterator)`](zigar.function.Generator(T,-allocating).pipe(self,-iterator))
 * [`yield(self, value)`](zigar.function.Generator(T,-allocating).yield(self,-value))
 
 ---
-[Generator](Generator)
+[`Generator`](Generator)

@@ -1,6 +1,29 @@
-import { Point, Points, printPoint, printPoints } from './pointer-example-5.zig';
+import { printDirectoryTree } from './pointer-example-5.zig';
 
-const array = new Float64Array([ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]);
-printPoints(Points(array.buffer));
-const view = new DataView(array.buffer, 16, 16);
-printPoint(Point(view));
+const catImgData = new ArrayBuffer(8000);
+const dogImgData = new ArrayBuffer(16000);
+
+printDirectoryTree({
+    name: 'root',
+    entries: [
+        { file: { name: 'README', data: 'Hello world' } },
+        {   
+            dir: { 
+                name: 'images',
+                entries: [
+                    { file: { name: 'cat.jpg', data: catImgData } },
+                    { file: { name: 'dog.jpg', data: dogImgData } },
+                ]
+            }
+        },
+        { 
+            dir: {
+                name: 'src',
+                entries: [
+                    { file: { name: 'index.js', data: 'while (true) alert("You suck!")' } },
+                    { dir: { name: 'empty', entries: [] } },
+                ]
+            }
+        }
+    ]
+});

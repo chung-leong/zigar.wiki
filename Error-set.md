@@ -91,10 +91,10 @@ console.log(Number(FileOpenError.file_not_found));
 console.log(Number(AllocationError.out_of_memory));
 ```
 ```
-28
-29
-30
-29
+169
+170
+171
+170
 ```
 
 Note how `FileOpenError.out_of_memory` and `AllocationError.out_of_memory` give us the same number.
@@ -122,15 +122,15 @@ The reverse is also possible. Strings and numbers can be casted into errors:
 ```js
 import { FileOpenError } from './error-set-example-1.zig';
 
-console.log(FileOpenError(47));
+console.log(FileOpenError(169));
 console.log(FileOpenError('Error: Access denied'));
 console.log(FileOpenError('access_denied'));
 console.log(FileOpenError(42));
 ```
 ```
-[ZigError: Access denied] { number: 28 }
-[ZigError: Access denied] { number: 28 }
-[ZigError: Access denied] { number: 28 }
+[Error: Access denied] { number: 169 }
+[Error: Access denied] { number: 169 }
+[Error: Access denied] { number: 169 }
 undefined
 ```
 
@@ -164,7 +164,7 @@ import { FileOpenError } from './error-set-example-1.zig';
 console.log(FileOpenError(JSON.parse('{"error":"File not found"}')));
 ```
 ```
-[ZigError: File not found] { number: 30 }
+[Error: File not found] { number: 171 }
 ```
 
 ## anyerror
@@ -226,7 +226,7 @@ try {
 }
 ```
 ```
-Error number does not corresponds to any error in error set anyerror: 37
+Error number does not corresponds to any error in error set anyerror: 169
 ```
 
 If you simply leave out the error set type and let the compiler infer the type, that type would

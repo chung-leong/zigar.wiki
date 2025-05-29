@@ -10,7 +10,7 @@
   * [Variables](Variables)
   * [Functions](Functions)
     * [Async functions](Async-functions)
-    * [JavaScript-to-Zig conversion](JavaScript-to-Zig-conversion)
+    * [JavaScript-to-Zig function conversion](JavaScript-to-Zig-function-conversion)
   * [Types](Types)
     * [Bool](Bool)
     * [Int](Int)

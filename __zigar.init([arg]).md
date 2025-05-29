@@ -18,7 +18,7 @@ hello();
 hello
 ```
 
-Use of this function is only necessary when [`topLevelAwait`](Configuration#toplevelawait) is 
+Use of this function is only necessary when [`topLevelAwait`](Option-‣-topLevelAwait) is 
 `false`. For node-zigar, this function is useless. It returns a promise that resolves immediately.
 
 `init()` accepts WASI interface object as an a optional argument. Suppose you have transcoded a
@@ -42,3 +42,6 @@ const doc = openDoc('/local/file.ext');
 ```
 
 The file would have to be transpiled with `topLevelAwait` set to `false`.
+
+---
+[Special exports: __zigar](Special-exports-__zigar)
