@@ -34,6 +34,7 @@
     * [Undefined](Undefined)
     * [Null](Null)
     * [No return](No-return)
+    * [Text string](Text-string)
   * [Interface structs](Interface-structs)
     * [Allocator](Allocator)
     * [Iterator](Iterator)

@@ -1,0 +1,3 @@
+Peter Parker
+Spiderman
+{ real_name: 'Peter Parker', superhero_name: 'Spiderman', age: 17 }
