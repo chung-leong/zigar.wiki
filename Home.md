@@ -4,6 +4,7 @@
   * [Additional examples](Additional-examples)
 * [Installation](Installation)
 * [Configuration](Configuration)
+* [Deployment](Deployment)
 * [Custom build file](Custom-build-file)
 * [Language references](Language-references)
   * [Modules](Modules)
