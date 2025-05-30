@@ -41,13 +41,13 @@ Create a sub-directory for Zig code:
 mkdir zig
 ```
 
-For demo purpose we're going to use the Ziglang repo. To keep the file size small, we'll use the 
-0.1.0 release. Download https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz and note the 
-file path.
+For demo purpose we're going to use the Ziglang repo, going with the very first release, to keep
+the file size small. Download https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz and 
+note the file path.
 
-To a feel for the functions involed, we're going to first write a simple Zig program that list 
-the contents of this tarball. Create `decompress.zig` in the `zig` sub-directory and insert the
-following code: 
+To aget  feel for the standard library functions involed, we're going to first write a simple 
+Zig program that list the contents of this tarball. Create `decompress.zig` in the `zig` 
+sub-directory and insert the following code: 
 
 ```zig
 const std = @import("std");
@@ -69,13 +69,14 @@ pub fn main() !void {
 }
 ```
 
-Be sure to update the file path. Then run it using the following command:
+Be sure to update the hardcoded file path with your own. Then run the program using the following
+command (or by clicking the "run" link in VS Code):
 
 ```sh
 zig run decompress.zig
 ```
 
-Or by clicking the "run" link in VS Code. You should see a long list of files:
+You should see a long list of files:
 
 ```
 zig-0.1.1/
@@ -95,11 +96,11 @@ zig-0.1.1/c_headers/__clang_cuda_runtime_wrapper.h
 ...
 ```
 
-As you can see, extract files from a tarball is fairly straight forward in Zig. We pass the file's
-reader to the the gzip decompressor, then pass the decompressor's reader to `std.tar.iterator()`. 
-The iterator then gives us each file.
+As you can see, extracting files from a tarball is fairly straightforward in Zig. We pass the 
+file's reader to the the gzip decompressor, then pass the decompressor's reader to 
+`std.tar.iterator()`. The iterator then gives us each file.
 
-Next, we're going to rework the code in preparation of using it in JavaScript. We want a function
+Next, we're going to rework the code in preparation for using it in JavaScript. We want a function
 that accepts a `std.io.AnyReader` as an argument and returns an iterator of structs containing 
 both file info and content:
 
@@ -185,14 +186,14 @@ pub fn main() !void {
 }
 ```
 
-Most of the work is done in the iterator's `next` function. The iterator will get hooked up to a 
-JavaScript [async generator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator).
-The allocator that `next()` receives will allocate JavaScript memory. 
+Most of the work is done in the iterator's `next` function. The iterator will get hooked up to an 
+[async generator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
+on the JavaScript side. The allocator that `next()` receives will allocate JavaScript memory. 
 
 ## Enabling use in JavaScript
 
-Now we'll modify the code so it works in Node.js. First, move `extract()` along with the structs into the namespace 
-`thread_ns`:
+Now we'll modify the code so it works in Node.js. First, move `extract()` along with the structs 
+into the namespace `thread_ns`:
 
 ```zig
 const thread_ns = struct {
@@ -210,7 +211,7 @@ const thread_ns = struct {
 };
 ```
 
-Make sure `extract()` is public. Then add code that sets up a 
+Be sure `extract()` is public. Then add code that sets up a 
 [work queue](https://github.com/chung-leong/zigar/wiki/zigar.thread.WorkQueue(ns)):
 
 ```zig
@@ -300,7 +301,7 @@ operations in larger chunks:
 ```
 
 After that the script will run with no issue. Now we can test whether it works correctly with a 
-stream from the fetch API:
+stream from the Fetch API:
 
 ```js
 import { extract, startup, shutdown } from '../zig/decompress.zig';
@@ -322,7 +323,7 @@ Internet connection.
 
 ## Running in web browser
 
-After all that prelim, we reached the moment of truth. Will our code work in the browser? 
+After all that prelim, we've reached the moment of truth. Will our code work in the browser? 
 
 We need to first set up rollup-plugin-zigar. Open `vite.config.js` and add the plugin:
 
@@ -344,7 +345,7 @@ export default defineConfig({
 })
 ```
 
-We also need to configure Vite's dev server to add two HTTP headers to responses to make our app
+We need to configure Vite's dev server to add two HTTP headers to responses to make our app
 [cross origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated).
 This is a prerequisite of using WebAssembly threads.
 
@@ -369,7 +370,7 @@ error: expected type 'usize', found 'u64'
 ```
 
 We had neglected to cast `u64` to `usize`. On a 64-bit OS `usize` is 64-bit so there was no 
-problem. WebAssembly is 32-bit, however, so the compiler balks. We can fix this easily enough: 
+problem. WebAssembly is 32-bit, so the compiler balked. We can fix this easily enough: 
 
 ```zig
             // read data
@@ -381,9 +382,9 @@ problem. WebAssembly is 32-bit, however, so the compiler balks. We can fix this 
 ```
 
 After restarting Vite, our code will compile correctly, but immediately we encounter a more serious
-problem:
+issue:
 
-![Dev console](images/code-viewer-upload-dev-console-cors-error.png)
+![Dev console](images/code-viewer-dev-console-cors-error.png)
 
 GitHub's servers don't allow cross-origin access. Our web app simply cannot retrieve the tarball.
 Not directly. CORS proxy services like as https://corsproxy.io/ do exist luckily. As soon as we 
@@ -411,7 +412,7 @@ createRoot(document.getElementById('root')).render(
 ```
 
 This stops React from initializing the app twice in dev mode. After that, install a file tree 
-component and another for syntax highlighting from npm:
+component and another for syntax highlighting:
 
 ```
 npm install @sinm/react-file-tree react-syntax-highlighter
@@ -596,4 +597,4 @@ You can find the complete source code for this example
 
 You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/code-viewer/).
 As corsproxy.io's free tier only works at localhost, this live demo does not actually download 
-the tarball from GitHub.
+the tarball from GitHub, relying instead on a copy hosted at Cloudflare.
