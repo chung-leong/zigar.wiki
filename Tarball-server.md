@@ -151,7 +151,7 @@ const thread_ns = struct {
 };
 ```
 
-At this point the Zig part is done. Time to move onto the JavaScript side. In the `src` directory,
+At this point the Zig part is done. Time to move on to the JavaScript side. In the `src` directory,
 create `index.js`:
 
 ```js
@@ -180,13 +180,15 @@ fastify.listen({ port: 8080 });
 ```
 
 The download handler creates an identity 
-[TransformStream](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream) and passes 
-a writer for its writable stream to our Zig function. Meanwhile its readable stream is returned
-to [Fastify](https://fastify.dev/docs/v5.3.x/Reference/Reply/#streams) as the HTTP response body.
-And that's it. That's the required plumbing.
+[TransformStream](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream), which 
+functions basically as a passthru stream. What goes into its writable side and comes out its 
+readable side. We obtain a writer for `transform.writable` and pass it to our Zig function. 
+`transform.readable`, meanwhile, is returned to 
+[Fastify](https://fastify.dev/docs/v5.3.x/Reference/Reply/#streams) as the HTTP response body.
+And that's it. That's the plumbing we need.
 
-The call to `startup()` creates 50 threads. That's going to be the number of simultaneous downloads
-our server can handle. 
+A call to `startup()` creates 50 threads, the number of simultaneous downloads our server can 
+handle. 
 
 Before we can start the app, we need to open `package.json` and set the module type and add a 
 launch command:
@@ -207,7 +209,7 @@ should complete after a few seconds.
 So far, we have used node-zigar in a development configuration where we import from the Zig source
 file in JavaScript. In a production environment, this does not make sense since neither the `.zig`
 file or the Zig compiler will be present. In previous examples, we changed the imports to so they 
-reference the `.zigar` module directory. Here we're use an alternative strategy.
+reference the `.zigar` module directory. Here we're use an alternate strategy.
 
 First create `node-zigar.config.json` by running the following command:
 
@@ -252,7 +254,7 @@ Open `package.json` again and add a build command:
 ```
 
 We can also remove the `--loader=node-zigar --no-warnings` flags at this point from the start 
-command, since they're no longer needed.
+command, as they're no longer needed.
 
 Run the build command to create the shared libraries:
 
@@ -313,7 +315,7 @@ Open `src/index.js` and change the import statement to use the standalone loader
 import { shutdown, startup, tar } from './tar.js';
 ```
 
-Then verify that the server still works. The speed of the download must be much faster now since
+Then verify that the server still works. The speed of data transfer must be much faster now since
 the module is optimized for release.
 
 The main advantage of using a standalone loader is that it removes the dependency on node-zigar, 
@@ -332,4 +334,3 @@ bun src/index.js
 ```
 
 The downside is that the module isn't recompiled automatically when you change the source code.
-
