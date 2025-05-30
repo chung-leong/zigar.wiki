@@ -1,7 +1,7 @@
 There is no specialized string type in the Zig language. Text strings are usually stored in `[]u8`
 using UTF-8 encoding. Since the same data type is used to store raw binary data, the Zigar runtime 
 does not automatically interpret `[]u8` as text. You have to instead access a 
-[special property](Special-property-‣-string.md) to obtain a string.
+[special property](Special-property-‣-string) to obtain a string:
 
 This is not a huge burden usually. It does prevent [valueOf()](Special-method-‣-valueOf()) from 
 returning sensible results in a situation like the following:
@@ -41,7 +41,8 @@ console.log(spiderman.valueOf());
 ```
 
 This also affects the output from `JSON.stringify()`. To deal with this rather annoying issue, 
-Zigar gives you a way to flag a field as string with the help of a namespace with a special name:
+Zigar gives you a way of flagging particular fields as being strings. It involves a namespace with
+a special name:
 
 ```zig
 pub const Avenger = struct {
@@ -79,8 +80,8 @@ Spiderman
 { real_name: 'Peter Parker', superhero_name: 'Spiderman', age: 17 }
 ```
 
-The namespace `@"meta(zigar)"` must be defined in the root module. Declaration by that name in an
-imported module would have zero effect. Zigar wouldn't even have access to it.
+The namespace `@"meta(zigar)"` must be declared in the root module. A declaration by that name in 
+an imported module would have zero effect. Zigar wouldn't even have access to it.
 
 You can also make the return value of a function a string:
 
@@ -107,13 +108,12 @@ console.log(allocUpperString('hello world'));
 ```
 HELLO WORLD
 ```
-
-As well as arguments to callback functions:
-
-```zig
 Note the type comparison, which keeps a mismatched function type error from 
 occurring.
 
+Arguments to callback functions can also be flagged:
+
+```zig
 pub const Callback = fn ([]const u8) error{Unexpected}!void;
 
 pub fn call(cb: *const Callback) !void {
