@@ -49,5 +49,78 @@ console.log(root.valueOf());
 
 This method is useful when you need to dump an object into the development console.
 
+## Text strings
+
+Text strings stored in `[]u8` will normally be converted to an array of bytes:
+
+```zig
+pub const Avenger = struct {
+    real_name: []const u8,
+    superhero_name: []const u8,
+    age: u32,
+};
+
+pub const spiderman: Avenger = .{
+    .real_name = "Peter Parker",
+    .superhero_name = "Spiderman",
+    .age = 17,
+};
+```
+```js
+import { spiderman } from './string-example-1.zig';
+
+console.log(spiderman.valueOf());
+```
+```
+{
+  real_name: [
+     80, 101, 116, 101, 114,
+     32,  80,  97, 114, 107,
+    101, 114
+  ],
+  superhero_name: [
+     83, 112, 105, 100,
+    101, 114, 109,  97,
+    110
+  ],
+  age: 17
+}
+```
+
+If you define `@"meta(zigar).isFieldString()"` and inform Zigar that a field should be 
+interpreted as a string, the result of `valueOf()` will reflect this:
+
+```zig
+pub const Avenger = struct {
+    real_name: []const u8,
+    superhero_name: []const u8,
+    age: u32,
+};
+
+pub const spiderman: Avenger = .{
+    .real_name = "Peter Parker",
+    .superhero_name = "Spiderman",
+    .age = 17,
+};
+
+pub const @"meta(zigar)" = struct {
+    pub fn isFieldString(comptime T: type, comptime field_name: []const u8) bool {
+        _ = field_name;
+        return switch (T) {
+            Avenger => true,
+            else => false,
+        };
+    }
+};
+```
+```js
+import { spiderman } from './string-example-2.zig';
+
+console.log(spiderman.valueOf());
+```
+```
+{ real_name: 'Peter Parker', superhero_name: 'Spiderman', age: 17 }
+```
+
 ---
-[Special methods](Special-methods)
+[Special methods](Special-methods) | [Text string](Text-string)

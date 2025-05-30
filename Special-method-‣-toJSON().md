@@ -29,4 +29,4 @@ console.log(jedi.toJSON());
 ```
 
 ---
-[Special methods](Special-methods)
+[Special methods](Special-methods) | [Text string](Text-string)
