@@ -9,7 +9,7 @@ Naturally, the function would need to be made public using the `pub` keyword.
 ## Memory allocator
 
 A function that accepts
-[`std.mem.Allocator`](https://ziglang.org/documentation/0.14.0/std/#std.mem.Allocator) will
+[`std.mem.Allocator`](https://ziglang.org/documentation/0.14.1/std/#std.mem.Allocator) will
 automatically get one from Zigar. On the JavaScript side, it will end up with one fewer arguments:
 
 ```zig

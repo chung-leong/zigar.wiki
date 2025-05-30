@@ -1,4 +1,4 @@
-The [std.mem.Allocator](https://ziglang.org/documentation/0.14.0/std/#std.mem.Allocator) struct
+The [std.mem.Allocator](https://ziglang.org/documentation/0.14.1/std/#std.mem.Allocator) struct
 provides an interface to a memory allocator. It is used by Zig code to allocate and free memory.
 It can be also be used in JavaScript to allocate memory that's meant for Zig code.
 
@@ -63,7 +63,7 @@ text = Hello world
 The first call to `dupe()` returns an object in JavaScript memory. Our attempt to assign it to
 `text_ptr` failed as a result, since the memory can be garbage-collected. The second call to
 `dupe()` on the other hand returns memory allocated from a
-[`GeneralPurposeAllocator`](https://ziglang.org/documentation/0.14.0/std/#std.heap.GeneralPurposeAllocator),
+[`GeneralPurposeAllocator`](https://ziglang.org/documentation/0.14.1/std/#std.heap.GeneralPurposeAllocator),
 which is acceptable as a pointer target.
 
 ## Zig-to-JavaScript function calls

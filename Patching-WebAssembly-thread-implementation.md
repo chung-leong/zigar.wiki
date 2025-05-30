@@ -6,7 +6,7 @@ In order to use multithreading in your app, you will have to hot-patch the Zig s
 
 First, you need to find the standard library. It's stored in the `lib` sub-directory alongside the 
 `zig` executable. If you've installed the compiler using [`zvm`](Installation), you'll find it in 
-`~/.zvm/0.14.0/lib`.
+`~/.zvm/0.14.1/lib`.
 
 Open `lib/std/heap/WasmAllocator.zig` and locate the following lines:
 
@@ -28,7 +28,7 @@ var mutex: switch (builtin.single_threaded) {
 } = .{};
 ```
 
-This [mutex](https://ziglang.org/documentation/0.14.0/std/#std.Thread.Mutex) will protect the 
+This [mutex](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Mutex) will protect the 
 allocator's state variables from concurrent changes by different threads.
 
 Scroll down to `alloc()` and ensures that it locks the mutex at the start and releases it before

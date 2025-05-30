@@ -35,9 +35,9 @@ Place dependent packages in the `imports` tuple. Example:
 ## Adding a C source file
 
 Call
-[`addIncludePath`](https://ziglang.org/documentation/0.14.0/std/#std.Build.Step.Compile.addIncludePath)
+[`addIncludePath`](https://ziglang.org/documentation/0.14.1/std/#std.Build.Step.Compile.addIncludePath)
 to add directories holding expected header files. Call
-[`addCSourceFile`](https://ziglang.org/documentation/0.14.0/std/#std.Build.Step.Compile.addCSourceFile)
+[`addCSourceFile`](https://ziglang.org/documentation/0.14.1/std/#std.Build.Step.Compile.addCSourceFile)
 to add the source file itself.
 
 ```zig
@@ -53,7 +53,7 @@ to add the source file itself.
 
 * `eval_branch_quota`  
   Value provided to 
-  [`@setEvalBranchQuota()`](https://ziglang.org/documentation/0.14.0/#setEvalBranchQuota) during 
+  [`@setEvalBranchQuota()`](https://ziglang.org/documentation/0.14.1/#setEvalBranchQuota) during 
   export. Corresponds to the [`evalBranchQuota`](Option-‣-evalBranchQuota) configuration option.
 * `is_wasm`  
   Whether the target archecture is WebAssembly. 

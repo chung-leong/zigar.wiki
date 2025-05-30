@@ -8,7 +8,7 @@ This function does nothing when the target platform is WebAssembly.
 
 * `id`: `std.Thread.Id`  
    Id of the thread where the JavaScript engine is running. Can be obtained by calling 
-   [`std.Thread.getCurrentId()`](https://ziglang.org/documentation/0.14.0/std/#std.Thread.getCurrentId).
+   [`std.Thread.getCurrentId()`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.getCurrentId).
 
 **Return value:**
 
