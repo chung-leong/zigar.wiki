@@ -1,5 +1,5 @@
-In this exercise we're going to create a multithreaded server-side app that create tarballs
-on the fly. It demonstrates how you can use Zig code to write to a Node.js stream.
+In this exercise we're going to create a multithreaded server-side app that creates tarballs
+on the fly. It demonstrates how Zig code can write to a JavaScript stream.
 
 ## Creating the app
 
@@ -71,11 +71,11 @@ pub fn main() !void {
         "/home/cleong/zigar/node-zigar/demos/node/tarball-server/node_modules",
     });
 }
-```zig
+```
 
-The `tar()` function first chain together three writers: one that performs buffering, one that 
-compresses data, and one that constructs the archive. Then it add the specified file or 
-directories to the archive. It relatively straightforward.
+The `tar()` function first chains together three writers: one that performs buffering, one that 
+compresses data, and one that constructs the archive. Then it add the specified files or 
+directories to the archive.
 
 We use `main()` to verify that our function is working properly. Before running it, be sure to 
 modified the hardcoded paths. As test data we'll use the contents of our project's `node_modules`
