@@ -437,7 +437,7 @@ function toArray(iterator) {
 }
 ```
 
-As of 0.14.0, Zig does not provide a mean to indicate that `[]const u8` is a string. A
+As of 0.14.1, Zig does not provide a mean to indicate that `[]const u8` is a string. A
 call to `valueOf()` would therefore produce something like this:
 ```js
 {

@@ -3,7 +3,7 @@ Like [our earlier effort](Cowsay), the program in question serves no practical p
 going to use C code that's in the shape of a donut to draw a donut. It's a neat example that has 
 generated a bit of buzz on the Internet in recent years. 
 
-This example makes use of WebAssembly threads. As support in Zig 0.14.0 is still immature, 
+This example makes use of WebAssembly threads. As support in Zig 0.14.1 is still immature, 
 you'll need to [patch the standard library](Patching-WebAssembly-thread-implementation) before 
 continuing.
 
