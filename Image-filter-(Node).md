@@ -451,5 +451,13 @@ The image filter employed for this example is very rudimentary. Check out
 
 That's it for now. I hope this tutorial is enough to get you started with using Zigar.
 
+## Standalone module loader
+
+Zigar 0.14.1 introduced a way of generating a standalone module loader. This frees an app from
+dependency on node-zigar, allowing it to run on other JavaScript runtimes such as 
+[Deno](https://deno.com/) and [Bun](https://bun.sh/). 
+
+Consult the [tarball server](Tarball-server) demo to learn how to use this feature.  
+
 ---
 [Additional examples](Additional-examples).

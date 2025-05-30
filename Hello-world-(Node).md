@@ -161,7 +161,11 @@ npx node-zigar init
 ```json
 {
   "optimize": "ReleaseSmall",
-  "modules": {},
+  "modules": {
+    "lib/???.zigar": {
+      "source": "src/???.zig"
+    }
+  },
   "targets": [
     {
       "platform": "linux",

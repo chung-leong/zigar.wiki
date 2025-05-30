@@ -411,8 +411,8 @@ Then create `bun-zigar.toml`:
 ```toml
 optimize = "ReleaseSmall"
 
-[sourceFiles]
-"lib/sepia.zigar" = "zig/sepia.zig"
+[modules."lib/sepia.zigar"]
+source = "zig/sepia.zig"
 
 [[targets]]
 platform = "linux"
@@ -451,6 +451,14 @@ The image filter employed for this example is very rudimentary. Check out
 [pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
 That's it for now. I hope this tutorial is enough to get you started with using Zigar.
+
+## Standalone module loader
+
+Zigar 0.14.1 introduced a way of generating a standalone module loader. This frees an app from
+dependency on bun-zigar, allowing it to run on other JavaScript runtimes such as 
+[Node.js](http://nodejs.org/) and [Deno](https://deno.com/). 
+
+Consult the [tarball server](Tarball-server) demo to learn how to use this feature.  
 
 ---
 [Additional examples](Additional-examples).

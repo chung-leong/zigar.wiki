@@ -107,14 +107,15 @@ bunx bun-zigar init
 ```toml
 optimize = "ReleaseSmall"
 
-[sourceFiles]
+[modules."lib/???.zigar"]
+source = "src/???.zig"
 
 [[targets]]
 platform = "linux"
 arch = "x64"
 ```
 
-`sourceFiles` maps `.zigar` modules to source files. Paths are relative to the config file.
+`modules` maps `.zigar` modules to source files. Paths are relative to the config file.
 
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
@@ -127,8 +128,8 @@ We put the following into our config file:
 ```toml
 optimize = "ReleaseSmall"
 
-[sourceFiles]
-"lib/hello.zigar" = "zig/hello.zig"
+[modules."lib/hello.zigar"]
+source = "zig/hello.zig"
 
 [[targets]]
 platform = "linux"
