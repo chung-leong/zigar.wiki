@@ -1,6 +1,6 @@
-The example demonstrates how you can stream data to a HTTP server from Zig code that has been 
-compiled for WebAssembly. It makes use of threads so be sure that you have first applied
-[the necessary patch to the standard library](Patching-WebAssembly-thread-implementation).
+This example demonstrates how you can stream data from a web browser to a HTTP server using Zig. 
+It makes use of threads so be sure that you have first applied the
+[the necessary patch](Patching-WebAssembly-thread-implementation) to the standard library.
 
 ## Create the app
 
@@ -43,9 +43,9 @@ npm install --save-dev fastify @fastify/cors
 ```
 
 [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) handling is neccessary since 
-our test server will be listening on a different port from the one used by the Vite dev server. 
+our test server will be listening on a port different from the one used by the Vite dev server. 
 
-We'll also be using HTTP-2 as streaming isn't possible in HTTP-1. And since secured connections are 
+We'll be using HTTP-2 since streaming isn't possible in HTTP-1. As secured connections are 
 mandatory for HTTP-2, we need to create a self-signed certificate for our test server:
 
 ```sh
@@ -96,7 +96,7 @@ node src/server.js
 Then open https://localhost:8080. When the browser complains about the insecurity of the site, 
 tell it to proceed nonetheless:
 
-![Connection warning](/images/stream-upload-untrusteed-cert.png)
+![Connection warning](images/stream-upload-untrusteed-cert.png)
 
 Once that's done, open `App.jsx`. Throw out the boilerplate code and replace it with the following:
 
