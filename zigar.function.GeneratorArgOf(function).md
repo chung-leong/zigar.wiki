@@ -17,13 +17,13 @@ comptime {
 
 **Arguments:**
 
-* `function: anytype`  
+* `function`: `anytype`  
   A function or a function type. 
 
 **Return value:**
 
-`Generator(T)`
+`Generator(T,-allocating)`
 
 ---
-[`Generator(T)`](zigar.function.Generator(T)) | 
+[`Generator(T,-allocating)`](zigar.function.Generator(T)) | 
 [`GeneratorOf(function)`](zigar.function.GeneratorOf(function))
