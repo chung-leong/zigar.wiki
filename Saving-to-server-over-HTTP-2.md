@@ -1,5 +1,5 @@
 This example demonstrates how you can stream data from a web browser to a HTTP server using Zig. 
-It makes use of threads so be sure that you have first applied the
+It makes use of WebAssembly threads so be sure that you have first applied the
 [the necessary patch](Patching-WebAssembly-thread-implementation) to the standard library.
 
 ## Create the app
@@ -43,10 +43,11 @@ npm install --save-dev fastify @fastify/cors
 ```
 
 [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) handling is neccessary since 
-our test server will be listening on a port different from the one used by the Vite dev server. 
+our test server will be listening on a port different from the one used by Vite's dev server. 
 
-We'll be using HTTP-2 since streaming isn't possible in HTTP-1. As secured connections are 
-mandatory for HTTP-2, we need to create a self-signed certificate for our test server:
+We have to employ HTTP-2 because streaming from the client side isn't possible in HTTP-1. As 
+secured connections are mandatory for HTTP-2, we need to create a self-signed certificate for our
+test server:
 
 ```sh
 openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -sha256 -days 3650 -nodes -subj "/C=XX/ST=StateName/L=CityName/O=CompanyName/OU=CompanySectionName/CN=CommonNameOrHostname"
@@ -107,7 +108,7 @@ import './App.css'
 async function sendData() {
   try {
     const url = 'https://localhost:8080/uploads/test1.txt';
-    const transform = new TransformStream(undefined, {}, { highWaterMark: 1024 * 16 });
+    const transform = new TransformStream(undefined, { highWaterMark: 1024 * 16 });
     const writer = transform.writable.getWriter();
     const encoder = new TextEncoder();
     const buffer = encoder.encode('Hello world!\n');
@@ -178,7 +179,7 @@ export default defineConfig({
 
 Because threading is only possible when 
 [`crossOriginIsolated`](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)
-is true, we have to tell Vite's dev server to send special HTTP headers.
+is true, we have to tell Vite's dev server to send those HTTP headers.
 
 In your code editor, create `save.zig` in the `zig` sub-directory:
 
@@ -217,7 +218,7 @@ const thread_ns = struct {
 
 `save()` in the namespace `thread_ns` is the function that does the heavy-lifting. We use 
 [`std.io.bufferedWriter()`](https://ziglang.org/documentation/master/std/#std.io.bufferedWriter) 
-to buffer the web stream. There's substantial latency going from Zig to JavaScript. Data transfer
+to buffer the web stream due the substantial latency going from Zig to JavaScript. Data transfer
 would be painfully slow if only a few bytes are written at a time. Zigar runtime actively checks 
 for this condition. It'll throw an error if it receives on average less than 8 bytes per call
 after a hundred calls. 
@@ -231,7 +232,7 @@ async function sendData() {
   try {
     startup();
     const url = 'https://localhost:8080/uploads/test2.txt';
-    const transform = new TransformStream(undefined, {}, { highWaterMark: 1024 * 16 });
+    const transform = new TransformStream(undefined, { highWaterMark: 1024 * 16 });
     const writer = transform.writable.getWriter();
     save(writer).then(() => writer.close());
     const response = await fetch(url, {
