@@ -251,9 +251,9 @@ start electron app...
 ```
 
 So our function is working. It's not particularly useful though. Instead of dumping the database
-rows, we want it to return them to our JavaScript code. Perhaps we can just return the iterator?
-The answer is no. While Zigar supports iterator starting from version 0.13.1, on return both the
-statement and the arena allocator would get deinit'ed, rendering the iterator invalid.
+rows to console we want it to return them to our JavaScript code. Perhaps we can just return the
+iterator? The answer is no. While Zigar supports iterator starting from version 0.13.1, on return
+both the statement and the arena allocator would get deinit'ed, rendering the iterator invalid.
 
 What we need to do is create a wrapper iterator that hangs onto `stmt` and `arena` until `iterator`
 is done:
@@ -420,25 +420,14 @@ That allows the frontend to invoke our backend functions. `toArray()` is a funct
 an iterator and places its contents into an array:
 ```js
 function toArray(iterator) {
-  return [ ...iterator ].map(row => {
-    const object = {};
-    for (const [ name, value ] of row) {
-      object[name] = (typeof(value) === 'object') ? value.string : value;
-    }
-    return object
-  })
-}
-```
-
-In the future, we will be able to simplify the above code to this:
-```js
-function toArray(iterator) {
   return [ ...iterator ].map(r => r.valueOf())
 }
 ```
 
-As of 0.14.1, Zig does not provide a mean to indicate that `[]const u8` is a string. A
-call to `valueOf()` would therefore produce something like this:
+Here's we use [`valueOf()`](Special-method-‣-valueOf().md) to convert the Zig object to a plain
+object. By default, the method would prorduce some like the following since Zigar does not 
+convert `[]const u8` to string:
+
 ```js
 {
   AlbumId: 215,
@@ -457,7 +446,19 @@ call to `valueOf()` would therefore produce something like this:
 }
 ```
 
-In any event, the plumbing is done and it's time to work on the React part. Open
+We need to use the `@"meta(zigar)` to inform Zigar that a particular should be interpreted as 
+text. Since we don't use `[]const u8` for any other purpose, our `isFieldString()` function 
+is trivia:
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isFieldString(_: type, _: []const u8) bool {
+        return true;
+    }
+};
+```
+
+So the plumbing is done and it's time to work on the React part. Open
 `src/renderer/src/App.jsx` and replace the code with the following:
 ```js
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
