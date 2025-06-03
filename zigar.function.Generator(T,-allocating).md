@@ -12,9 +12,9 @@ generator throws.
 
 **Struct fields:**
 
-* `allocator`: `std.mem.Allocator`|`void`
+* `allocator`: `std.mem.Allocator`
   Source of memory for generated items. Each time `yield()` is called, previously
-  allocated memory get released. 
+  allocated memory get released. It's present only if `allocating` is true.
 * `ptr`: `?*anyopaque`  
   Optional opaque pointer that gets passed to `callback`. Default to `null`.
 * `callback` `*const fn (?*anyopaque, T) void`  

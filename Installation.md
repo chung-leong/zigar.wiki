@@ -14,13 +14,8 @@ version of Zig:
 zvm install --zls 0.14.1
 ```
 
-Zigar 0.14.1 is designed to work with version 0.14.0 and 0.14.1 of the Zig compiler. If you want 
-to use the latest feature set offered by the language, install the development version with the 
-following command:
-
-```sh
-zvm install --zls master
-```
+Zigar 0.14.1 is designed to work with version 0.14.0 and 0.14.1 of the Zig compiler. It will not 
+work with master, due to the pace of breaking changes being introduced.
 
 You may also choose to [download Zig manually](https://ziglang.org/download/).
 
