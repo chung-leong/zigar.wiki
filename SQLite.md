@@ -446,9 +446,9 @@ convert `[]const u8` to string:
 }
 ```
 
-We need to use the [`@"meta(zigar)"`](Text-string) to inform Zigar that a particular should be 
-interpreted as text. Since we don't use `[]const u8` for any other purpose, our `isFieldString()`
-function is trivial:
+We need to use the [`@"meta(zigar)"`](Text-string) special namespace to inform Zigar that a 
+particular should be interpreted as text. Since we don't use `[]const u8` for any other 
+purpose, our `isFieldString()`function is trivial:
 
 ```zig
 pub const @"meta(zigar)" = struct {
