@@ -98,7 +98,7 @@ pub fn build(b: *std.Build) void {
 }
 ```
 
-For this example we're going to the sample database provided by
+For this example we're going to use the sample database provided by
 [sqlitetutorial.net](https://www.sqlitetutorial.net/sqlite-sample-database/):
 
 ![Database schema](https://www.sqlitetutorial.net/wp-content/uploads/2015/11/sqlite-sample-database-color.jpg)
@@ -107,8 +107,10 @@ Download [chinook.zip](https://www.sqlitetutorial.net/wp-content/uploads/2018/03
 and unzip the file into `sqlite`.
 
 In your text editor, create `sqlite.zig` in the `zig` sub-directory. Add the following code:
-```
+
+```zig
 const std = @import("std");
+
 const sqlite = @import("sqlite");
 
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};

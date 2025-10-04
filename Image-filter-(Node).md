@@ -425,7 +425,7 @@ Then create `node-zigar.config.json`:
 
 And build the libraries:
 
-```
+```sh
 npx node-zigar build
 ```
 
@@ -434,6 +434,62 @@ If you have Docker installed, run the following command to test the server in a 
 ```
 docker run --rm -v ./:/test -w /test -p 3000 node:alpine npm run start
 ```
+
+## Standalone module loader
+
+Zigar 0.14.1 introduced a way of generating a standalone module loader. This frees an app from
+dependency on node-zigar, allowing it to run on other JavaScript runtimes such as 
+[Deno](https://deno.com/) and [Bun](https://bun.sh/). 
+
+In `node-zigar.config.json`, add the "loader" field to `lib/sepia.zigar`:
+
+```json
+{
+  "optimize": "ReleaseSmall",
+  "modules": {
+    "lib/sepia.zigar": {
+      "source": "zig/sepia.zig",
+      "loader": "src/sepia.js"
+    }
+  },
+}
+```
+
+Rebuild the libraries:
+
+```sh
+npx node-zigar build
+```
+
+Afterward, `sepia.js` will appear in `src`.
+
+In `index.js`, change the import statement to:
+
+```js
+  const { 
+    createOutputAsync, 
+    startThreadPool, 
+    stopThreadPoolAsync,
+  } = await import(`./${filter}.js`);
+```
+
+In `package.json`, remove the `--loader=node-zigar --no-warnings` flags from the start command:
+
+```json
+  "scripts": {
+    "start": "node src/index.js",
+```
+
+And move node-zigar from `dependencies` to `devDependencies`:
+
+```
+  "devDependencies": {
+    "node-zigar": "^0.14.2"
+  },
+```
+
+The standalone loader does not rebuild the module automatically upon changes to the code. You have
+to do it manually.
 
 ## Source code
 
@@ -450,14 +506,5 @@ The image filter employed for this example is very rudimentary. Check out
 [pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
 That's it for now. I hope this tutorial is enough to get you started with using Zigar.
-
-## Standalone module loader
-
-Zigar 0.14.1 introduced a way of generating a standalone module loader. This frees an app from
-dependency on node-zigar, allowing it to run on other JavaScript runtimes such as 
-[Deno](https://deno.com/) and [Bun](https://bun.sh/). 
-
-Consult the [tarball server](Tarball-server) demo to learn how to use this feature.  
-
 ---
 [Additional examples](Additional-examples).
