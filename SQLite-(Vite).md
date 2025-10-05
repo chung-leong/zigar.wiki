@@ -1,7 +1,7 @@
 In this example we're going to create an app that retrieves data from a SQLite database, 
-handling the entire operation on the client side. We're going to compile SQLite for WebAssembly.
-We'll then use it to read from a downloaded copy of the database file, utilitizing Zigar's 
-[virtual file system](Virtual-file-system).
+handling the operation entirely on the client side. We're going to compile SQLite for WebAssembly
+and use it to query a downloaded copy of the database. It's a demonstration of Zigar's 
+[virtual file system](Virtual-file-system), a feature introduced in version 0.14.2.
 
 ## Creating the app
 
@@ -30,7 +30,7 @@ npm create vite@latest
 ◇  Install with npm and start now?
 │  No
 │
-◇  Scaffolding project in /home/cleong/zigar/rollup-plugin-zigar/demos/vite/sqlite...
+◇  Scaffolding project in /home/rwiggum/sqlite...
 │
 └  Done. Now run:
 
@@ -79,8 +79,8 @@ zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/refs/heads/zig
 ```
 
 That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The `build.zig`
-only exists to keep `zig fetch` happy. It's ignored when it's empty. To add zig-sqlite to the build
-we'll use `build.extra.zig` instead. Create a barebone one with the following command:
+in the directory only exists to keep `zig fetch` happy. It's ignored when empty. To add zig-sqlite 
+to the build we'll use `build.extra.zig` instead. Create a barebone one with the following command:
 
 ```sh
 npx rollup-plugin-zigar extra
@@ -165,10 +165,10 @@ pub fn closeDb() void {
 }
 ```
 
-So we start out with two functions that opens and closes a database. We'll add more when we have
-the basics up and running.
+So we start out with two functions that opens and closes a database. We'll add more once we verify
+that the SQLite is correctly linked in.
 
-Now open `src/App.jsx` and import these functions:
+Open `src/App.jsx` and import these functions:
 
 ```jsx
 import { useState } from 'react'
@@ -200,8 +200,8 @@ export default defineConfig({
 })
 ```
 
-We hardcode the optimization setting to `ReleaseSmall` because SQLite wouldn't build in debug mode.
-One of its functions apparently has too many local variables for WebAssembly.
+We hardcode the optimization setting to `ReleaseSmall` here because SQLite wouldn't build in debug 
+mode. One of its functions apparently has too many local variables for WebAssembly to handle.
 
 At this point we're ready. Start up Vite in dev mode in a terminal window:
 
@@ -220,10 +220,12 @@ Hit Ctrl-Shift-J to open the development console. You should see the following e
     at onClick (App.jsx:24:11)
 ```
 
-Okay, so SQLite appears to be working. We see that it's trying get the file's stats. Since we 
-haven't set up the virtual file system yet our code is throwing an error.
+Okay, so SQLite appears to be running. We see that it's trying get the file's stats. The error is 
+expected since we haven't set up the virtual file system yet.
 
-Let us first get a sample SQLite file. we're going to use the sample database provided by
+## Serving up a virtual file 
+
+Let us first get a sample SQLite file. We'll use the sample database provided by
 [sqlitetutorial.net](https://www.sqlitetutorial.net/sqlite-sample-database/):
 
 ![Database schema](https://www.sqlitetutorial.net/wp-content/uploads/2015/11/sqlite-sample-database-color.jpg)
@@ -262,14 +264,13 @@ const data = await resp.bytes();
 console.log({ data });
 ```
 
-After verifying that we have the data, we add a listener for `open` Zigar event. We do this through
-the special object `__zigar`:
+After verifying that we have the data, we add a listener for the Zigar event `open`. We do this 
+through the special export object `__zigar`:
 
 ```jsx
 import { __zigar, closeDb, openDb } from '../zig/sqlite.zig'
-
-// ...
-
+```
+```jsx
 __zigar.on('open', (evt) => {
   console.log(evt);  
   if (evt.path.endsWith('.sqlite3')) {
@@ -278,7 +279,7 @@ __zigar.on('open', (evt) => {
 })
 ```
 
-Now when you click the button, you see two event objects logged in the console. The first is the 
+Now when you click the button, you see two event objects appearing in the console. The first is the 
 result of a file stat operation:
 
 ```js
@@ -309,8 +310,8 @@ The second is the actual open operation:
 The path is relative to the parent directory, which is `null` here since the file sits in the root
 directory.
 
-Since there're more errors, we'll start adding functions that query the database. First, an album 
-search based on keyword. Add the following variables to `sqlite.zig`:
+As we're no longer encountering errors, we'll start adding functions that query the database. 
+First, an album search by title. Add the following variables to `sqlite.zig`:
 
 ```zig
 const album_search_sql =
@@ -367,14 +368,14 @@ Import this function in `src/App.jsx` and call it in the `onClick` handler:
           closeDb();
 ```
 
-Clicking on the button now produces the following error:
+A button press now produces the following error:
 
 ```
 ▸ WASI method 'path_create_directory' requires the handling of the 'mkdir' event
 ```
 
-Why would a database search trigger the creation of a directory? Let's see what SQLite is trying to
-create:
+WTF? Why would a database search trigger the creation of a directory? Let's check what SQLite is
+trying to create:
 
 ```jsx
 __zigar.on('mkdir', (evt) => {
@@ -413,14 +414,16 @@ __zigar.on('open', (evt) => {
 })
 ```
 
+## Adding metadata
+
 By default, Zig functions return Zig objects, which are `DataView`s wrapped by JavaScript classes. 
-They're somewhat cumbersome to work with on the JavaScript. String fields are especially annoying
-since you need to specifically access a `[]const u8`'s `string` property to avoid receiving an 
-array of bytes.
+They're somewhat cumbersome to work with on the JavaScript side. String fields are especially 
+annoying since you need to specifically access a `[]const u8`'s `string` property to avoid 
+receiving an array of bytes.
 
 Zigar provides a metadata system that lets you mark specific fields and declarations as string or
 plain. The following make all fields that can be string strings and all functions return plain 
-JavaScript objects/arrays:
+JavaScript objects:
 
 ```zig
 pub const @"meta(zigar)" = struct {
@@ -451,6 +454,8 @@ the front-end. It now returns a regular JavaScript array holding regular objects
     "Artist": "AC/DC"
 }
 ```
+
+## A second query
 
 Let us add another function, one that retrieves the tracks of a given album. The idea is basically
 the same. We have a SQL query and corresponding prepared statement:
@@ -705,10 +710,10 @@ And the end result looks like this:
 
 It's not fancy by any mean but it works lightning fast.
 
-## Improvement on Zig side using comptime
+## Improving the code with the help of comptime
 
 In the demo we only have two SQL queries. A real app would likely have dozens of them. Manually
-writing code for initialization of each prepare statement would get tiresome real fast. What we 
+writing code for initialization of each prepared statement would get tiresome real fast. What we 
 can do instead is store all our SQL queries in an anonymous struct:
 
 ```zig
@@ -802,6 +807,9 @@ dist/assets/index-CZ-DMkex.js     362.45 kB │ gzip: 105.80 kB
 We can see that the size of our web app is under 1 MB, which is quite reasonable in this day and 
 age.
 
+We also don't need to set `assetsInclude` in `vite.config.js`. `.txt` is automatically recognized 
+as an asset.
+
 ## Live demo
 
 You can see the web app in action
@@ -813,3 +821,15 @@ the database file down to 282 KB using Brotli.
 
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/sqlite).
+
+## Conclusion
+
+A client-side database offers some distinct advantages. Hosting cost is decisively lower--zero, 
+if you go with the free tier offered by many vendors. There're no scaling issues to worry about,
+no weak point for hackers to get through. It can be a compelling solution for something like a 
+business website, where the product catelog is small.
+
+In a follow up exercise, we're going to investigate the possibility of mimicking a file using
+HTTP partial requests. Instead of downloading the whole file at the beginning, we'd fetch portions 
+of it as SQLite requests them. This would make it practical to access much larger databases from 
+the client side.
