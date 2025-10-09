@@ -32,7 +32,7 @@ Add the following HTTP headers to the dev server options to enable shared memory
 You'll need to do the same when you deploy the app. If your hosting service provider does not let
 you add HTTP headers (e.g. Github Pages) then you're out of luck.
 
-If the database extension had been chaned to `.txt`, rename it back and add back the 
+If the database extension had been changed to `.txt`, rename it back and add back the 
 `assetsInclude` setting:
 
 ```js
@@ -101,12 +101,12 @@ JavaScript to reflect that. Open `src/App.js` and add `await` in front of the ca
 `openDb()` and replace the call to `byte()` with `blob()`:
 
 ```js
-let data;
+let data
 const dataPromise = (async () => {
-  const resp = await fetch(chinook);
-  data = await resp.blob();
-  await openDb('/db.sqlite3');
-})();
+  const resp = await fetch(chinook)
+  data = await resp.blob()
+  await openDb('/db.sqlite3')
+})()
 ```
 
 We're switching from a `Uint8Array` to a `Blob` in order to test async file access. To order 
@@ -116,13 +116,13 @@ to read some part of the blob, Zigar has to wait for the fulfillment of the prom
 In the `useEffect` handlers, change the call to `findAlbums()`:
 
 ```js
-      findAlbums(deferredSearchString || '%').then(setAlbums);
+      findAlbums(deferredSearchString || '%').then(setAlbums)
 ```
 
 And `getTracks()`:
 
 ```js
-      getTracks(selectedAlbumId).then(setTracks);
+      getTracks(selectedAlbumId).then(setTracks)
 ```
 
 Finally, add a call to `startup()` at the top:
@@ -245,9 +245,9 @@ Import the class in `App.jsx` and use it in the `open` listener:
 ```js
 __zigar.on('open', async (evt) => {
   if (evt.path.endsWith('.sqlite3')) {
-    return data ??= WebFile.create(chinook);
+    return data ??= WebFile.create(chinook)
   } else {
-    return false;
+    return false
   }
 })
 ```
@@ -265,6 +265,13 @@ already. Open `src/assets/chinook.db` and switch to the `Edit Pragmas` tab. You'
 page size is only 1K. Set it to 16K and press Save:
 
 ![DB Browser for SQLite](images/vite-sqlite-pragmas.png)
+
+Or you can use the CLI tool `sqlite3` to run the following commands:
+
+```sql
+PRAGMA page_size = 65536;
+VACUUM;
+```
 
 Afterward the change, the number of requests drop significantly:
 
@@ -316,6 +323,9 @@ Then in `pread()`, we check if the call can be satisfied with the data that was 
   }
 ```
 
+As a bonus, our code now can handle the situation where the server chooses to send the
+whole file (status code 200 instead of 206).
+
 ## Fixing problems with Hot Module Replacement
 
 One mistake that we made in the original example is neglecting to include our Zig functions as 
@@ -339,3 +349,87 @@ now:
   }, [ selectedAlbumId, getTracks ])
 ```
 
+## Trying a larger database
+
+The Chinook database is pretty small. Let us now try a larger sample file. Download 
+[northwind.db](https://raw.githubusercontent.com/jpwhite3/northwind-SQLite3/main/dist/northwind.db) 
+from [this Github project](https://github.com/jpwhite3/northwind-SQLite3). Move it into 
+`src/assets` and change the page size to 64K. The resulting file should be around 25 MB.
+
+Rework the app so that it uses the following queries:
+
+```sql
+SELECT a.CustomerID, a.CompanyName, a.Region
+FROM Customers a
+WHERE a.CompanyName LIKE '%' || ? || '%'
+ORDER BY a.CompanyName
+```
+```sql
+SELECT a.OrderID, a.OrderDate, SUM(b.UnitPrice * b.Quantity * (1 - b.Discount)) as Total FROM Orders a
+INNER JOIN "Order Details" b ON a.OrderID = b.OrderID
+WHERE CustomerID = ?
+GROUP BY a.OrderDate 
+```
+
+One searches for companies by name. The other returns the orders from a given company, calculating 
+the total of each by summing the prices of the products involved.
+
+Once you have everything working again, you'll discover that the app is essentially unusable. The 
+second query is simply too slow. If we look at the database, we see one potential problem: the 
+total lack of indices:
+
+![DB Browser for SQL](images/vite-sqlite-northwind-indices.png)
+
+So we ask SQLite itself what indices it wants:
+
+```
+$ sqlite3 northwind.db
+SQLite version 3.37.2 2022-01-06 13:25:41
+Enter ".help" for usage hints.
+sqlite> .expert
+sqlite> SELECT a.OrderID, a.OrderDate, SUM(b.UnitPrice * b.Quantity * (1 - b.Discount)) as Total FROM Orders a
+INNER JOIN "Order Details" b ON a.OrderID = b.OrderID
+WHERE CustomerID = ?
+GROUP BY a.OrderDate; 
+CREATE INDEX Orders_idx_0a898c2d ON Orders(CustomerID, OrderDate);
+
+SEARCH a USING COVERING INDEX Orders_idx_0a898c2d (CustomerID=?)
+SEARCH b USING INDEX sqlite_autoindex_Order Details_1 (OrderID=?)
+
+sqlite> .expert
+sqlite> SELECT a.CustomerID, a.CompanyName, a.Region
+FROM Customers a
+WHERE a.CompanyName LIKE '%' || ? || '%'
+ORDER BY a.CompanyName;
+CREATE INDEX Customers_idx_a2d7b248 ON Customers(CompanyName);
+
+SCAN a USING INDEX Customers_idx_a2d7b248
+```
+
+After adding the indices, performance seems to improve a little. The second query still takes 
+an agonizingly long time to run though. Here SQLite is aggregating thousands of rows. It simply 
+must read from nearly all parts of the file. The only way to cut execution times down to a 
+tolerable level is to limit the rows returned to something like 5.
+
+## Live demo
+
+You can see the web app in action
+[here](https://chung-leong.github.io/zigar/demos/vite/sqlite-remote) and 
+[here](https://chung-leong.github.io/zigar/demos/vite/sqlite-northwind). For some reason 
+Cloudflare's servers refuse to honor range requests for files with a `.db` extension. That's why 
+the database were given a `.jpg` extension instead.
+
+## Source code
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/sqlite-remote) and 
+[here](../tree/main/rollup-plugin-zigar/demos/vite/sqlite-northwind).
+
+## Conclusion
+
+Using HTTP range requests to handle a database on the client side seems to be a viable 
+solution. Performance is okay as long as we avoid queries that aggregate information from many
+rows. For something like a CMS or a product catalog, it's adequate. 
+
+One feature of SQLite that can very useful for a web app is 
+[full text search](https://www.sqlite.org/fts5.html). We'll explore its use in a future example.

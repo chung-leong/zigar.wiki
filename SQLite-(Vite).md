@@ -179,8 +179,8 @@ And change the `onClick` handler of the button:
 
 ```jsx
         <button onClick={() => {
-          openDb('/db.sqlite3');
-          closeDb();
+          openDb('/db.sqlite3')
+          closeDb()
         }}>
 ```
 
@@ -259,9 +259,9 @@ import chinook from './assets/chinook.db'
 And fetch its content in the global scope:
 
 ```js
-const resp = await fetch(chinook);
-const data = await resp.bytes();
-console.log({ data });
+const resp = await fetch(chinook)
+const data = await resp.bytes()
+console.log({ data })
 ```
 
 After verifying that we have the data, we add a listener for the Zigar event `open`. We do this 
@@ -272,9 +272,9 @@ import { __zigar, closeDb, openDb } from '../zig/sqlite.zig'
 ```
 ```jsx
 __zigar.on('open', (evt) => {
-  console.log(evt);  
+  console.log(evt)  
   if (evt.path.endsWith('.sqlite3')) {
-    return data;
+    return data
   }
 })
 ```
@@ -360,12 +360,12 @@ pub fn findAlbums(allocator: std.mem.Allocator, keyword: []const u8) ![]Album {
 Import this function in `src/App.jsx` and call it in the `onClick` handler:
 
 ```jsx
-          openDb('/db.sqlite3');
-          const albums = findAlbums('rock');
+          openDb('/db.sqlite3')
+          const albums = findAlbums('rock')
           for (const album of albums) {
-            console.log(album);
+            console.log(album)
           }
-          closeDb();
+          closeDb()
 ```
 
 A button press now produces the following error:
@@ -379,7 +379,7 @@ trying to create:
 
 ```jsx
 __zigar.on('mkdir', (evt) => {
-  console.log(evt);
+  console.log(evt)
 })
 ```
 
@@ -407,9 +407,9 @@ them by making our `open` listener return `false` instead of `undefined`:
 ```jsx
 __zigar.on('open', (evt) => {
   if (evt.path.endsWith('.sqlite3')) {
-    return data;
+    return data
   } else {
-    return false;
+    return false
   }
 })
 ```
@@ -511,11 +511,11 @@ pub fn getTracks(allocator: std.mem.Allocator, track_id: u32) ![]Track {
 In our `onClick` handler, we verify that the function works:
 
 ```jsx
-          const albums = findAlbums('rock');
+          const albums = findAlbums('rock')
           for (const album of albums) {
-            console.log(album);
-            const tracks = getTracks(album.AlbumId);
-            console.log(tracks);
+            console.log(album)
+            const tracks = getTracks(album.AlbumId)
+            console.log(tracks)
           }
 ```
 
@@ -527,33 +527,33 @@ isn't a React tutorial, I'm simply going to give you the code without explanatio
 Here's `App.jsx`:
 
 ```jsx
-import { useCallback, useDeferredValue, useEffect, useState } from 'react';
-import { __zigar, findAlbums, getTracks, openDb } from '../zig/sqlite.zig';
-import './App.css';
-import chinook from './assets/chinook.db';
+import { useCallback, useDeferredValue, useEffect, useState } from 'react'
+import { __zigar, findAlbums, getTracks, openDb } from '../zig/sqlite.zig'
+import './App.css'
+import chinook from './assets/chinook.db'
 
-let data;
+let data
 const dataPromise = (async () => {
-  const resp = await fetch(chinook);
-  data = await resp.bytes();
-  openDb('/db.sqlite3');
-})();
+  const resp = await fetch(chinook)
+  data = await resp.bytes()
+  openDb('/db.sqlite3')
+})()
 
 __zigar.on('open', (evt) => {
   if (evt.path.endsWith('.sqlite3')) {
-    return data;
+    return data
   } else {
-    return false;
+    return false
   }
 })
-__zigar.on('mkdir', () => true);
-__zigar.on('rmdir', () => true);
+__zigar.on('mkdir', () => true)
+__zigar.on('rmdir', () => true)
 
 function App() {
   const [ ready, setReady ] = useState(() => {
-    dataPromise.then(() => setReady(true));
-    return false;
-  });
+    dataPromise.then(() => setReady(true))
+    return false
+  })
   const [ albums, setAlbums ] = useState([])
   const [ tracks, setTracks ] = useState([])
   const [ searchString, setSearchString ] = useState('')
@@ -570,12 +570,12 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    const albums = (ready) ? findAlbums(deferredSearchString || '%') : [];
-    setAlbums(albums);
+    const albums = (ready) ? findAlbums(deferredSearchString || '%') : []
+    setAlbums(albums)
   }, [ ready, deferredSearchString ])
   useEffect(() => {
-    const tracks = (selectedAlbumId) ? getTracks(selectedAlbumId) : [];
-    setTracks(tracks);
+    const tracks = (selectedAlbumId) ? getTracks(selectedAlbumId) : []
+    setTracks(tracks)
   }, [ selectedAlbumId ])
   useEffect(() => {
     if (selectedAlbumId) {
@@ -623,7 +623,7 @@ function formatTime(ms) {
   const min = Math.floor(ms / 60000).toString()
   let sec = Math.floor((ms % 60000) / 1000).toString()
   if (sec.length == 1) {
-    sec = '0' + sec;
+    sec = '0' + sec
   }
   return `${min}:${sec}`
 }
@@ -807,8 +807,8 @@ dist/assets/index-CZ-DMkex.js     362.45 kB │ gzip: 105.80 kB
 We can see that the size of our web app is under 1 MB, which is quite reasonable in this day and 
 age.
 
-We also don't need to set `assetsInclude` in `vite.config.js`. `.txt` is automatically recognized 
-as an asset.
+We also don't need to set `assetsInclude` in `vite.config.js` as Vite considers a `.txt` file 
+an asset by default.
 
 ## Live demo
 
@@ -829,7 +829,7 @@ if you go with the free tier offered by many vendors. There're no scaling issues
 no weak point for hackers to get through. It can be a compelling solution for something like a 
 business website, where the product catelog is small.
 
-In a follow up exercise, we're going to investigate the possibility of mimicking a file using
-HTTP partial requests. Instead of downloading the whole file at the beginning, we'd fetch portions 
-of it as SQLite requests them. This would make it practical to access much larger databases from 
-the client side.
+In [a follow up exercise](Remote-SQLite-(Vite)), we're going to investigate the possibility of 
+mimicking a file using HTTP partial requests. Instead of downloading the whole file at the 
+beginning, we'd fetch portions of it as SQLite requests them. This would make it practical to 
+access much larger databases from the client side.
