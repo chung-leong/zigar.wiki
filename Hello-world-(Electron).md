@@ -9,6 +9,16 @@ We begin by creating a barebone Electron App. Open a terminal window and run the
 ```sh
 npm init electron-app@latest hello
 ```
+```
+✔ Resolving package manager: npm
+✔ Resolving template: vite
+  › Using @electron-forge/template-vite (local module)
+✔ Initializing directory
+✔ Initializing git repository
+✔ Preparing template
+✔ Initializing template
+✔ Installing template dependencies
+```
 
 Go into the newly created `hello` directory and add a `zig` sub-directory. This is where
 we'll keep our Zig source files:

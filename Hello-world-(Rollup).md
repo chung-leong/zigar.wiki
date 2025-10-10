@@ -84,15 +84,17 @@ Uncaught TypeError: fetch failed
   cause: Error: not implemented... yet...```
 ```
 
-By default, rollup-plugin-zigar tries to load WASM using [the fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API).
-Since `fetch` is incapable of fetching local files (or is absent altogether) in Node, that does not work. To fix this, we can
-either tell rollup-plugin-zigar to use [`readFile`](https://nodejs.org/docs/latest-v20.x/api/fs.html#fspromisesreadfilepath-options)
+By default, rollup-plugin-zigar tries to load WASM using 
+[the fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API). Since `fetch` is 
+incapable of fetching local files (or is absent altogether) in Node, that does not work. To fix 
+this, we can either tell rollup-plugin-zigar to use 
+[`readFile`](https://nodejs.org/docs/latest-v20.x/api/fs.html#fspromisesreadfilepath-options)
 whenever Node is detected:
 
 ```js
   Zigar({
     optimize: 'ReleaseSmall',
-    useReadFile: true,  // <---
+    nodeCompat: true,  // <---
   }),
 ```
 
@@ -155,7 +157,7 @@ undefined
 ```
 
 Without top-level await, however, the function can be asynchronous for a brief moment as the
-computer compile the WASM bytecodes. You can see this if you combine the two lines of code
+computer compiles the WASM bytecodes. You can see this if you combine the two lines of code
 above into a single a line:
 
 ```

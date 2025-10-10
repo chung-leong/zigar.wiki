@@ -25,7 +25,7 @@ bun install bun-zigar
 bunx bun-zigar preload
 ```
 
-Then we create one directory for Zig files:
+Then we create a directory for Zig files:
 
 ```sh
 mkdir zig

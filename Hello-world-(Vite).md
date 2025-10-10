@@ -12,12 +12,30 @@ npm create vite@latest
 Enter `hello` as name, then select `React` and `JavaScript + SWC`:
 
 ```
-Need to install the following packages:
-create-vite@5.2.2
-Ok to proceed? (y) y
-✔ Project name: … hello
-✔ Select a framework: › React
-✔ Select a variant: › JavaScript + SWC
+│
+◇  Project name:
+│  hello
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + SWC
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  No
+│
+◇  Scaffolding project in /home/rwiggum/hello...
+│
+└  Done. Now run:
+
+  cd hello
+  npm install
+  npm run dev
+
 ```
 
 Once the project is created, go into its directory and install the necessary files:
@@ -110,7 +128,7 @@ Finally, start Vite in dev mode:
 npm run dev
 ```
 ```
-  VITE v5.1.6  ready in 329 ms
+  VITE v7.1.9  ready in 451 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
@@ -137,30 +155,6 @@ Run the usual command to build the app:
 ```sh
 npm run build
 ```
-
-Most likely you will encounter the following error:
-
-```
-Error: [vite:esbuild-transpile] Transform failed with 1 error:
-assets/index-!~{001}~.js:3130:0: ERROR: Top-level await is not available in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14" + 2 overrides)
-```
-
-As of April 2024, support for top-level await is still not wide-spread enough for it be safely
-assumed. To work around this issue, we need to change the settings for rollup-plugin-zigar:
-
-```js
-export default defineConfig({
-  plugins: [react(), zigar({ topLevelAwait: false })],
-})
-```
-
-Run the build command again. It will succeed this time. With top-level await switched off, our
-`hello` function can potentially be asynchronous momentarily (in the breif moment it takes to
-compile the WASM bytecodes). It's not a problem in this example, since we don't care about the
-return value.
-
-FYI: According to [caniuse.com](caniuse.com), support for top-level await is available starting from
-Chrome 89, Edge 89, Firefox 89, and Safari 15.
 
 To verify that the production code does in fact work, start Vite in preview mode:
 
