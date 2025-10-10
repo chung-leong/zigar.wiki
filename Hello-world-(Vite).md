@@ -35,7 +35,6 @@ Enter `hello` as name, then select `React` and `JavaScript + SWC`:
   cd hello
   npm install
   npm run dev
-
 ```
 
 Once the project is created, go into its directory and install the necessary files:

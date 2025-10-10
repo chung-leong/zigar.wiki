@@ -9,12 +9,29 @@ First, we'll create the basic skeleton:
 npm create vite@latest
 ```
 ```
-Need to install the following packages:
-create-vite@5.2.2
-Ok to proceed? (y) y
-✔ Project name: … sha1
-✔ Select a framework: › React
-✔ Select a variant: › JavaScript + SWC
+│
+◇  Project name:
+│  sha1
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + SWC
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  No
+│
+◇  Scaffolding project in /home/rwiggum/sha1...
+│
+└  Done. Now run:
+
+  cd hello
+  npm install
+  npm run dev
 ```
 ```sh
 cd hello
@@ -44,7 +61,7 @@ import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [ react(), zigar({ topLevelAwait: false }) ],
+  plugins: [ react(), zigar() ],
 })
 ```
 
@@ -94,6 +111,51 @@ npm run dev
   ➜  press h + enter to show help
 ```
 
+## Making return value more JS-friendly
+
+In the example, `sha1()` returns an array of `u8`. On the JavaScript side it's represented by a
+object. To get a string, you need to access its `string` property. 
+
+Zigar lets you to flag certain functions as returning strings. To do so, you declare a `struct` 
+type with a particular name at the root level:
+
+```zig
+const module_ns = @This();
+pub const @"meta(zigar)" = struct {
+    pub fn isDeclString(comptime T: type, comptime name: std.meta.DeclEnum(T)) bool {
+        return switch (T) {
+            module_ns => switch (name) {
+                .sha1 => true,
+                else => false,
+            },
+            else => false,
+        };
+    }
+};
+```
+
+During export, `isDeclString()` is invoked when a function's return value is something that can be
+interpreted as a text string (e.g. `[]const u8`). With the above declaration in place, we can 
+simplify our JavaScript:
+
+```
+      setDigest(sha1(buffer));
+```
+
+You can use the following to threat all occurences of `u8` and `u16` as text:
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isDeclString(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
+        return true;
+    }
+
+    pub fn isFieldString(comptime T: type, comptime _: std.meta.FieldEnum(T)) bool {
+        return true;
+    }
+};
+```
+
 ## Creating production build
 
 Run the usual command and preview the result:
@@ -107,42 +169,37 @@ You should notice that the app runs faster now than in dev mode. rollup-plugin-z
 sets `optimize` to `ReleaseSmall` when building for production. That removes overhead from Zig's
 runtime safety system.
 
-The build log, you'll notice that there is no gzip estimate for the .wasm file:
+In the build log, you'll notice that the `.wasm` file is very small:
 
 ```
-vite v5.1.6 building for production...
-✓ 34 modules transformed.
+vite v7.1.9 building for production...
+✓ 80 modules transformed.
 dist/index.html                   0.46 kB │ gzip:  0.29 kB
-dist/assets/sha1-RsZosFvf.wasm    7.97 kB
-dist/assets/index-DiwrgTda.css    1.39 kB │ gzip:  0.72 kB
-dist/assets/index-lTKY5Jez.js   190.91 kB │ gzip: 61.49 kB
-✓ built in 7.35s
+dist/assets/sha1-DVS4wUXA.wasm    7.97 kB │ gzip:  3.49 kB
+dist/assets/index-Ca74PG3G.css    1.39 kB │ gzip:  0.72 kB
+dist/assets/index-Be2U5uMs.js   259.05 kB │ gzip: 82.86 kB
+✓ built in 2.06s
 ```
 
-WebAssembly binaries are actually highly compressible (> 50%). Web servers typically don't
-recognize this, however, and will not apply compression on them. For this reason, it can
-be profitable to embed the WASM binary in the JavaScript file.
-
-In `vite.config.js`, we make the following change:
+Loading will be more efficient if we embed the WebAssembly code into the `.js` file. In
+`vite.config.js`, we make the following change:
 
 ```js
 export default defineConfig({
-  plugins: [ react(), zigar({ topLevelAwait: false, embedWASM: true }) ],
+  plugins: [ react(), zigar({ embedWASM: true }) ],
 })
 ```
 
 We get the following when we rebuild:
 
 ```
-vite v5.1.6 building for production...
-✓ 34 modules transformed.
-dist/index.html                   0.46 kB │ gzip:  0.29 kB
-dist/assets/index-DiwrgTda.css    1.39 kB │ gzip:  0.72 kB
-dist/assets/index-DoBMgcnF.js   201.57 kB │ gzip: 66.83 kB
-✓ built in 1.50s
+vite v7.1.9 building for production...
+✓ 80 modules transformed.
+dist/index.html                   0.46 kB │ gzip:  0.30 kB
+dist/assets/index-Ca74PG3G.css    1.39 kB │ gzip:  0.72 kB
+dist/assets/index-B_2rI00R.js   269.75 kB │ gzip: 88.26 kB
+✓ built in 1.82s
 ```
-
-A saving of about 3K.
 
 ## Source code
 

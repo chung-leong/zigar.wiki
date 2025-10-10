@@ -135,8 +135,50 @@ We then modify `onOpenClick` so it performs the intended function:
   };
 ```
 
-The Zig function `sha1` returns `[]const u8`, a type that can be a text string but isn't treated
-automatically as such. To get the text we access its `string` property.
+## Making return value more JS-friendly
+
+In the example, `sha1()` returns an array of `u8`. On the JavaScript side it's represented by a
+object. To get a string, you need to access its `string` property. 
+
+Zigar lets you to flag certain functions as returning strings. To do so, you declare a `struct` 
+type with a particular name at the root level:
+
+```zig
+const module_ns = @This();
+pub const @"meta(zigar)" = struct {
+    pub fn isDeclString(comptime T: type, comptime name: std.meta.DeclEnum(T)) bool {
+        return switch (T) {
+            module_ns => switch (name) {
+                .sha1 => true,
+                else => false,
+            },
+            else => false,
+        };
+    }
+};
+```
+
+During export, `isDeclString()` is invoked when a function's return value is something that can be
+interpreted as a text string (e.g. `[]const u8`). With the above declaration in place, we can 
+simplify our JavaScript:
+
+```js
+      const hash = sha1(data);
+```
+
+You can use the following to threat all occurences of `u8` and `u16` as text:
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isDeclString(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
+        return true;
+    }
+
+    pub fn isFieldString(comptime T: type, comptime _: std.meta.FieldEnum(T)) bool {
+        return true;
+    }
+};
+```
 
 ## Configuring the app for deployment
 
