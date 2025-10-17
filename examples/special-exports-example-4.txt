@@ -1,0 +1,2 @@
+HOME = /home/fake
+USER = fake
