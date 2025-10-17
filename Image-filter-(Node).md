@@ -124,7 +124,6 @@ In `index.js`, insert the following lines into the image route handler, right af
     }
   };
   const output = createOutput(info.width, info.height, input, filterParams);
-  const { dst } = output;
 ```
 
 `createOutput()` has the follow declaration:
@@ -194,7 +193,7 @@ this case (and most cases), there's only one:
 
 ```zig
 pub const Output = struct {
-    dst: {
+    dst: struct {
         pub const Pixel = @Vector(4, u8);
         pub const FPixel = @Vector(4, f32);
         pub const channels = 4;
@@ -208,14 +207,70 @@ pub const Output = struct {
 };
 ```
 
-`dst.data` points to memory allocated from `allocator`. Array objects holding numbers in Zigar have
-the property `typedArray`, which provides a matching
-[`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray)
-view of their data. In this case, it is a `Uint8Array`, which Sharp accepts as raw data:
+`dst.data` points to memory allocated from `allocator`. Normally, the field would be represented by
+a [Zigar object](Zig-data-structures-in-JavaScript) on the JavaScript side. In `sepia.zig` however,
+there's a metadata declaration that changes this:
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isFieldClampedArray(comptime T: type, comptime name: std.meta.FieldEnum(T)) bool {
+        if (@hasDecl(T, "Pixel")) {
+            // make field `data` clamped array if output pixel type is u8
+            if (@typeInfo(T.Pixel).vector.child == u8) {
+                return name == .data;
+            }
+        }
+        return false;
+    }
+
+    pub fn isFieldTypedArray(comptime T: type, comptime name: std.meta.FieldEnum(T)) bool {
+        if (@hasDecl(T, "Pixel")) {
+            // make field `data` typed array (if pixel value is not u8)
+            return name == .data;
+        }
+        return false;
+    }
+
+    pub fn isDeclPlain(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
+        // make return value plain objects
+        return true;
+    }
+};
+```
+
+During the export process, when Zigar encounters a field consisting of `u8`'s, it'll call 
+`isFieldClampedArray()` to see if you want it to be an 
+[`Uint8ClampedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray).
+If the function does not exist or returns false, it'll try `isFieldTypedArray()` next, which
+would make the field a regular
+[`Uint8Array`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array).
+
+Meanwhile, `isDeclPlain()` makes the output of all export functions plain JavaScript objects. The 
+end result is that we get something like this from `createOutput()`:
+
+```js
+{
+  dst: {
+    data: Uint8ClampedArray(60000) [ ... ],
+    width: 150,
+    height: 100,
+    colorSpace: 'srgb'
+  }
+}
+```
+
+Which we can then use to create a new image:
 
 ```js
   // place raw data into new image and output it as JPEG
-  const outputImage = Sharp(dst.data.typedArray, { raw: info });
+  const outputImage = Sharp(output.dst.data, { raw: info });
+```
+
+Without this metadata we would need to do this:
+
+```js
+  // place raw data into new image and output it as JPEG
+  const outputImage = Sharp(output.dst.data.clampedArray, { raw: info });
 ```
 
 Restart the server after making the needed changes. You should now see the following in the
@@ -225,7 +280,7 @@ browser:
 
 ## Asynchronous processing
 
-The function `createOutput()` is synchronous. When it's processing an image, it blocks Bun's 
+The function `createOutput()` is synchronous. When it's processing an image, it blocks Node's 
 event loop. This is generally undesirable. What we want to do instead is process the image in a 
 separate thread.
 

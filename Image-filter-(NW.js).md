@@ -330,7 +330,7 @@ Change `applyFilter()` so that uses the imported function to create the output i
       const srcImageData = srcCTX.getImageData(0, 0, width, height);
       const input = { src: srcImageData };
       const output = createOutput(width, height, input, params);
-      const dstImageData = new ImageData(output.dst.data.clampedArray, width, height);
+      const dstImageData = new ImageData(output.dst.data, width, height);
       dstCanvas.width = width;
       dstCanvas.height = height;
       const dstCTX = dstCanvas.getContext('2d');
@@ -410,11 +410,59 @@ pub const Output = struct {
 };
 ```
 
-`dst.data` points to memory allocated from `allocator`. Array objects holding numbers in Zigar have
-the property `typedArray`, which provides a matching
-[`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray)
-view of their data. When it is a `Uint8Array`, the object will also have the property
-`clampedArray`, which yields a `Uint8ClampedArray`. We use that to construct an `ImageData` object:
+`dst.data` points to memory allocated from `allocator`. Normally, the field would be represented by
+a [Zigar object](Zig-data-structures-in-JavaScript) on the JavaScript side. In `sepia.zig` however,
+there's a metadata declaration that changes this:
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isFieldClampedArray(comptime T: type, comptime name: std.meta.FieldEnum(T)) bool {
+        if (@hasDecl(T, "Pixel")) {
+            // make field `data` clamped array if output pixel type is u8
+            if (@typeInfo(T.Pixel).vector.child == u8) {
+                return name == .data;
+            }
+        }
+        return false;
+    }
+
+    pub fn isFieldTypedArray(comptime T: type, comptime name: std.meta.FieldEnum(T)) bool {
+        if (@hasDecl(T, "Pixel")) {
+            // make field `data` typed array (if pixel value is not u8)
+            return name == .data;
+        }
+        return false;
+    }
+
+    pub fn isDeclPlain(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
+        // make return value plain objects
+        return true;
+    }
+};
+```
+
+During the export process, when Zigar encounters a field consisting of `u8`'s, it'll call 
+`isFieldClampedArray()` to see if you want it to be an 
+[`Uint8ClampedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray).
+If the function does not exist or returns false, it'll try `isFieldTypedArray()` next, which
+would make the field a regular
+[`Uint8Array`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array).
+
+Meanwhile, `isDeclPlain()` makes the output of all export functions plain JavaScript objects. The 
+end result is that we get something like this from `createOutput()`:
+
+```js
+{
+  dst: {
+    data: Uint8ClampedArray(60000) [ ... ],
+    width: 150,
+    height: 100,
+    colorSpace: 'srgb'
+  }
+}
+```
+
+Without this metadata we would need to do this:
 
 ```js
       const dstImageData = new ImageData(output.dst.data.clampedArray, width, height);
