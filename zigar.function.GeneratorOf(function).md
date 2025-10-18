@@ -36,7 +36,7 @@ comptime {
 
 **Arguments:**
 
-* `function: anytype`  
+* `function`: `anytype`  
   A function or a function type. 
 
 **Return value:**

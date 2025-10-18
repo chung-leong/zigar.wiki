@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { WASI } from 'node:wasi';
-import { __zigar, print } from './special-exports-example-5.zig';
+import { __zigar, print } from './system-object-wasi-example-1.zig';
 const { set } = __zigar;
 
 set('wasi', new WASI({
