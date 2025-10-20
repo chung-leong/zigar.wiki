@@ -226,7 +226,7 @@ try {
 }
 ```
 ```
-Error number does not corresponds to any error in error set anyerror: 169
+Unknown error: 148
 ```
 
 If you simply leave out the error set type and let the compiler infer the type, that type would
