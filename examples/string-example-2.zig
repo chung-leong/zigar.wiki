@@ -1,3 +1,5 @@
+const std = @import("std");
+
 pub const Avenger = struct {
     real_name: []const u8,
     superhero_name: []const u8,
@@ -11,8 +13,7 @@ pub const spiderman: Avenger = .{
 };
 
 pub const @"meta(zigar)" = struct {
-    pub fn isFieldString(comptime T: type, comptime field_name: []const u8) bool {
-        _ = field_name;
+    pub fn isFieldString(comptime T: type, comptime _: std.meta.FieldEnum(T)) bool {
         return switch (T) {
             Avenger => true,
             else => false,

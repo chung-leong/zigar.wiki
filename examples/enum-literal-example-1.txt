@@ -3,6 +3,7 @@ Pet {
     byteLength: 1,
     byteOffset: 0,
     buffer: ArrayBuffer { [Uint8Contents]: <02>, byteLength: 1 }
-  }
+  },
+  [Symbol(read only)]: true
 }
 dragon

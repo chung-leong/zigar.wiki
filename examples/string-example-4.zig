@@ -5,11 +5,7 @@ pub fn call(cb: *const Callback) !void {
 }
 
 pub const @"meta(zigar)" = struct {
-    pub fn isArgumentString(comptime FT: type, comptime arg_index: usize) bool {
-        _ = arg_index;
-        return switch (FT) {
-            Callback => true,
-            else => false,
-        };
+    pub fn isArgumentString(comptime _: type, comptime _: usize) bool {
+        return true;
     }
 };

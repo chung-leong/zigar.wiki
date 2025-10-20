@@ -37,8 +37,8 @@
 {
   name: '$',
   desc: {
-    get: [Function: Ae],
-    set: [Function: u],
+    get: [Function: bn],
+    set: [Function (anonymous)],
     enumerable: false,
     configurable: true
   }

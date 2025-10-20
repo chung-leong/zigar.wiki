@@ -45,6 +45,8 @@ Zigar gives you a way of flagging particular fields as being strings. It involve
 a special name:
 
 ```zig
+const std = @import("std");
+
 pub const Avenger = struct {
     real_name: []const u8,
     superhero_name: []const u8,
@@ -58,8 +60,7 @@ pub const spiderman: Avenger = .{
 };
 
 pub const @"meta(zigar)" = struct {
-    pub fn isFieldString(comptime T: type, comptime field_name: []const u8) bool {
-        _ = field_name;
+    pub fn isFieldString(comptime T: type, comptime _: std.meta.FieldEnum(T)) bool {
         return switch (T) {
             Avenger => true,
             else => false,
@@ -90,13 +91,8 @@ const std = @import("std");
 pub const allocUpperString = std.ascii.allocUpperString;
 
 pub const @"meta(zigar)" = struct {
-    pub fn isRetvalString(comptime func: anytype) bool {
-        const list = .{
-            std.ascii.allocUpperString,
-        };
-        return inline for (list) |f| {
-            if (@TypeOf(func) == @TypeOf(f) and func == f) break true;
-        } else false;
+    pub fn isDeclString(comptime T: anytype, comptime _: std.meta.DeclEnum(T)) bool {
+        return true;
     }
 };
 ```
@@ -108,8 +104,6 @@ console.log(allocUpperString('hello world'));
 ```
 HELLO WORLD
 ```
-Note the type comparison, which keeps a mismatched function type error from 
-occurring.
 
 Arguments to callback functions can also be flagged:
 
@@ -121,9 +115,9 @@ pub fn call(cb: *const Callback) !void {
 }
 
 pub const @"meta(zigar)" = struct {
-    pub fn isArgumentString(comptime FT: type, comptime arg_index: usize) bool {
+    pub fn isArgumentString(comptime T: type, comptime arg_index: usize) bool {
         _ = arg_index;
-        return switch (FT) {
+        return switch (T) {
             Callback => true,
             else => false,
         };
@@ -137,4 +131,12 @@ call(s => console.log(s));
 ```
 ```
 Hello world!
+```
+
+If you know that `u8` is always used to store characters, you could use the following:
+
+```zig
+    pub fn isArgumentString(comptime _: type, comptime _: usize) bool {
+        return true;
+    }
 ```
