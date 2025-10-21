@@ -33,6 +33,9 @@ const { redirect } = __zigar;
 redirect('stdin', '1234, 4567, 3.1416');
 console.log(scan().valueOf());
 ```
+```
+{ first: 1234, second: 4567, third: 3.1416 }
+```
 
 **Note:**
 
