@@ -120,8 +120,8 @@ arch = "x64"
 `optimize` can be `Debug`, `ReleaseSafe`, `ReleaseSmall`, or `ReleaseFast`.
 
 `targets` is a list of cross-compile targets. `platform` and `arch` should be a combination of 
-possible return values from [`os.platform`](https://nodejs.org/api/os.html#osplatform) and
-[`os.arch`](https://nodejs.org/api/os.html#osarch).
+possible return values from [os.platform](https://nodejs.org/api/os.html#osplatform) and
+[os.arch](https://nodejs.org/api/os.html#osarch).
 
 We put the following into our config file:
 

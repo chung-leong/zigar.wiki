@@ -142,7 +142,7 @@ All we have is a form consisting of a single button. When it's pressed, `sendDat
 For now, it only sends "Hello world!" to the server. Once we've verified that our server-side code 
 is functioning properly, we'll transfer the write operation to the Zig side.
 
-We're using [`TransformStream`](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream) 
+We're using [TransformStream](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream) 
 here with `undefined` as the transform. This create an identity transform stream: what goes into 
 `transform.writable` comes out of `transform.readable`. The `highWaterMark` setting allows the 
 stream to buffer a certain amount of data before it stalls the writer.
@@ -178,7 +178,7 @@ export default defineConfig({
 ```
 
 Because threading is only possible when 
-[`crossOriginIsolated`](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)
+[crossOriginIsolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)
 is true, we have to tell Vite's dev server to send those HTTP headers.
 
 In your code editor, create `save.zig` in the `zig` sub-directory:
@@ -217,7 +217,7 @@ const thread_ns = struct {
 ```
 
 `save()` in the namespace `thread_ns` is the function that does the heavy-lifting. We use 
-[`std.io.bufferedWriter()`](https://ziglang.org/documentation/master/std/#std.io.bufferedWriter) 
+[std.io.bufferedWriter()](https://ziglang.org/documentation/master/std/#std.io.bufferedWriter) 
 to buffer the web stream due the substantial latency going from Zig to JavaScript. Data transfer
 would be painfully slow if only a few bytes are written at a time. Zigar runtime actively checks 
 for this condition. It'll throw an error if it receives on average less than 8 bytes per call

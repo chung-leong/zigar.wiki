@@ -1,7 +1,7 @@
 **Error sets** are used by Zig functions to indicate they've failed to perform an operation for one
 reason or another. They are like [enums](Enum), unique integers with assigned meanings. In
 JavaScript, they are represented as unique
-[`Error`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error)
+[Error](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error)
 objects. Typically they form part of an [error union](Error-union) returned by a function:
 
 ```zig
@@ -139,7 +139,7 @@ undefined
 ## JSON output
 
 Calling
-[`JSON.stringify()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
+[JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
 on a Zig error object would yield a string formatted in a manner commonly used by web
 applications:
 

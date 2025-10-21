@@ -9,4 +9,4 @@ Remove all work items that are currently in the queue.
 `void`
 
 ---
-[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns))
+[WorkQueue(ns)](zigar.thread.WorkQueue(ns))

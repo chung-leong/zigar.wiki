@@ -64,5 +64,5 @@ number = 1234, string = Rats live on no evil star
 `error{ OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 
 
 ---
-[`WorkQueue(ns)`](zigar.thread.WorkQueue(ns)) |
-[`Options`](zigar.thread.WorkQueue(ns).Options)
+[WorkQueue(ns)](zigar.thread.WorkQueue(ns)) |
+[Options](zigar.thread.WorkQueue(ns).Options)

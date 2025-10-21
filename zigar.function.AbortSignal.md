@@ -51,8 +51,8 @@ try {
 
 **Functions:**
 
-* [`on(self)`](zigar.function.AbortSignal.on(self))
-* [`off(self)`](zigar.function.AbortSignal.off(self))
+* [on(self)](zigar.function.AbortSignal.on(self))
+* [off(self)](zigar.function.AbortSignal.off(self))
 
 ---
 [Abort Signal](Abort-signal)

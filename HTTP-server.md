@@ -32,7 +32,7 @@ pub fn startServer(ip: []const u8, port: u16) !void {
 
 `startServer()` basically creates a TCP/IP socket, places it in listening mode, then awaits an
 incoming connection. When one shows up,
-[`std.http.Server`](https://ziglang.org/documentation/0.14.1/std/#std.http.Server) is used to
+[std.http.Server](https://ziglang.org/documentation/0.14.1/std/#std.http.Server) is used to
 handle it. When we receive a request from the client via `receiveHeader()`, we send "Hello world"
 and exit.
 
@@ -80,7 +80,7 @@ const ServerThread = struct {
 ```
 
 `address` holds the IP address and port number. `listen_options` holds options for
-[`listen()`](https://ziglang.org/documentation/0.14.1/std/#std.net.Address.listen).
+[listen()](https://ziglang.org/documentation/0.14.1/std/#std.net.Address.listen).
 `thread` is the thread itself. `server` and `connection` are needed for shutting down the
 server. `last_error` is as the name implies--the last error seen by the thread.
 
@@ -107,7 +107,7 @@ The init function for `ServerThread` is entirely mundane:
 ```
 
 It uses
-[`std.Thread.Futex.wait`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait) to
+[std.Thread.Futex.wait](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait) to
 wait for thread to either start listening or fail.
 
 The `run` function, which runs in the newly created thread, receives the pointer to `futex_val` and

@@ -12,15 +12,15 @@ browser, the main thread is also responsible for the user interface.
 
 Zig functions, as native code or WebAssembly, run in the main thread when imported into JavaScript.
 You can spawn addition threads using 
-[`std.Thread.spawn()`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.spawn) to avoid
+[std.Thread.spawn()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.spawn) to avoid
 blocking the main thread.
 
 When a Zig thread invokes a JavaScript function (through a function pointer), it posts a call 
 request in the JavaScript event queue then sleeps until the event loop gets around to processing 
 it. The thread calls 
-[`std.Thread.Futex.wait()`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait)
+[std.Thread.Futex.wait()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait)
 and is later awakened by a call to 
-[`std.Thread.Futex.wake()`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wake)
+[std.Thread.Futex.wake()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wake)
 in the main thread made from JavaScript. Both synchronous and asynchronous Javaqscript functions 
 are handled in this manner. Synchronous functions awaken the waiting thread upon return while 
 asynchronous ones do so when one of the callbacks passed to 
@@ -30,15 +30,15 @@ is called.
 ## Multithreading in Node.js
 
 Before any call to JavaScript, the event queue needs to be made accessible for other threads. This
-is accomplished by calling [`zigar.thread.use()`](zigar.thread.use()). The function uses the NAPI 
+is accomplished by calling [zigar.thread.use()](zigar.thread.use()). The function uses the NAPI 
 function 
-[`napi_create_threadsafe_function()`](]https://nodejs.org/api/n-api.html#napi_create_threadsafe_function)
+[napi_create_threadsafe_function()](]https://nodejs.org/api/n-api.html#napi_create_threadsafe_function)
 to hook into the JavaScript event dispatch mechanism.
 
 While the hook is in place the event loop will not shutdown where the event queue becomes empty, 
 since at any time new events could be added. To allow for graceful exit the threadsafe hook must 
-be removed. You do this by calling [`zigar.thread.end()`](zigar.thread.end()). The function uses 
-[`napi_release_threadsafe_function()`](https://nodejs.org/api/n-api.html#napi_release_threadsafe_function)
+be removed. You do this by calling [zigar.thread.end()](zigar.thread.end()). The function uses 
+[napi_release_threadsafe_function()](https://nodejs.org/api/n-api.html#napi_release_threadsafe_function)
 to undo what `use()` has done.
 
 ## Multithreading in WebAssembly
@@ -55,8 +55,8 @@ a level of protection activated by specific HTTP headers. This means support for
 not a given. On web hosts that only offer barebone service like GitHub Pages, it's unavailable.
 
 Shared memory also imposes a hard ceiling on memory footprint. When 
-[`multithreaded`](Option-‣-multithreaded) is true, the WASM VM's address space is unable to 
-grow larger than the value specified by [`maxMemory`](Option-‣-maxMemory). The default is 
+[multithreaded](Option-‣-multithreaded) is true, the WASM VM's address space is unable to 
+grow larger than the value specified by [maxMemory](Option-‣-maxMemory). The default is 
 64MB.
 
 The number of active [Zig-to-JavaScript-bridges](JavaScript-to-Zig-function-conversion) is 
@@ -65,8 +65,8 @@ JavaScript functions.
 
 The web browser generally doesn't allow synchronous wait in the main thread (due to the 
 potential impact on the user interface). Functions like 
-[`std.Thread.join()`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.join) 
-and [`std.Thread.Futex.wait()`](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait)
+[std.Thread.join()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.join) 
+and [std.Thread.Futex.wait()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait)
 will cause a fault.
 
 ---

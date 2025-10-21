@@ -203,7 +203,7 @@ await startServer('0.0.0.0', 9862);
 console.log(`Server running`);
 ```
 
-Then we add a [`Promise`](Promise) argument. Its presence in the argument list makes the 
+Then we add a [Promise](Promise) argument. Its presence in the argument list makes the 
 function async on the JavaScript side:
 
 ```zig
@@ -211,9 +211,9 @@ pub fn startServer(host: []const u8, port: u16, promise: zigar.function.PromiseO
     // ...
 ```
 
-We use [`PromiseOf()`](zigar.function.PromiseOf(function)) to define the promise struct since 
+We use [PromiseOf()](zigar.function.PromiseOf(function)) to define the promise struct since 
 the error set of `main()` is inferred. The function conveniently calls 
-[`Promise()`](zigar.function.Promise(T)) for us with `main()`'s return type. 
+[Promise()](zigar.function.Promise(T)) for us with `main()`'s return type. 
 
 `main()` needs to receive this promise struct too, but we can't use `PromiseOf(main)` here, since
 that'd lead to a circular reference. Instead, we declare it as `Promise(anyerror!void)`:
@@ -223,14 +223,14 @@ fn main(host: []const u8, port: u16, promise: zigar.function.Promise(anyerror!vo
     // ...
 ```
 
-Then in `startServer()`, we use [`any()`](zigar.function.Promise(T).any(self)) to cast the promise
+Then in `startServer()`, we use [any()](zigar.function.Promise(T).any(self)) to cast the promise
 into this type:
 
 ```zig
     const thread = try std.Thread.spawn(.{}, main, .{ host, port, promise.any() });
 ```
 
-Now we need to call the promise's [`resolve`](zigar.function.Promise(T).resolve(self,-value).md)
+Now we need to call the promise's [resolve](zigar.function.Promise(T).resolve(self,-value).md)
 method. An `errdefer` statement at the top of `main()` will receive any error prior to it being 
 returned:
 
@@ -331,7 +331,7 @@ After restarting the server, you should see the following in the browser.
 When a JavaScript function is provided as a function pointer argument, Zigar creates for it a 
 native-code "trampoline". When called, the trampoline function adds an entry in Node.js's event 
 loop and waits for the main thread to perform the actual call. The JavaScript function can be sync
-or async. [`release()`](zigar.function.release(fn_ptr)) is used to free the trampoline and the 
+or async. [release()](zigar.function.release(fn_ptr)) is used to free the trampoline and the 
 associated JavaScript function when they're no longer needed.
 
 JavaScript memory cannot be returned to Zig, since it can be garbage-collected at inopportune

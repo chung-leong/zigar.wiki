@@ -25,5 +25,5 @@ comptime {
 * `Promise(T)`
 
 ---
-[`Promise(T)`](zigar.function.Promise(T)) |
-[`PromiseArgOf(function)`](zigar.function.PromiseArgOf(function))
+[Promise(T)](zigar.function.Promise(T)) |
+[PromiseArgOf(function)](zigar.function.PromiseArgOf(function))

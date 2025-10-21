@@ -63,4 +63,4 @@ Salt in coffee
 * `error{OutOfMemory}|Promise(T)`
 
 ---
-[`Promise(T)`](zigar.function.Promise(T))
+[Promise(T)](zigar.function.Promise(T))

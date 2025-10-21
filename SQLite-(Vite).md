@@ -234,7 +234,7 @@ Download [chinook.zip](https://www.sqlitetutorial.net/wp-content/uploads/2018/03
 and unzip the file into `src/assets`.
 
 Open `vite.config.js` and add `*.db` to 
-[`assetsInclude`](https://vite.dev/config/shared-options.html#assetsinclude):
+[assetsInclude](https://vite.dev/config/shared-options.html#assetsinclude):
 
 ```js
 import react from '@vitejs/plugin-react-swc'

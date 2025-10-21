@@ -6,7 +6,7 @@ generator throws.
 **Arguments:**
 
 * `T`: `type`  
-  Payload type. Must be an [`optional`](Optional) type.
+  Payload type. Must be an [optional](Optional) type.
 * `allocating`: `bool`
   Whether an allocator should be attached to the generator. 
 
@@ -26,11 +26,11 @@ generator throws.
 
 **Functions:**
 
-* [`any(self)`](zigar.function.Generator(T,-allocating).any(self))
-* [`end(self)`](zigar.function.Generator(T,-allocating).end(self))
-* [`init(ptr, cb)`](zigar.function.Generator(T,-allocating).init(ptr,-cb))
-* [`pipe(self, iterator)`](zigar.function.Generator(T,-allocating).pipe(self,-iterator))
-* [`yield(self, value)`](zigar.function.Generator(T,-allocating).yield(self,-value))
+* [any(self)](zigar.function.Generator(T,-allocating).any(self))
+* [end(self)](zigar.function.Generator(T,-allocating).end(self))
+* [init(ptr, cb)](zigar.function.Generator(T,-allocating).init(ptr,-cb))
+* [pipe(self, iterator)](zigar.function.Generator(T,-allocating).pipe(self,-iterator))
+* [yield(self, value)](zigar.function.Generator(T,-allocating).yield(self,-value))
 
 ---
-[`Generator`](Generator)
+[Generator](Generator)

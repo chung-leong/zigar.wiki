@@ -63,7 +63,7 @@ a barebone copy with the following command:
 npx node-zigar init
 ```
 
-The key setting is [`modules`](Option-‣-modules). It maps modules to their source files and 
+The key setting is [modules](Option-‣-modules). It maps modules to their source files and 
 let you specify the location of the standalone loader if you choose to use one.
 
 ## Client-side code 

@@ -2,5 +2,5 @@
 * [Iterator](Iterator)
 * [Reader and writer](Reader-and-Writer)
 * [Abort signal](Abort-signal)
-* [`Promise`](Promise)
-* [`Generator`](Generator)
+* [Promise](Promise)
+* [Generator](Generator)

@@ -60,7 +60,7 @@ pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
 Notice how `a` has been modified through the pointer.
 
 Certain operations that use
-[`Symbol.toPrimitive()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive)
+[Symbol.toPrimitive()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive)
 trigger auto-defererencing of primitive pointers:
 
 ```zig
@@ -196,7 +196,7 @@ console.log(a);
 
 Generally, you would use pointers to send data to the Zig side. You shouldn't use them to capture
 side-effects. Work done on the Zig side should be sent to JavaScript through a function's return 
-value or through a [`Promise`](Promise).
+value or through a [Promise](Promise).
 
 The following example demonstrates how to provide a structure containing pointers to a function.
 The structure in question is a simplified directory tree:

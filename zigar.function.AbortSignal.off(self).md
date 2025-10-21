@@ -9,4 +9,4 @@ Return `true` when the abort signal is off.
 `bool`
 
 ---
-[`AbortSignal`](zigar.function.AbortSignal)
+[AbortSignal](zigar.function.AbortSignal)

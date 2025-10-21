@@ -138,7 +138,7 @@ pub fn closeDb(db_op: SqliteOpaquePtr) void {
 ```
 
 `openDb()` allocates memory from the heap to hold the `Db` struct from zig-sqlite.
-It then calls [`Db.init()`](https://github.com/vrischmann/zig-sqlite/tree/master#initialization)
+It then calls [Db.init()](https://github.com/vrischmann/zig-sqlite/tree/master#initialization)
 to open the database file specified by `path`. We return the pointer to `Db` as an opaque pointer
 so we aren't leaking zig-sqlite's implementation details to the JavaScript side.
 
@@ -426,7 +426,7 @@ function toArray(iterator) {
 }
 ```
 
-Here's we use [`valueOf()`](Special-method-‣-valueOf().md) to convert the Zig object to a plain
+Here's we use [valueOf()](Special-method-‣-valueOf().md) to convert the Zig object to a plain
 object. By default, the method would prorduce some like the following since Zigar does not 
 convert `[]const u8` to string:
 
@@ -448,7 +448,7 @@ convert `[]const u8` to string:
 }
 ```
 
-We need to use the [`@"meta(zigar)"`](Text-string) special namespace to inform Zigar that a 
+We need to use the [@"meta(zigar)"](Text-string) special namespace to inform Zigar that a 
 particular should be interpreted as text. Since we don't use `[]const u8` for any other 
 purpose, our `isFieldString()`function is trivial:
 

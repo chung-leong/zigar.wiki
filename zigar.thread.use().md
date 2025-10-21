@@ -1,5 +1,5 @@
 Enable calling of JavaScript functions from other threads. Node.js event loop will continue 
-to await call requests until [`end()`](zigar.thread.end()) is called.
+to await call requests until [end()](zigar.thread.end()) is called.
 
 `use()` can be called multiple times, with only the first call having actual effect. An internal 
 counter ensures that call handling is terminated only after `end()` has been called a matching 

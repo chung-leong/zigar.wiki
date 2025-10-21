@@ -20,7 +20,7 @@ number
 bigint
 ```
 
-Two special integer types, `isize` and `usize`, can be either `number` or `bigint` in JavaScript depending on whether their values exceed [`MAX_SAFE_INTEGER`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER).
+Two special integer types, `isize` and `usize`, can be either `number` or `bigint` in JavaScript depending on whether their values exceed [MAX_SAFE_INTEGER](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER).
 
 ```zig
 pub fn getIntSize(number: isize) isize {

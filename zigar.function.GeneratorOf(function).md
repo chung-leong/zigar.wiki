@@ -44,5 +44,5 @@ comptime {
 `Generator(T, allocating)`
 
 ---
-[`Generator(T, allocating)`](zigar.function.Generator(T,-allocating)) |
-[`GeneratorArgOf(function)`](zigar.function.GeneratorArgOf(function))
+[Generator(T, allocating)](zigar.function.Generator(T,-allocating)) |
+[GeneratorArgOf(function)](zigar.function.GeneratorArgOf(function))

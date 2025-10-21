@@ -1,6 +1,6 @@
 The `zigar.function.Generator` parametric struct provides an interface to a JavaScript
 [Async Generator object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator).
-It's analogous to a [`Promise`](Promise) except that it yields data multiple times.
+It's analogous to a [Promise](Promise) except that it yields data multiple times.
 
 ## JavaScript-to-Zig function calls
 
@@ -123,7 +123,7 @@ finally
 Note the order of the printed lines. The `finally` clause is reached only after `yield()` has
 returned false (i.e. after the stoppage of content generation on the Zig side).
 
-[`end()`](zigar.function.Generator(T).end(self)) is simply `yield(null)` with the return value 
+[end()](zigar.function.Generator(T).end(self)) is simply `yield(null)` with the return value 
 ignored. It should not be called when `yield()` has previously returned `false`.
 
 If the function returns an error, the async generator would throw it on the JavaScript side:
@@ -166,7 +166,7 @@ Error: Out of memory
 }
 ```
 
-You can use the [`pipe()`](zigar.function.Generator(T).pipe(self,-iterator)) method to generate 
+You can use the [pipe()](zigar.function.Generator(T).pipe(self,-iterator)) method to generate 
 results from a Zig iterator:
 
 ```zig
@@ -220,8 +220,8 @@ world
 chicken
 ```
 
-As in case of [`Promise`](Promise), you can use 
-[`zigar.thread.WorkQueue`](zigar.thread.WorkQueue(ns)) to handle the asynchronous generation of 
+As in case of [Promise](Promise), you can use 
+[zigar.thread.WorkQueue](zigar.thread.WorkQueue(ns)) to handle the asynchronous generation of 
 results:
 
 ```zig
@@ -277,15 +277,15 @@ generator-example-2.zig (file)
 ```
 
 Because `scanDir()` returns an iterator, the third argument to 
-[`push()`](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)) is expected to be a 
+[push()](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)) is expected to be a 
 compatible `Generator` type. We use 
-[`zigar.function.GeneratorOf`](zigar.function.GeneratorOf(function)) to define it, based on the 
+[zigar.function.GeneratorOf](zigar.function.GeneratorOf(function)) to define it, based on the 
 return value of the iterator's `next()` method
-([`IteratorError`](https://ziglang.org/documentation/0.14.1/std/#std.fs.Dir.IteratorError) `!`
-[`Entry`](https://ziglang.org/documentation/0.14.1/std/#std.fs.Dir.Entry) in this case) with
+([IteratorError](https://ziglang.org/documentation/0.14.1/std/#std.fs.Dir.IteratorError) `!`
+[Entry](https://ziglang.org/documentation/0.14.1/std/#std.fs.Dir.Entry) in this case) with
 the error set of the function itself
-([`OpenError`](https://ziglang.org/documentation/0.14.1/std/#std.fs.File.OpenError) from
-[`openDirAbsolute()`](https://ziglang.org/documentation/0.14.1/std/#std.fs.openDirAbsolute))
+([OpenError](https://ziglang.org/documentation/0.14.1/std/#std.fs.File.OpenError) from
+[openDirAbsolute()](https://ziglang.org/documentation/0.14.1/std/#std.fs.openDirAbsolute))
 added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is used to send its output 
 through to the JavaScript generator.
 
@@ -329,7 +329,7 @@ received = string 3
 received = string 4
 ```
 
-As in the case of [`Promise`](Promise), you can use callback instead:
+As in the case of [Promise](Promise), you can use callback instead:
 
 ```
 import { call } from './generator-example-6.zig';
@@ -473,7 +473,7 @@ real_name = Natasha Romanoff, superhero_name = Black Widow, age = 37
 error = Unexpected
 ```
 
-[`init()`](zigar.function.Generator(T).init(ptr,-cb)) of `Generator`, like its counterpart in 
+[init()](zigar.function.Generator(T).init(ptr,-cb)) of `Generator`, like its counterpart in 
 `Promise`, will cast any compatible callback function to the required type. 
 Instead of `?*anyopaque`, for convenience's sake we want the first argument to be
 `*std.mem.Allocator`.

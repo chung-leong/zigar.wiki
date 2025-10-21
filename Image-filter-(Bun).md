@@ -106,7 +106,7 @@ When you open the link, you should see the following:
 ![Without filter](images/bun-filter-before.png)
 
 Okay, now it's the time to implement the image filtering functionality. Download
-[`sepia.zig`](https://github.com/chung-leong/zigar/blob/main/bun-zigar/demos/filter/zig/sepia.zig)
+[sepia.zig](https://github.com/chung-leong/zigar/blob/main/bun-zigar/demos/filter/zig/sepia.zig)
 into the `zig` directory:
 
 The code in question was translated from a
@@ -245,10 +245,10 @@ pub const @"meta(zigar)" = struct {
 
 During the export process, when Zigar encounters a field consisting of `u8`'s, it'll call 
 `isFieldClampedArray()` to see if you want it to be an 
-[`Uint8ClampedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray).
+[Uint8ClampedArray](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray).
 If the function does not exist or returns false, it'll try `isFieldTypedArray()` next, which
 would make the field a regular
-[`Uint8Array`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array).
+[Uint8Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array).
 
 Meanwhile, `isDeclPlain()` makes the output of all export functions plain JavaScript objects. The 
 end result is that we get something like this from `createOutput()`:
@@ -318,7 +318,7 @@ const address = await fastify.listen({ port: 3000 });
 ```
 
 And we need to import
-[`availableParallelism()`](https://nodejs.org/api/os.html#osavailableparallelism):
+[availableParallelism()](https://nodejs.org/api/os.html#osavailableparallelism):
 
 ```js
 import { availableParallelism } from 'os';
@@ -380,7 +380,7 @@ process an image in parellel. Let us first look at its arguments:
 pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
 ```
 
-[`Allocator`](Allocator), [`Promise`](Promise), and [`AbortSignal`](Abort-signal) are special 
+[Allocator](Allocator), [Promise](Promise), and [AbortSignal](Abort-signal) are special 
 parameters that Zigar provides automatically. On the JavaScript side, the function has only four
 required arguments. It will also accept a fifth argument: `options`, which may contain an alternate
 allocator, a callback function, and an
@@ -420,7 +420,7 @@ Then it divides the image into multiple slices. It divides the given `Promise` s
     const multipart_promise = try promise.partition(internal_allocator, slices);
 ```
 
-[`partition()`](zigar.function.Promise(T).partition(self,-allocator,-count)) creates a new promise
+[partition()](zigar.function.Promise(T).partition(self,-allocator,-count)) creates a new promise
 that fulfills the original promise when its `resolve()` method has been called a certain number of
 times. It is used as the output argument for `work_queue.push()`:
 

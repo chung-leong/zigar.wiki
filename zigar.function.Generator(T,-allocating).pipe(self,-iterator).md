@@ -63,4 +63,4 @@ chicken
 `void`
 
 ---
-[`Generator(T, allocating)`](zigar.function.Generator(T,-allocating))
+[Generator(T, allocating)](zigar.function.Generator(T,-allocating))

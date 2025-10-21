@@ -16,7 +16,7 @@ Zig code is incapable of interacting with basic JavaScript types like `number`, 
 `object`. It can't read them, it can't modify them. These are too high-level. Zig works with 
 lower-level data structures. [Zig data objects](Zig-data-structures-in-JavaScript) are just bytes
 in continous memory. In JavaScript they're backed by instances of 
-[`ArrayBuffer`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer).
+[ArrayBuffer](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer).
 
 Regular JavaScript types are automatically converted to Zig data objects. Consider the following example:
 
@@ -113,7 +113,7 @@ Arnold Schwarzenegger is 37 years' old
 
 Pointers passed to a function can be assumed to be valid only during the call. Afterward, the 
 memory they referred to could be freed by JavaScript’s garbage collector. If the function 
-accepts a [`Promise`](Promise) or [`Generator`](Generator) as an argument, then the lifetime of 
+accepts a [Promise](Promise) or [Generator](Generator) as an argument, then the lifetime of 
 pointers is extended until the promise is resolved or the generator is stopped. Consider the 
 following:
 
@@ -276,7 +276,7 @@ Hello
 {ello
 ```
 
-Heap memory can be allocated from an [`Allocator`](Allocator) and returned to the 
+Heap memory can be allocated from an [Allocator](Allocator) and returned to the 
 JavaScript side:
 
 ```zig
@@ -458,7 +458,7 @@ DataView {
 
 Stack variables are only valid within the function that contains them. This is not a problem in
 the above example, as the JavaScript function runs within the scope of the Zig function. It becomes
-a problem when a [`Promise`](Promise) is used:
+a problem when a [Promise](Promise) is used:
 
 ```zig
 const zigar = @import("zigar");
@@ -496,7 +496,7 @@ when the caller receive a `Promise` object. On the Zig side, `call()` will exit 
 causing its `point` variable to be overwritten. When the JavaScript function looks at that 
 memory again, it'll find garbage data.
 
-The same problem affects [`Generator`](Generator) as well.
+The same problem affects [Generator](Generator) as well.
 
 ## Returning values to Zig from JavaScript
 
@@ -584,7 +584,7 @@ last_name = Canseco
 ```
 
 Here, heap memory is returned. With the help of a
-[`StackFallbackAllocator`](https://ziglang.org/documentation/0.14.1/std/#std.heap.StackFallbackAllocator)
+[StackFallbackAllocator](https://ziglang.org/documentation/0.14.1/std/#std.heap.StackFallbackAllocator)
 you can make JavaScript write into the stack instead:
 
 ```zig

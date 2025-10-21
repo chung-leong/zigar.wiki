@@ -66,7 +66,7 @@ Pointers in Zig memory cannot point to garbage-collected object
 ```
 
 In order to create an object that exists in Zig's memory space, you'd need to get an 
-[`Allocator`](Allocator) from Zig and supply it to the constructor using its optional
+[Allocator](Allocator) from Zig and supply it to the constructor using its optional
 `options` argument:
 
 ```zig

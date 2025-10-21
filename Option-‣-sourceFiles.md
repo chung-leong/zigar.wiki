@@ -1,4 +1,4 @@
-An object mapping Zigar modules to their source files. Superceded by [`modules`](Option-‣-modules).
+An object mapping Zigar modules to their source files. Superceded by [modules](Option-‣-modules).
 
 **Example:**
 

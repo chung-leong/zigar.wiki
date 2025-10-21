@@ -1,6 +1,6 @@
 When a `typedArray` yields a `Uint8Array`, the property `clampedArray` will also be available,
 providing a 
-[`Uint8ClampedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray) view of the data:
+[Uint8ClampedArray](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray) view of the data:
 
 ```zig
 pub const Pixel = @Vector(4, u8);

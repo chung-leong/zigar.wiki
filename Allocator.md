@@ -63,7 +63,7 @@ text = Hello world
 The first call to `dupe()` returns an object in JavaScript memory. Our attempt to assign it to
 `text_ptr` failed as a result, since the memory can be garbage-collected. The second call to
 `dupe()` on the other hand returns memory allocated from a
-[`GeneralPurposeAllocator`](https://ziglang.org/documentation/0.14.1/std/#std.heap.GeneralPurposeAllocator),
+[GeneralPurposeAllocator](https://ziglang.org/documentation/0.14.1/std/#std.heap.GeneralPurposeAllocator),
 which is acceptable as a pointer target.
 
 ## Zig-to-JavaScript function calls

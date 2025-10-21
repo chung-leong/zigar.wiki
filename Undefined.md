@@ -27,7 +27,7 @@ console.log(module.number);
 0
 ```
 
-As `@TypeOf(undefined)` is a comptime type, you can only put it into a [`struct`](Struct) if you 
+As `@TypeOf(undefined)` is a comptime type, you can only put it into a [struct](Struct) if you 
 make it a [comptime field](Comptime-fields):
 
 ```zig

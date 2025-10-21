@@ -111,7 +111,7 @@ const dataPromise = (async () => {
 
 We're switching from a `Uint8Array` to a `Blob` in order to test async file access. To order 
 to read some part of the blob, Zigar has to wait for the fulfillment of the promise returned by its
-[`arrayBuffer()`](https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer) method.
+[arrayBuffer()](https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer) method.
 
 In the `useEffect` handlers, change the call to `findAlbums()`:
 

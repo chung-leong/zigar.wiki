@@ -61,7 +61,7 @@ Now we are engaged in a great civil war, testing whether that nation, or any nat
 But, in a larger sense, we can not dedicate—we can not consecrate—we can not hallow—this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us—that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion—that we here highly resolve that these dead shall not have died in vain—that this nation, under God, shall have a new birth of freedom—and that government of the people, by the people, for the people, shall not perish from the earth.
 ```
 
-[`std.fifo.LinearFifo.pump()`](https://ziglang.org/documentation/0.14.1/std/#std.fifo.LinearFifo.pump) is a convenient function for moving data from a reader to a writer. The fact that it's not in the 
+[std.fifo.LinearFifo.pump()](https://ziglang.org/documentation/0.14.1/std/#std.fifo.LinearFifo.pump) is a convenient function for moving data from a reader to a writer. The fact that it's not in the 
 `std.io` can make it difficult to find.
 
 Reading from a JavaScript stream a few bytes at a time is very inefficient, as the operation 
@@ -143,7 +143,7 @@ Uint8Array(128) [
 ## Using TransformStream
 
 While you cannot make use of a Zig reader in JavaScript, you can create an identity 
-[`TransformStream`](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream),
+[TransformStream](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream),
 pass its `writable` end to Zig and use `std.fifo.LinearFifo.pump()` to pump the data to its 
 `readable` end:
 

@@ -30,4 +30,4 @@ comptime {
 `Promise(anyerror!@typeInfo(T).error_union.payload)`
 
 ---
-[`Promise(T)`](zigar.function.Promise(T))
+[Promise(T)](zigar.function.Promise(T))

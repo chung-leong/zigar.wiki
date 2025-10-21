@@ -72,7 +72,7 @@ number = 123, text = Hello world
 ```
 
 The Zig-to-JavaScript bridge sits in manually managed memory. When it's no longer needed you have
-to free it using [`zigar.function.release()`](zigar.function.release(fn_ptr)). Besides releasing 
+to free it using [zigar.function.release()](zigar.function.release(fn_ptr)). Besides releasing 
 memory on the Zig side, doing so also removing the reference on the JavaScript function, allowing 
 it to be garbage-collected eventually. If the function given is an ordinary Zig function (which 
 `callback` points to initially) `release()` does nothing.
@@ -93,14 +93,14 @@ number = 123, text = Hello world
 
 ## Allocator
 
-An [`Allocator`](Allocator#zig-to-JavaScript-function-calls) can be passed to the JavaScript side 
+An [Allocator](Allocator#zig-to-JavaScript-function-calls) can be passed to the JavaScript side 
 when the function is expected to return variable-length data. Consult its documentation for
 details.
 
 ## Async function
 
 If a JavaScript callback returns a
-[`Promise`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise),
+[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise),
 code execution on the Zig side will pause until the promise is resolved. The following example will
 not work, however:
 
@@ -195,14 +195,14 @@ runCallback();
 result = 1234
 ```
 
-When using threads in Node.js, you must call [`zigar.thread.use()`](zigar.thread.use()) to tell the
+When using threads in Node.js, you must call [zigar.thread.use()](zigar.thread.use()) to tell the
 main thread (where JavaScript execution occurs) to listen for call requests from other threads. 
-When your app is ready to exit, you should call [`zigar.thread.end()`](zigar.thread.end()). 
+When your app is ready to exit, you should call [zigar.thread.end()](zigar.thread.end()). 
 This allows Node's event loop to terminate.
 
 Zig code can receive data from JavaScript asynchronously using
-[`Promise`](Promise#zig-to-javascript-function-calls) and 
-[`Generator`](Generator#zig-to-javascript-function-calls).
+[Promise](Promise#zig-to-javascript-function-calls) and 
+[Generator](Generator#zig-to-javascript-function-calls).
 Examples can be found in their respected pages.
 
 

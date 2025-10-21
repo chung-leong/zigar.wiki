@@ -383,7 +383,7 @@ which can be either a `Promise` or a `Generator` struct. In this case, because
 `thread_ns.findPersons()` returns an iterator, a generator is expected.
 
 `Generator` contains an `anyopaque` pointer and a function pointer. It serves as an interface to
-an [`AsyncGenerator`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
+an [AsyncGenerator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
 object on the JavaScript side. The function pointer is of the type 
 `fn (*anyopaque, error{ ... }!?T) bool`, with the second argument being the generator's "payload". 
 When null is passed, the generator shuts down. When an error is passed, that gets thrown on the 

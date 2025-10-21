@@ -288,7 +288,7 @@ try {
 
 The absence of a tag makes the iterator of a bare union practically useless, since it always 
 returns entries of all fields. Calls to a bare union's `valueOf` method and 
-[`JSON.stringify`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify), 
+[JSON.stringify](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify), 
 will always yield invalid data:
 ```js
 import { b } from './tagged-union-example-2.zig';

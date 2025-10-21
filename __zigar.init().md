@@ -18,7 +18,7 @@ hello();
 hello
 ```
 
-Use of this function is only necessary when [`topLevelAwait`](Option-‣-topLevelAwait) is 
+Use of this function is only necessary when [topLevelAwait](Option-‣-topLevelAwait) is 
 `false`. For node-zigar, this function is useless. It returns a promise that resolves immediately.
 
 ---

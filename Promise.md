@@ -1,4 +1,4 @@
-The [`zigar.function.Promise`](zigar.function.Promise(T)) parametric struct provides an interface 
+The [zigar.function.Promise](zigar.function.Promise(T)) parametric struct provides an interface 
 to a JavaScript
 [Promise object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
 It's used to asynchronously return data to JavaScript code. It can also be used to receive data
@@ -29,7 +29,7 @@ console.log(text.string);
 Hello world
 ```
 
-Like [`Allocator`](Allocator), `Promise` is automatically provided by Zigar. On the JavaScript
+Like [Allocator](Allocator), `Promise` is automatically provided by Zigar. On the JavaScript
 side `getText()` therefore has zero required arguments. It does accept an optional argument:
 `options`, which may contain `callback`:
 
@@ -75,9 +75,9 @@ Error: Dingo ate my baby
 ```
 
 Generally, you would perform time-consuming tasks in separate threads. In a order to resolve a
-promise in a different thread, you need to call [`zigar.thread.use()`](zigar.thread.use()) to make
+promise in a different thread, you need to call [zigar.thread.use()](zigar.thread.use()) to make
 the main thread listen for function call requests from outside it. At the end of your program, you
-need to call [`zigar.thread.end()`](zigar.thread.end()) to allow the event loop to terminate.
+need to call [zigar.thread.end()](zigar.thread.end()) to allow the event loop to terminate.
 
 ```zig
 const std = @import("std");
@@ -117,7 +117,7 @@ try {
 Hello world
 ```
 
-You can use [`zigar.thread.WorkQueue`](zigar.thread.WorkQueue(ns)), a parametric struct that 
+You can use [zigar.thread.WorkQueue](zigar.thread.WorkQueue(ns)), a parametric struct that 
 contains a queue and a thread pool, to handle the dispatching of asynchronous tasks:
 
 ```zig
@@ -187,10 +187,10 @@ try {
 ```
 
 `WorkQueue()` expects a namespace. Its 
-[`push()`](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)) method accepts any public 
+[push()](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)) method accepts any public 
 function in this namespace as the first argument, then a tuple containing arguments to that 
 function, followed by a `Promise` to be resolved. In the code above we use 
-[`zigar.function.PromiseOf()`](zigar.function.PromiseOf(function)) to define a promise type based 
+[zigar.function.PromiseOf()](zigar.function.PromiseOf(function)) to define a promise type based 
 on the return value of `calcFactorial()`.
 
 ## Zig-to-JavaScript function calls
@@ -243,7 +243,7 @@ Zig error union) or you can pass them separately (Node.js convention).
 Unlike with synchronous calls, you can return JavaScript memory to Zig code with an async call
 since it involves a callback function. Zigar can guarantee the memory will remain valid in the
 duration of the call. In situations where the memory need to persist beyond the call, you may
-choose to pass an [`Allocator`](Allocator) to the JavaScript side:
+choose to pass an [Allocator](Allocator) to the JavaScript side:
 
 ```zig
 const std = @import("std");
@@ -278,7 +278,7 @@ call(async () => 'Hello world');
 received = Hello world
 ```
 
-In this example, we're using [`Promise.init()`](zigar.function.Promise(T).init(ptr,-cb)) to create
+In this example, we're using [Promise.init()](zigar.function.Promise(T).init(ptr,-cb)) to create
 the promise object. This function will conviniently cast any function with a compatible signature 
 to  `*const fn (?*anyopaque, T)` so you don't need to unbox the optional and perform a cast 
 yourself. For demonstrative purpose we're passing a pointer to `allocator` here.

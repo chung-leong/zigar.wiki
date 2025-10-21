@@ -190,14 +190,14 @@ until the promise returned by `launch()` is fulfilled.
 
 The first thing we need to do is change the IPC handler in `src/main/index.js`. Instead of `on()`
 we'll instead use the async-aware 
-[`handle()`](https://www.electronjs.org/docs/latest/api/ipc-main#ipcmainhandlechannel-listener`):
+[handle()](https://www.electronjs.org/docs/latest/api/ipc-main#ipcmainhandlechannel-listener`):
 
 ```js
   ipcMain.handle('raylib:launch', () => launch())
 ```
 
 In `src/renderer/src/App.jsx`, we switch from `send()` to 
-[`invoke()`](https://www.electronjs.org/docs/latest/api/ipc-renderer#ipcrendererinvokechannel-args).
+[invoke()](https://www.electronjs.org/docs/latest/api/ipc-renderer#ipcrendererinvokechannel-args).
 We'll use the occasion to get rid of garbage from the boilerplate app:
 
 ```jsx

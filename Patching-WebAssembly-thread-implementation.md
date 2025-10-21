@@ -1,11 +1,11 @@
 As of Zig 0.14.1, thread support for WebAssembly is still a work in progress. When 
-[`multithreaded`](Option-‣-multithreaded) is set to true, the Zig compiler will fail with a 
+[multithreaded](Option-‣-multithreaded) is set to true, the Zig compiler will fail with a 
 message informing you that multithread support for `WasmAllocator` is still a TODO item.
 
 In order to use multithreading in your app, you will have to hot-patch the Zig standard library. 
 
 First, you need to find the standard library. It's stored in the `lib` sub-directory alongside the 
-`zig` executable. If you've installed the compiler using [`zvm`](Installation), you'll find it in 
+`zig` executable. If you've installed the compiler using [zvm](Installation), you'll find it in 
 `~/.zvm/0.14.1/lib`.
 
 Open `lib/std/heap/WasmAllocator.zig` and locate the following lines:

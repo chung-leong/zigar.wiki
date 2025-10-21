@@ -60,7 +60,7 @@ console.log(buffer.toString());
 ```
 
 The example code calls
-[`snprintf()`](https://cplusplus.com/reference/cstdio/snprintf/)
+[snprintf()](https://cplusplus.com/reference/cstdio/snprintf/)
 twice: the first time to calculate the number of bytes required and a second time
 to write into the buffer.
 
@@ -80,7 +80,7 @@ hello world 1234 3.141592654 donut
 
 ### Using sprintf
 
-[`sprintf()`](https://cplusplus.com/reference/cstdio/sprintf/) is an older, unsafe version of
+[sprintf()](https://cplusplus.com/reference/cstdio/sprintf/) is an older, unsafe version of
 `snprintf()`. Just for fun we'll test what would happens when we pass a buffer insufficiently large
 for the output string:
 ```js
@@ -103,7 +103,7 @@ As expected, we get a buffer overflow error.
 
 ### Using printf
 
-[`printf()`](https://cplusplus.com/reference/cstdio/printf/) outputs a formatted string to
+[printf()](https://cplusplus.com/reference/cstdio/printf/) outputs a formatted string to
 `stdout`:
 ```js
 require('node-zigar/cjs');
@@ -122,12 +122,12 @@ in hexadecimal.
 
 `printf()` actually doesn't get invoked here, because Zigar intercepts calls to the function in
 order to redirect the output to `console.log()`.
-[`vsnprintf()`](https://cplusplus.com/reference/cstdio/vsnprintf/) is the function that gets
+[vsnprintf()](https://cplusplus.com/reference/cstdio/vsnprintf/) is the function that gets
 called.
 
 ### Using fprintf
 
-[`fprintf()`](https://cplusplus.com/reference/cstdio/fprintf/) outputs a formatted string to a
+[fprintf()](https://cplusplus.com/reference/cstdio/fprintf/) outputs a formatted string to a
 file:
 ```js
 require('node-zigar/cjs');
@@ -148,7 +148,7 @@ hello world 123 1234 ffffffff
 
 Like `printf()`, calls to `fprintf()` are intercepted by Zigar. After checking that the file handle
 isn't `stdout` or `stderr`, it would call
-[`vfprintf()`](https://cplusplus.com/reference/cstdio/vfprintf/) to write to the file.
+[vfprintf()](https://cplusplus.com/reference/cstdio/vfprintf/) to write to the file.
 
 ### Deployment
 
@@ -399,7 +399,7 @@ to look for expected Zig types. When we see `%lld`, we know we need an `i64`. Wh
 then we use `i32`, and so on.
 
 With the help of
-[`eval()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval)
+[eval()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval)
 we convert the argument string into an array of values. We converts them to Zig data objects and
 pass them to `snprintf()` in a `useMemo` hook:
 ```js

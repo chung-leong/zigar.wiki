@@ -88,7 +88,7 @@ By default, rollup-plugin-zigar tries to load WASM using
 [the fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API). Since `fetch` is 
 incapable of fetching local files (or is absent altogether) in Node, that does not work. To fix 
 this, we can either tell rollup-plugin-zigar to use 
-[`readFile`](https://nodejs.org/docs/latest-v20.x/api/fs.html#fspromisesreadfilepath-options)
+[readFile](https://nodejs.org/docs/latest-v20.x/api/fs.html#fspromisesreadfilepath-options)
 whenever Node is detected:
 
 ```js

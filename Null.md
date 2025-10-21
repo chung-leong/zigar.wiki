@@ -13,7 +13,7 @@ console.log(Null);
 null
 ```
 
-As `@TypeOf(null)` is a comptime type, you can only put it into a [`struct`](Struct) if you make it
+As `@TypeOf(null)` is a comptime type, you can only put it into a [struct](Struct) if you make it
 a [comptime field](Comptime-fields):
 
 ```zig

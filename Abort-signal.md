@@ -1,16 +1,15 @@
-The [`zigar.function.AbortSignal`](zigar.function.AbortSignal)
-struct provides an interface to a JavaScript
-[AbortSignal object](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). It gives you
-the ability to terminate a time-consuming asychronous task. It's always used alongside a
-[`Promise`](Promise).
+The [zigar.function.AbortSignal](zigar.function.AbortSignal) struct provides an interface to a
+JavaScript [AbortSignal object](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). 
+It gives you the ability to terminate a time-consuming asychronous task. It's always used 
+alongside a [Promise](Promise).
 
 ## JavaScript-to-Zig function calls
 
-Like other special arguments like [Allocator](Allocator) and [`Promise`](Promise), Zigar will
+Like other special arguments like [Allocator](Allocator) and [Promise](Promise), Zigar will 
 provide an `AbortSignal` automatically on the JavaScript side when it's in a function's list of 
 arguments. This signal would be completely non-functional though, since you wouldn't have a mean 
 to activate it. To actually abort an async operation, you must create your own
-[`AbortController`](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and pass its
+[AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and pass its
 signal:
 
 ```zig
@@ -62,9 +61,9 @@ method.
 
 `AbortSignal` contains a pointer to a `i32` that's initially zero. It is set to one when the
 JavaScript `AbortSignal` object emits an
-[`abort`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_event) event. On the
-Zig side, the [`on()`](zigar.function.AbortSignal.on(self)) and 
-[`off()`](zigar.function.AbortSignal.off(self)) methods simply check this `i32` for the 
+[abort](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_event) event. On the Zig
+side, the [on()](zigar.function.AbortSignal.on(self)) and 
+[off()](zigar.function.AbortSignal.off(self)) methods simply check this `i32` for the 
 corresponding values.
 
 One `AbortSignal` can cause early termination in multiple threads. The following code demonstrates
@@ -132,12 +131,12 @@ try {
 ]
 ```
 
-We rely on [`WorkQueue`](zigar.thread.WorkQueue(ns)) for management of our threads. We use 
-[`Promise.partition()`](zigar.function.Promise(T).partition(self,-allocator,-count)) to create a 
-new promise object that would resolve the original promise after its 
-[`resolve()`](zigar.function.Promise(T).resolve(self,-value)) method has been called the given 
-number of times (32). The threads themselves just increment an element of an array continually, 
-stopping only when the abort signal turns on. Instead of returning an error indicating an abort has
+We rely on [WorkQueue](zigar.thread.WorkQueue(ns)) for management of our threads. We use 
+[Promise.partition()](zigar.function.Promise(T).partition(self,-allocator,-count)) to create a new
+promise object that would resolve the original promise after its
+[resolve()](zigar.function.Promise(T).resolve(self,-value)) method has been called the given number
+of times (32). The threads themselves just increment an element of an array continually, stopping 
+only when the abort signal turns on. Instead of returning an error indicating an abort has 
 occurred, here we just return the pointless results.
 
 ## Zig-to-JavaScript function calls
