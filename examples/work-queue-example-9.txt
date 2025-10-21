@@ -1,0 +1,2 @@
+fn (types.Promise(void)) error{Unexpected,OutOfMemory}!void
+fn (usize, types.Generator__struct_40865) error{Unexpected,OutOfMemory}!void

@@ -61,7 +61,11 @@ number = 1234, string = Rats live on no evil star
 
 **Return value:**
 
-`error{ OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 
+`error{ Deinitializing, OutOfMemory, LockedMemoryLimitExceeded, SystemResources, ThreadQuotaExceeded, Unexpected, UnableToUseThread }!void` 
+
+**Note:**
+
+If the work queue has already been initialized, nothing happens.
 
 ---
 [WorkQueue(ns)](zigar.thread.WorkQueue(ns)) |

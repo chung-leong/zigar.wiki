@@ -76,6 +76,7 @@ The world is yours!
 
 **Functions:**
 
+* [Asyncified(T)](zigar.thread.WorkQueue(ns).Asyncified(T))
 * [clear(self)](zigar.thread.WorkQueue(ns).clear(self))
 * [deinitAsync(self, promise)](zigar.thread.WorkQueue(ns).deinitAsync(self,-promise))
 * [init(self, options)](zigar.thread.WorkQueue(ns).init(self,-options))
