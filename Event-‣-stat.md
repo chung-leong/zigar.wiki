@@ -122,7 +122,7 @@ console.log(info.valueOf());
 
 **Return value:**
 
-`object` | `undefined`  
+`object` | `false` | `undefined`  
 The object could have the following fields:
 
 * `ino`  
@@ -139,10 +139,13 @@ The object could have the following fields:
 * `ctime`  
   Creation time in nanoseconds (default = 0)
 
-A return value of `undefined` means the listener declined to handle the event, allowing the 
-operation to be handled by the actual file system.
+A return value of `false` means the operation failed. `undefined` means the listener declined to 
+handle the event, allowing the operation to be handled by the actual file system.
 
 **Note:**
+
+You usually don't need to handle this event. The listener for [open](Event-‣-open) can handle 
+common use cases where only the file size is relevant.
 
 The callback function can be `async`, provided that it's never invoked in the main thread.
 

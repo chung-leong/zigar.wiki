@@ -1,0 +1,23 @@
+{
+  parent: null,
+  path: 'var/mushroom/kingdom/mario.txt',
+  rights: {},
+  flags: { symlinkFollow: true, dryrun: true }
+}
+{
+  dev: 0n,
+  ino: 1n,
+  nlink: 1,
+  mode: 32774,
+  uid: 0,
+  gid: 0,
+  __pad0: 0,
+  rdev: 0n,
+  size: 16n,
+  blksize: 0,
+  blocks: 0n,
+  atim: { sec: 0, nsec: 0 },
+  mtim: { sec: 0, nsec: 0 },
+  ctim: { sec: 0, nsec: 0 },
+  __unused: [ 0, 0, 0 ]
+}
