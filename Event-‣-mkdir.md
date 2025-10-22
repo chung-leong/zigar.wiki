@@ -45,7 +45,7 @@ Error: Path already exists
 
 **Return value:**
 
-`boolean` | `Map` | `undefined` 
+`boolean` | `Map` | `undefined`  
 `true` if the operation succeeds or `false` otherwise. A `Map` indicates the directory already
 exists. `undefined` means the listener declined to handle the event, allowing the operation to be
 handled by the actual file system.

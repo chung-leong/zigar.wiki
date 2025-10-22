@@ -91,7 +91,7 @@ setTimes('/var/mushroom/kingdom/mario.txt', [
 
 **Return value:**
 
-`boolean` | `undefined` 
+`boolean` | `undefined`  
 `true` if the operation succeeds or `false` otherwise. `undefined` means the listener declined to 
 handle the event, allowing the operation to be handled by the actual file system.
 
