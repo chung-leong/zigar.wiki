@@ -1,0 +1,11 @@
+{
+  parent: null,
+  path: 'var/mushroom/kingdom/mario.txt',
+  target: Uint8Array(16) [
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0
+  ],
+  times: { atime: 5000001234000n, mtime: 8000004567000n },
+  flags: {}
+}
