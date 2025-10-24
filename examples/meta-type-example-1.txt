@@ -1,0 +1,6 @@
+{
+  string: 'Hello',
+  clampedArray: Uint8ClampedArray(5) [ 72, 101, 108, 108, 111 ],
+  typedArray: Uint8Array(5) [ 72, 101, 108, 108, 111 ],
+  plain: [ 72, 101, 108, 108, 111 ]
+}

@@ -38,7 +38,7 @@
   * [Meta types](Meta-types)
     * [Clamped array](Meta-type-‣-Clamped-array)
     * [Plain object](Meta-type-‣-Plain-object)
-    * [String](Meta-type-‣-string)
+    * [Text String](Meta-type-‣-Test-string)
     * [Typed array](Meta-type-‣-Typed-array)
   * [Interface structs](Interface-structs)
     * [Abort signal](Interface-struct-‣-Abort-signal)
