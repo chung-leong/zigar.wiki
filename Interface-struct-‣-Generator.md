@@ -1,6 +1,7 @@
 The `zigar.function.Generator` parametric struct provides an interface to a JavaScript
 [Async Generator object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator).
-It's analogous to a [Promise](Promise) except that it yields data multiple times.
+It's analogous to a [Promise](Interface-struct-‣-Promise) except that it yields data multiple 
+times.
 
 ## JavaScript-to-Zig function calls
 
@@ -220,7 +221,7 @@ world
 chicken
 ```
 
-As in case of [Promise](Promise), you can use 
+As in case of [Promise](Interface-struct-‣-Promise), you can use 
 [zigar.thread.WorkQueue](zigar.thread.WorkQueue(ns)) to handle the asynchronous generation of 
 results:
 
@@ -329,7 +330,7 @@ received = string 3
 received = string 4
 ```
 
-As in the case of [Promise](Promise), you can use callback instead:
+As in the case of [Promise](Interface-struct-‣-Promise), you can use callback instead:
 
 ```
 import { call } from './generator-example-6.zig';

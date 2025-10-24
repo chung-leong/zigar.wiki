@@ -1,4 +1,5 @@
-Obtain contents from an [iterator](Iterator) and send them to the JavaScript side.
+Obtain contents from an [iterator](Interface-struct-‣-Iterator) and send them to the JavaScript 
+side.
 
 **Usage:**
 

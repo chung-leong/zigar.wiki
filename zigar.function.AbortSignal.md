@@ -55,4 +55,4 @@ try {
 * [off(self)](zigar.function.AbortSignal.off(self))
 
 ---
-[Abort Signal](Abort-signal)
+[Abort Signal](Interface-struct-‣-Abort-signal)

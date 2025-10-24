@@ -1,6 +1,6 @@
 Define a [promise type](Promise) that will act as an interface to a JavaScript promise object. 
-Typically, `T` is going to be an [error union](Error-union). When `resolve()` is called with a 
-value, then the promise will be fulfilled with that value on the JavaScript side. When the 
+Typically, `T` is going to be an [error union](Type-‣-Error-union). When `resolve()` is called 
+with a value, then the promise will be fulfilled with that value on the JavaScript side. When the 
 function is given an error instead, then a rejection occurs.
 
 **Usage**
@@ -28,4 +28,4 @@ function is given an error instead, then a rejection occurs.
 * [resolve(self, value)](zigar.function.Promise(T).resolve(self,-value))
 
 ---
-[Promise](Promise)
+[Promise](Interface-struct-‣-Promise)

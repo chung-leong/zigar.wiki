@@ -133,5 +133,6 @@ console.log(json);
   }
 }
 ```
+
 ---
-[Error set](Error-set)
+[Types](Types) | [Error set](Type-‣-Error-set)

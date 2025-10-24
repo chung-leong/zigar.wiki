@@ -83,7 +83,9 @@ print8(128);
 
 ## In packed struct
 
-Integers smaller than 8-bit like `u2` or `u4` are typically only used in [packed struct](Struct). Using only as many bits as necessary for the range required helps reduce the size of data structures. 
+Integers smaller than 8-bit like `u2` or `u4` are typically only used in 
+[packed struct](Type-‣-Struct). Using only as many bits as necessary for the range required helps
+reduce the size of data structures. 
 
 ```zig
 pub const UserPreferences = packed struct {
@@ -123,3 +125,6 @@ console.log(`size = ${pref.dataView.byteLength}`);
 }
 size = 2
 ```
+
+---
+[Types](Types)

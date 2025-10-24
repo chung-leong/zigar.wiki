@@ -41,7 +41,7 @@ console.log(header.valueOf())
 { size: 16, id: 123, flags: 0, offset: 0n }
 ```
 
-Comptime-only values like [types](Type) and [enum literals](Enum-literal) can be stored in 
+Comptime-only values like [types](Type-‣-Type) and [enum literals](Type-‣-Enum-literal) can be stored in 
 comptime fields:
 ```zig
 pub const DataSection = struct {

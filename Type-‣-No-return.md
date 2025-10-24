@@ -16,3 +16,6 @@ exit(0);
 When the above code is used in Node.js, calling `quit()` would terminate the program. When it's
 used in the browser, nothing happens if the exit code is zero. An error is thrown if the exit code
 is not zero.
+
+---
+[Types](Types)

@@ -13,8 +13,8 @@ console.log(Null);
 null
 ```
 
-As `@TypeOf(null)` is a comptime type, you can only put it into a [struct](Struct) if you make it
-a [comptime field](Comptime-fields):
+As `@TypeOf(null)` is a comptime type, you can only put it into a [struct](Type-‣-Struct) if you 
+make it a [comptime field](Comptime-fields):
 
 ```zig
 pub const NumberAndNothing = struct {
@@ -28,3 +28,6 @@ import { NumberAndNothing } from './null-example-2.zig';
 const struct = new NumberAndNothing({ number: 1234 });
 console.log(struct.valueOf());
 ```
+
+---
+[Types](Types)

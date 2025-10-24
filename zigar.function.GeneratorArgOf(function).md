@@ -1,4 +1,4 @@
-Return the first [generator type](Generator) in the argument list of `function`.
+Return the first [generator type](Interface-struct-‣-Generator) in the argument list of `function`.
 
 **Example:**
 

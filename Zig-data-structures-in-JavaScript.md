@@ -5,11 +5,11 @@ integer) is just 4 bytes residing somewhere in the computer's memory. If it hold
 ([little-endian laoutout](https://developer.mozilla.org/en-US/docs/Glossary/Endianness)). They
 would be `0x01 0x02 0x3 0x4` in a machine with a machine with a big-endian PowerPC processor. 
 
-Composite types like [struct](Struct) and [array](Array) are likewise just a sequence of bytes. 
-`struct { x: f32, y: f32 }` has 8 bytes, with `x` occupying the first 4 and `y` occupying the 
-remainder. `[12]f32`, meanwhile, consumes 48 bytes of memory. 
+Composite types like [struct](Type-‣-Struct) and [array](Type-‣-Array) are likewise just a sequence
+of bytes. `struct { x: f32, y: f32 }` has 8 bytes, with `x` occupying the first 4 and `y` occupying
+the remainder. `[12]f32`, meanwhile, consumes 48 bytes of memory. 
 
-In JavaScript, Zig data types are represented by objects with hidden fields. One of these fields is 
+In JavaScript, Zig data types are represented by objects with hidden fields. One of these fields is
 `Symbol(memory)`, which holds a
 [DataView](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView). 
 You can see these objects' internals if you dump them into the console:

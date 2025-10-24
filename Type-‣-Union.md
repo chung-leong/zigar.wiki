@@ -2,6 +2,7 @@ A **union** in the Zig language is a data type that can hold one of multiple var
 of different types. In JavaScript, it behaves like an
 [object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object)
 whose properties are all inactive, save for one:
+
 ```zig
 const std = @import("std");
 
@@ -39,8 +40,9 @@ are three kinds: tagged union, bare union, and extern union.
 
 ## Tagged union
 
-A **tagged unions** uses an [enum](Enum) to keep track of which of its field is active. You can 
-obtain the current tag by casting the union to its tag type:
+A **tagged unions** uses an [enum](Type-‣-Enum) to keep track of which of its field is active. You 
+can obtain the current tag by casting the union to its tag type:
+
 ```js
 import { a, Number } from './tagged-union-example-1.zig';
 
@@ -53,6 +55,7 @@ integer
 ```
 
 When you read an inactive field/property of a tagged union, you get `null`:
+
 ```js
 import { b } from './tagged-union-example-1.zig';
 
@@ -67,6 +70,7 @@ null
 This behave is different from that in Zig itself, where such access would trigger a panic when 
 runtime safety is active. This deviation was decided upon because it allows the use of JavaScript's
 [nullish coalescing operator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing):
+
 ```js
 import { c } from './tagged-union-example-1.zig';
 
@@ -77,6 +81,7 @@ console.log(c.integer ?? c.big_integer ?? c.decimal);
 ```
 
 Assignment to an active field would trigger an error:
+
 ```js
 import module from './tagged-union-example-1.zig';
 
@@ -95,6 +100,7 @@ Accessing property integer when big_integer is active
 ```
 
 In order to switch to a different field, you need to assign to the union itself:
+
 ```js
 import module from './tagged-union-example-1.zig';
 
@@ -107,8 +113,9 @@ null
 1234
 ```
 
-Like a [struct](Struct), a union provides an iterator for its properties. This iterator will always
-yield a single entry:
+Like a [struct](Type-‣-Struct), a union provides an iterator for its properties. This iterator 
+will always yield a single entry:
+
 ```js
 import { c } from './tagged-union-example-1.zig';
 
@@ -122,6 +129,7 @@ decimal => 0.12345
 
 You can also obtain the name of the active field and the value through a double destructuring 
 assignment:
+
 ```js
 import { c } from './tagged-union-example-1.zig';
 
@@ -134,6 +142,7 @@ decimal => 0.12345
 
 When using a switch statement to determine the course of action, remember that the tag you get
 from the iterator is a string and not an enum object:
+
 ```js
 import { a, b, c, d, Number } from './tagged-union-example-1.zig';
 
@@ -167,6 +176,7 @@ Do something with complex number
 ```
 
 Another way of obtaining the active tag is by casting the union into a string:
+
 ```js
 import { a, b, c, d } from './tagged-union-example-1.zig';
 
@@ -195,6 +205,7 @@ Do something with complex number
 ```
 
 You can also use the `==` operator to implicitly cast a tagged union into string:
+
 ```js
 import { a, b, c, d } from './tagged-union-example-1.zig';
 
@@ -252,6 +263,7 @@ code. In an actual program, this information would need be stored in some variab
 When optimization level is `Debug` or `ReleaseSafe`, the Zig compiler would add a hidden tag to a
 bare union to enable runtime safety checks. Zigar also uses this information to warn you when your
 code accesses invalid data:
+
 ```js
 import { b } from './tagged-union-example-2.zig';
 
@@ -268,6 +280,7 @@ Accessing property integer when big_integer is active
 ```
 
 This check is turned off when `optimize` is set to `ReleaseFast` or `ReleaseSmall`:
+
 ```js
 // using a query variable to set the optimization level ---v
 import { b } from './tagged-union-example-2.zig?optimize=ReleaseSmall';
@@ -290,6 +303,7 @@ The absence of a tag makes the iterator of a bare union practically useless, sin
 returns entries of all fields. Calls to a bare union's `valueOf` method and 
 [JSON.stringify](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify), 
 will always yield invalid data:
+
 ```js
 import { b } from './tagged-union-example-2.zig';
 
@@ -301,6 +315,7 @@ console.log(JSON.stringify(b, undefined, 4));
 ```
 
 Another major shortcoming of bare unions is that pointers within them are not accessible:
+
 ```zig
 const std = @import("std");
 
@@ -355,6 +370,7 @@ only reasonable action to take.
 ## Extern union
 
 An **extern union** is like a bare union, except there is no check even when `optimize` is `Debug`:
+
 ```zig
 const std = @import("std");
 
@@ -386,3 +402,5 @@ try {
 Note the absence of the `complex` field in the example above. We're forced to remove it because an
 extern union cannot contain a non-extern struct.
 
+---
+[Types](Types)

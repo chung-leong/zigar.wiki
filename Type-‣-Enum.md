@@ -142,3 +142,6 @@ console.log(`size = ${owner.dataView.byteLength}`);
 { pet: 'kangaroo', car: 'Toyota', computer: 'Dell' }
 size = 1
 ```
+
+---
+[Types](Types)

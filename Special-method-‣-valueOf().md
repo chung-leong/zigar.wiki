@@ -1,6 +1,7 @@
-This method creates a "JavaScript version" of a Zig data object. [Structs](Struct) become regular
-JavaScript objects. [Arrays](Array) and [vectors](Vector) become regular JavaScript arrays.
-[Enums](Enum) become strings. [Pointers](Pointer) become the `valueOf()` of their targets.
+This method creates a "JavaScript version" of a Zig data object. [Structs](Type-‣-Struct) become 
+regular JavaScript objects. [Arrays](Type-‣-Array) and [vectors](Type-‣-Vector) become regular 
+JavaScript arrays. [Enums](Type-‣-Enum) become strings. [Pointers](Type-‣-Pointer) become the 
+`valueOf()` of their targets.
 
 This function is able to handle recursive references. Example:
 

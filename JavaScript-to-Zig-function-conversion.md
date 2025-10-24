@@ -77,8 +77,8 @@ memory on the Zig side, doing so also removing the reference on the JavaScript f
 it to be garbage-collected eventually. If the function given is an ordinary Zig function (which 
 `callback` points to initially) `release()` does nothing.
 
-Taking advantage of Zigar's [auto-vification](Pointer#auto-vivification) mechanism, you generally
-don't need to explicitly create the function object:
+Taking advantage of Zigar's [auto-vification](Type-‣-Pointer#auto-vivification) mechanism, you 
+generally don't need to explicitly create the function object:
 
 ```js
 import { runCallback, setCallback } from './javascript-fn-example-2.zig';
@@ -201,8 +201,8 @@ When your app is ready to exit, you should call [zigar.thread.end()](zigar.threa
 This allows Node's event loop to terminate.
 
 Zig code can receive data from JavaScript asynchronously using
-[Promise](Promise#zig-to-javascript-function-calls) and 
-[Generator](Generator#zig-to-javascript-function-calls).
+[Promise](Interface-struct-‣-Promise#zig-to-javascript-function-calls) and 
+[Generator](Interface-struct-‣-Generator#zig-to-javascript-function-calls).
 Examples can be found in their respected pages.
 
 

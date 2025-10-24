@@ -1,5 +1,5 @@
-Define a [generator type](Generator) compatible with `function`, whose return value must
-be a iterator (or an error union of one). If the iterator's `next()` method accepts an 
+Define a [generator type](Interface-struct-‣-Generator) compatible with `function`, whose return 
+value must be a iterator (or an error union of one). If the iterator's `next()` method accepts an
 allocator, the generator will have an allocator attached. 
 
 **Example:**

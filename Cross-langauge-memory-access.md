@@ -113,9 +113,9 @@ Arnold Schwarzenegger is 37 years' old
 
 Pointers passed to a function can be assumed to be valid only during the call. Afterward, the 
 memory they referred to could be freed by JavaScript’s garbage collector. If the function 
-accepts a [Promise](Promise) or [Generator](Generator) as an argument, then the lifetime of 
-pointers is extended until the promise is resolved or the generator is stopped. Consider the 
-following:
+accepts a [Promise](Interface-struct-‣-Promise) or [Generator](Interface-struct-‣-Generator) as 
+an argument, then the lifetime of pointers is extended until the promise is resolved or the 
+generator is stopped. Consider the following:
 
 ```zig
 const std = @import("std");
@@ -458,7 +458,7 @@ DataView {
 
 Stack variables are only valid within the function that contains them. This is not a problem in
 the above example, as the JavaScript function runs within the scope of the Zig function. It becomes
-a problem when a [Promise](Promise) is used:
+a problem when a [Promise](Interface-struct-‣-Promise) is used:
 
 ```zig
 const zigar = @import("zigar");
@@ -496,7 +496,7 @@ when the caller receive a `Promise` object. On the Zig side, `call()` will exit 
 causing its `point` variable to be overwritten. When the JavaScript function looks at that 
 memory again, it'll find garbage data.
 
-The same problem affects [Generator](Generator) as well.
+The same problem affects [Generator](Interface-struct-‣-Generator) as well.
 
 ## Returning values to Zig from JavaScript
 

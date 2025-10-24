@@ -5,9 +5,9 @@ limiting operations to work threads.
 
 Objects implementing the file interface are used in the following contexts:
 
-* As an argument of a Zig function expecting a [std.fs.File]
-* As an argument of a Zig function expecting a [std.io.AnyReader](Reader-and-Writer) 
-or [std.io.AnyWriter](Reader-and-Writer)
+* As an argument of a Zig function expecting a [std.fs.File](Interface-struct-‣-File)
+* As an argument of a Zig function expecting a [std.io.AnyReader](Interface-struct-‣-Reader) 
+or [std.io.AnyWriter](Interface-struct-‣-Writer)
 * As the return value of an ['open'](Event-‣-open.md) event listener
 * As the second argument of [__zigar.redirect()]([__zigar.redirect()](__zigar.redirect(name,-stream).md))
 

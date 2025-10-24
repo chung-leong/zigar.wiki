@@ -24,3 +24,6 @@ console.log(findIndex(text, 'z'));
 6
 null
 ```
+
+---
+[Types](Types)

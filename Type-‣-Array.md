@@ -148,4 +148,4 @@ As can be seen in the above example, changing the typed array also changes the d
 object. This is by far the most efficient way of accessing the array elements.
 
 ---
-[Vector](Vector) | [Pointer](Pointer)
+[Types](Types) | [Vector](Type-‣-Vector) | [Pointer](Type-‣-Pointer)

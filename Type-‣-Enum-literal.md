@@ -1,5 +1,6 @@
-An **enum literal** is a comptime token that you would typically cast into an [enums](Enum). It can
-also be explicitly exported. It's represented as `string` in JavaScript.
+An **enum literal** is a comptime token that you would typically cast into an 
+[enums](Type-‣-Enum). It can also be explicitly exported. It's represented as `string` in 
+JavaScript.
 
 ```zig
 const Pet = enum{ dog, cat, dragon };
@@ -26,7 +27,7 @@ dragon
 
 Because enum literals are automatically converted to strings by Zigar, whereas constants of the 
 type `[]const u8` are treated as arrays, they can be useful in situations where you want to attach
-static text to a [struct](Struct).
+static text to a [struct](Type-‣-Struct).
 
 ```zig
 pub const DataSection = struct {
@@ -59,4 +60,4 @@ console.log(version);
 11.2.2
 ```
 ---
-[Comptime fields](Comptime-fields)
+[Types](Types) | [Comptime fields](Comptime-fields)

@@ -97,9 +97,9 @@ string. And since a JavaScript string not a proper pointer target, Zigar will au
 a new slice of `u8` with 11 elements and initialize it with the string. Memory will be allocated
 from the allocator received from the Zig side.
 
-Zigar's [auto-vivification](Pointer#auto-vivification) mechanism only applies to values that are
-not backed by an `ArrayBuffer`. A return value of `DataView` or `Uint8Array` would trigger
-[auto-casting](Pointer#auto-casting) instead. Consider the following:
+Zigar's [auto-vivification](Type-‣-Pointer#auto-vivification) mechanism only applies to values 
+that are not backed by an `ArrayBuffer`. A return value of `DataView` or `Uint8Array` would trigger
+[auto-casting](Type-‣-Pointer#auto-casting) instead. Consider the following:
 
 ```js
 import { call } from './allocator-example-3.zig';
@@ -255,4 +255,4 @@ for brevity sake. They are not meant to represent realistic usage scenarios. Pas
 function to the Zig side and calling it immediately is almost never useful.
 
 ---
-[Allocator (JavaScript interface)](Allocator-(JavaScript-interface))
+[Allocator (JavaScript interface)](Interface-struct-‣-Allocator-(JavaScript-interface))

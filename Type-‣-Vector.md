@@ -35,4 +35,4 @@ Zigar does not use proxy to implement the bracket operator for vectors. Each ele
 getter/setter so access is fast. Vector objects do not have `get()` and `set()`.
 
 ---
-[Array](Array)
+[Types](Types) | [Array](Type-‣-Array)

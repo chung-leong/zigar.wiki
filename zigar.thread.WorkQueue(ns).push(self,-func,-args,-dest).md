@@ -90,4 +90,4 @@ Multiple numbers:
 [WorkQueue(ns)](zigar.thread.WorkQueue(ns)) |
 [PromiseOf(function)](zigar.function.PromiseOf(function)) |
 [GeneratorOf(function)](zigar.function.GeneratorOf(function)) |
-[Iterator](Iterator)
+[Iterator](Interface-struct-‣-Iterator)

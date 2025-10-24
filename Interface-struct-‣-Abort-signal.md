@@ -1,14 +1,15 @@
 The [zigar.function.AbortSignal](zigar.function.AbortSignal) struct provides an interface to a
 JavaScript [AbortSignal object](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). 
 It gives you the ability to terminate a time-consuming asychronous task. It's always used 
-alongside a [Promise](Promise).
+alongside a [Promise](Interface-struct-‣-Promise).
 
 ## JavaScript-to-Zig function calls
 
-Like other special arguments like [Allocator](Allocator) and [Promise](Promise), Zigar will 
-provide an `AbortSignal` automatically on the JavaScript side when it's in a function's list of 
-arguments. This signal would be completely non-functional though, since you wouldn't have a mean 
-to activate it. To actually abort an async operation, you must create your own
+Like other special arguments like [Allocator](Interface-struct-‣-Allocator) and 
+[Promise](Interface-struct-‣-Promise), Zigar will provide an `AbortSignal` automatically on the 
+JavaScript side when it's in a function's list of arguments. This signal would be completely
+non-functional though, since you wouldn't have a mean to activate it. To actually abort an async 
+operation, you must create your own 
 [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) and pass its
 signal:
 

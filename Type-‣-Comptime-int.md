@@ -33,4 +33,4 @@ pub const offset: usize = 16;
 ```
 
 ---
-[Comptime float](Comptime-float)
+[Types](Types) [Comptime float](Type-‣-Comptime-float)

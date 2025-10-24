@@ -5,7 +5,7 @@ limiting operations to worker threads.
 
 Objects implementing the file interface are used in the following contexts:
 
-* As an argument of a Zig function expecting a [std.fs.Dir]
+* As an argument of a Zig function expecting a [std.fs.Dir](Interface-struct-‣-Directory)
 * As the return value of an ['open'](Event-‣-open.md) event listener
 * As the second argument of [__zigar.redirect()]([__zigar.redirect()](__zigar.redirect(name,-stream).md))
 

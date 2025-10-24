@@ -23,4 +23,4 @@ printPi();
 ```
 
 ---
-[Comptime int](Comptime-int)
+[Types](Types) | [Comptime int](Type-‣-Comptime-int)

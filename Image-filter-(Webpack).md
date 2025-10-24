@@ -755,11 +755,11 @@ process an image in parellel. Let us first look at its arguments:
 pub fn createOutputAsync(allocator: Allocator, promise: Promise, signal: AbortSignal, width: u32, height: u32, input: Input, params: Parameters) !void {
 ```
 
-[Allocator](Allocator), [Promise](Promise), and [AbortSignal](Abort-signal) are special 
-parameters that Zigar provides automatically. On the JavaScript side, the function has only four
-required arguments. It will also accept a fifth argument: `options`, which may contain an alternate
-allocator, a callback function, and an
-[abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
+[Allocator](Interface-struct-‣-Allocator), [Promise](Interface-struct-‣-Promise), and 
+[AbortSignal](Interface-struct-‣-Abort-signal) are special parameters that Zigar provides 
+automatically. On the JavaScript side, the function has only four required arguments. It will also
+accept a fifth argument: `options`, which may contain an alternate allocator, a callback function,
+and an [abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).
 
 The function starts out by allocating memory for the output struct:
 

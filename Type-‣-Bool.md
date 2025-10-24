@@ -70,3 +70,6 @@ console.log(`size = ${pref.dataView.byteLength}`);
 }
 size = 2
 ```
+
+---
+[Types](Types)

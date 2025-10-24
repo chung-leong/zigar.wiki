@@ -203,8 +203,8 @@ await startServer('0.0.0.0', 9862);
 console.log(`Server running`);
 ```
 
-Then we add a [Promise](Promise) argument. Its presence in the argument list makes the 
-function async on the JavaScript side:
+Then we add a [Promise](Interface-struct-‣-Promise) argument. Its presence in the argument list 
+makes the function async on the JavaScript side:
 
 ```zig
 pub fn startServer(host: []const u8, port: u16, promise: zigar.function.PromiseOf(main)) !void {

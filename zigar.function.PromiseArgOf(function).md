@@ -1,4 +1,4 @@
-Return the first [promise type](Promise) in the argument list of `function`. 
+Return the first [promise type](Interface-struct-‣-Promise) in the argument list of `function`. 
 
 **Example:**
 

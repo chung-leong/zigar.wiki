@@ -1,12 +1,12 @@
-Define a [generator type](Generator) that will act as an interface to a JavaScript 
-async generator object. When `yield()` is called with a value, the generate returns a 
-value on the JavaScript side. When the function is given an error instead, then the 
-generator throws.
+Define a [generator type](Interface-struct-‣-Generator) that will act as an interface to a 
+JavaScript async generator object. When `yield()` is called with a value, the generate returns a
+value on the JavaScript side. When the function is given an error instead, then the generator 
+throws.
 
 **Arguments:**
 
 * `T`: `type`  
-  Payload type. Must be an [optional](Optional) type.
+  Payload type. Must be an [optional](Type-‣-Optional) type.
 * `allocating`: `bool`
   Whether an allocator should be attached to the generator. 
 
@@ -33,4 +33,4 @@ generator throws.
 * [yield(self, value)](zigar.function.Generator(T,-allocating).yield(self,-value))
 
 ---
-[Generator](Generator)
+[Generator](Interface-struct-‣-Generator)

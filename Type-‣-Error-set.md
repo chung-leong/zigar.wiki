@@ -1,8 +1,8 @@
 **Error sets** are used by Zig functions to indicate they've failed to perform an operation for one
-reason or another. They are like [enums](Enum), unique integers with assigned meanings. In
+reason or another. They are like [enums](Type-‣-Enum), unique integers with assigned meanings. In
 JavaScript, they are represented as unique
 [Error](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error)
-objects. Typically they form part of an [error union](Error-union) returned by a function:
+objects. Typically they form part of an [error union](Type-‣-Error-union) returned by a function:
 
 ```zig
 pub const FileOpenError = error{
@@ -253,4 +253,4 @@ Just being evil
 ```
 
 ---
-[Error union](Error-union)
+[Types](Types) | [Error union](Type-‣-Error-union)

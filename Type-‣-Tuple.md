@@ -25,3 +25,6 @@ hello
 [ 123, 3.14, 'hello' ]
 [123,3.14,"hello"]
 ```
+
+---
+[Types](Types)

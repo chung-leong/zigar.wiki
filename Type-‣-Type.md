@@ -107,3 +107,6 @@ console.log(p2.Type.name, p2.valueOf());
 i32 { x: 45, y: -12, Type: {} }
 i64 { x: 45n, y: -12n, Type: {} }
 ```
+
+---
+[Types](Types)

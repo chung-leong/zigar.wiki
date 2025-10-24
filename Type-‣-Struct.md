@@ -162,7 +162,7 @@ bytes = [object [8]u8]
 ```
 
 The behavior is different when a `next` function is present. The struct itself would be treated as
-an [iterator](Iterator) in that case.
+an [iterator](Interface-struct-‣-Iterator) in that case.
 
 ## Extern struct
 
@@ -297,8 +297,8 @@ console.log(weird_struct.valueOf());
 The code above places a 128-bit integer a single bit from the beginning of the struct. No one in
 his right mind would use such an arrangement. But as you can see, Zigar is still giving you the
 expected result. The scenario that Zigar isn't capable of handling is where you place a complex
-type like [struct](Struct) or [optional](Optional) into a packed union at a non-byte-aligned
-position.
+type like [struct](Type-‣-Struct) or [optional](Type-‣-Optional) into a packed union at a 
+non-byte-aligned position.
 
 ## Packed struct with backing integer
 
@@ -371,7 +371,7 @@ console.log(anonymous.valueOf());
 ```
 
 The fields of an anonymous struct are all [comptime fields](Comptime-fields). These can hold
-comptime-only types such as [enum literal](Enum-literal) (as seen in example above).
+comptime-only types such as [enum literal](Type-‣-Enum-literal) (as seen in example above).
 
 ---
-[Tuple](Tuple)
+[Types](Types) | [Tuple](Type-‣-Tuple)

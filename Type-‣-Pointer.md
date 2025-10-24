@@ -196,7 +196,7 @@ console.log(a);
 
 Generally, you would use pointers to send data to the Zig side. You shouldn't use them to capture
 side-effects. Work done on the Zig side should be sent to JavaScript through a function's return 
-value or through a [Promise](Promise).
+value or through a [Promise](Interface-struct-‣-Promise).
 
 The following example demonstrates how to provide a structure containing pointers to a function.
 The structure in question is a simplified directory tree:
@@ -683,3 +683,6 @@ console.log(ta);
 ]
 Uint32Array(4) [ 4294967295, 4294967295, 4294967295, 4294967295 ]
 ```
+
+---
+[Types](Types)

@@ -96,7 +96,8 @@ console.log(Rectangle.size({ left: 5, right: 10, width: 30, height: 15 }));
 450
 ```
 
-[Union](Union), [Enum](Enum), and [Opaque](Opaque) can also have methods attached to them.
+[Union](Type-‣-Union), [Enum](Type-‣-Enum), and [Opaque](Type-‣-Opaque) can also have 
+methods attached to them.
 
 ## Variadic functions
 
@@ -178,6 +179,4 @@ can be used on a 32-bit platform, while 2048 bytes can be used on a 64-bit latfo
 to roughly 256 arguments. The limit does not apply to WebAssembly.
 
 ---
-[Function pointers](Function-pointers) | 
-[Async functions](Async-functions) |
-[Error union](Error-union)
+[Function pointers](Function-pointers) | [Async functions](Async-functions) | [Error union](Type-‣-Error-union)

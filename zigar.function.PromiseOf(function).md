@@ -1,4 +1,5 @@
-Define a [promise type](Promise) with the return value type of `function` as the payload. 
+Define a [promise type](Interface-struct-‣-Promise) with the return value type of `function` as the
+payload. 
 
 **Example:**
 

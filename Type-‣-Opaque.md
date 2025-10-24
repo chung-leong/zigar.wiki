@@ -80,3 +80,6 @@ bugs--ones that only pop up on rare occasions.
 
 You need to use your own allocator if you're going to keep pointers hidden behind an opaque 
 pointer. You'll also need to provide a clean-up function.
+
+---
+[Types](Types)
