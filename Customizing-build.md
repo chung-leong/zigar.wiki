@@ -1,0 +1,149 @@
+Zigar uses its built-in `build.zig` when compiling your Zig files. There are occasions when you
+might need to customize the build settings. For instance, when you're employing third-party 
+packages.
+
+Starting from version 0.14.2, you no longer need to override the whole file if you just need to
+import a package or add a C source file. You can use `build.extra.zig` instead.
+
+To create a barebone `build.extra.zig`, go to the directory where your Zig file is stored and run
+the following command:
+
+```
+npx node-zigar extra
+```
+
+Replace "node-zigar" with the actual package you're using ("bun-zigar", "rollup-plugin-zigar", 
+etc).
+
+Initially, the file will have the following content:
+
+```zig
+const std = @import("std");
+
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
+
+pub fn getCSourceFiles(b: *std.Build, args: anytype) []const []const u8 {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     module: *std.Build.Module,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
+```
+
+As their names suggest, one function is used to add import while the other is used to
+add C files. You can also make any other neccessary chances (e.g. adding a include path).
+
+The functions are inlined into `build()` in `build.zig`. This means it's perfectly legal to return
+a pointer to a local variable.
+
+## Adding a package
+
+```zig
+const std = @import("std");
+
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
+    const ziglua = b.dependency("ziglua", .{
+        .target = args.target,
+        .optimize = args.optimize,
+    }).module("ziglua");
+    return &.{
+        .{ .name = "ziglua", .module = ziglua },
+    };
+}
+```
+
+## Adding a C source file
+
+```zig
+const std = @import("std");
+
+pub fn getCSourceFiles(b: *std.Build, args: anytype) []const []const u8 {
+    args.library.addIncludePath(.{ .path = "./libx/include" });
+    return &.{
+        "./libx/src/main.c",
+    };
+}
+```
+
+You can also call 
+[addCSourceFile](https://ziglang.org/documentation/0.14.1/std/#std.Build.Step.Compile.addCSourceFile)
+directly if you need to set compiler flags:
+
+```zig
+    args.library.addCSourceFile(.{ .file = .{ .path = "./libx/src/main.c" }, .flags = &.{"-std=c89"} });
+```
+
+## Build configuration: build.cfg.zig
+
+Zigar uses a file called `build.cfg.zig` to communicate its settings to `build.zig`. You can import 
+it in `build.extra.zig` if you need them for some reason:
+
+```zig
+const cfg = @import("build.cfg.zig");
+```
+
+It has the following decls:
+
+* `eval_branch_quota`  
+  Value provided to 
+  [@setEvalBranchQuota()](https://ziglang.org/documentation/0.14.1/#setEvalBranchQuota) during 
+  export. Corresponds to the [evalBranchQuota](Option-‣-evalBranchQuota) configuration option.
+* `is_wasm`  
+  Whether the target archecture is WebAssembly. 
+* `max_memory`  
+  The maximum amount of memory that the WebAssembly VM can use. Corresponds to the 
+  [maxMemory](Option-‣-maxMemory) configuration option.
+* `module_dir`  
+  The full path to the parent directory of `module_path`.
+* `module_name`  
+  The name of the module, i.e. the name of the Zig file without the extension.
+* `module_path`  
+  The full path to the Zig file specified in the import statement (directly or indirectly through
+[modules](Options-‣-modules)).
+* `multithreaded`  
+  Whether multithreading is enabled. Corresponds to the [multithreaded](Option-‣-multithreaded)
+  configuration option.
+* `omit_functions`  
+  Whether functions are being exported. Corresponds to the [omitFunctions](Option-‣-omitFunctions)
+  configuration option. 
+* `omit_variables`  
+  Whether variables are being exported. Corresponds to the [omitVariables](Option-‣-omitVariables)
+  configuration option. 
+* `output_path`
+  The full path to the .so, .dylib, or .dll. file being generated.
+* `pdb_path`
+  The full path to the .pdb file (Windows debug information).
+* `stack_size`  
+  The size of the call stack in bytes.  Corresponds to the [stackSize](Option-‣-stackSize)
+  configuration option.  
+* `use_libc`  
+  Whether the C standard library should be linked in. Corresponds to the
+  [useLibc](Option-‣-useLibc) configuration option. Relevant only for compilation to WASM. 
+* `use_redirection`
+  Whether IO redirection is enabled.
+* `zigar_src_path`  
+  The full path to the directory holding Zigar's zig files.
+
+## Overriding builtin process
+
+If for some reason you need to extensively tinker with the build process, you can use your own
+build file. Start by getting a copy of Zigar's `build.zig`. Go to the directory where your Zig file
+is stored and run:
+
+```
+npx node-zigar custom
+```

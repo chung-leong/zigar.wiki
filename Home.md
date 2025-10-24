@@ -5,7 +5,7 @@
 * [Installation](Installation)
 * [Configuration](Configuration)
 * [Deployment](Deployment)
-* [Custom build file](Custom-build-file)
+* [Customizing build](Customizing-build)
 * [Language references](Language-references)
   * [Modules](Modules)
   * [Variables](Variables)
