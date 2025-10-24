@@ -1,0 +1,87 @@
+Zigar's virtual file system is a mechanism that redirects system calls to JavaScript handlers. Its
+main purpose is allowing you to use C libraries that uses stdio or POSIX functions for 
+input/output. While desktop applications typically save their results to files, server applications
+generally their results to remote clients over the network. Persisting data temporarily on disk is 
+inefficient and can create security issues. 
+
+When WebAssembly code runs in the web browser, it has no access to the file system at all--at
+least not without the user manually selecting a file first.
+
+## Basic operation
+
+Suppose we have a C program that saves its output to a file:
+
+```c
+#include <stdio.h>
+
+int main(int argc, char* argv[]) {
+    FILE* file = fopen(argv[1], "w");
+    if (!file) return 1;
+    fprintf(file, "Hello, %s!\n", argv[2]);
+    fclose(file);
+    return 0;
+}
+```
+
+To make its functionality available, we import the C file into Zig and write a function that calls
+`main()` with the expected arguments:
+
+```zig
+const c = @cImport({
+    @cInclude("./vfs-example-1.c");
+});
+
+pub fn create(path: [:0]const u8, name: [:0]const u8) !void {
+    var args = [_][*c]const u8{ "", path, name };
+    if (c.main(args.len + 1, @ptrCast(&args)) != 0) return error.Unexpected;
+}
+```
+
+On the JavaScript side, we capture the output by adding a listener for the ['open'](Event-‣-open)
+event using [__zigar.on()](__zigar.on(name,-cb).md):
+
+```js
+import { __zigar, create } from './vfs-example-1.zig';
+
+const array = [];
+__zigar.on('open', ({ path }) => {
+  if (path === 'vfs/file1') return array;
+});
+create('/vfs/file1', 'Ralph Wiggum');
+console.log(array);
+const blob = new Blob(array);
+console.log(await blob.text());
+```
+
+A JavaScript array is ones of the 
+[objects that Zigar can use as a file](File-interface#automatic-conversion). A virtual file 
+descriptor gets assigned to it. When `fprintf` or `fwrite` is used on a `FILE` containing this
+descriptor, the bytes are sent as a `Uint8Array` to a JavaScript handler, which append it
+to the array.
+
+In the browser, you can create a URL using
+[URL.createObjectURL()](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static)
+pointing to the blob created from the array, allowing the user to "download" the file.
+
+## More examples
+
+* [Using SQLite in a browser](SQLite-(Vite).md)
+* [Accessing a remote file through HTTP range requests](<Remote-SQLite-(Vite))
+
+## Limitations
+
+There's currently no support for memory mapped files.
+
+Some functions in the [std.fs](https://ziglang.org/documentation/0.14.1/std/#std.fs) namespace
+might not work on Linux for arm64 due to direct syscall. Zigar can only trap syscalls on x86
+(with the help of 
+[syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html)).
+
+On Windows, paths received by non-wide functions (e.g. CreateFileA) are treated as UTF-8. 
+No codepage to Unicode conversion is performed currently.
+
+Support for [_findfirst()](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/findfirst-functions?view=msvc-170)
+is minimalist. It's only capable of emulating POSIX's `readdir()`.
+
+---
+[Events](Events) | [File interface](File-interface) | [Directory interface](Directory-interface)
