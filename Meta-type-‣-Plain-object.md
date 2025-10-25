@@ -3,9 +3,9 @@ case of [struct](Type-‣-Struct) and [union](Type-‣-Union)) or array (in the 
 [array](Type-‣-Array) and [slice pointer](Type-‣-Pointer)). It's assigned using the following 
 functions:
 
-* [isDeclPlain(T, name)](isDeclPlain(T,-name))
-* [isFieldPlain(T, name)](isFieldPlain(T,-name))
-* [isArgumentPlain(T, arg_index)](isArgumentPlain(T,-arg_index))
+* [isDeclPlain(T, name)](Meta-type-‣-isDeclPlain(T,-name))
+* [isFieldPlain(T, name)](Meta-type-‣-isFieldPlain(T,-name))
+* [isArgumentPlain(T, arg_index)](Meta-type-‣-isArgumentPlain(T,-arg_index))
 
 ---
 [Meta types](Meta-types)
