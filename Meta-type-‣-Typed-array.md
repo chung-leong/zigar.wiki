@@ -1,0 +1,10 @@
+The **typed array** meta type indicates that a Zig type should become a 
+[typed array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray)
+on the JavaScript side. It's assigned using the following functions:
+
+* [isDeclTypedArray(T, name)](isDeclTypedArray(T,-name))
+* [isFieldTypedArray(T, name)](isFieldTypedArray(T,-name))
+* [isArgumentTypedArray(T, arg_index)](isArgumentTypedArray(T,-arg_index))
+
+---
+[Meta types](Meta-types)
