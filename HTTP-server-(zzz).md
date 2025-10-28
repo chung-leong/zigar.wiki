@@ -440,6 +440,22 @@ When you restart the server and go to http://localhost:9862/cat, you'll see this
 Okay, the effect is rather underwhelming. But now we have a web server that generates contents
 using two very different programming languages. That's kidna neat.
 
+## Setting meta-type
+
+One more thing we can do is to make the `url` argument passed to the callback functions a regular 
+JavaScript string: 
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isArgumentString(T: type, _: usize) bool {
+        return switch (T) {
+            ContentFn => true,
+            else => false,
+        };
+    }
+};
+```
+
 ## Configuring the app for deployment
 
 Follow the same steps as described in the 
