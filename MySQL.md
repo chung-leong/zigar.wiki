@@ -12,22 +12,15 @@ npm install node-zigar fastify @fastify/formbody
 mkdir src zig
 ```
 
-Create a customizable copy of `build.zig` by running the following command:
+Then install [MyZql](https://github.com/speed2exe/myzql). Go to the project's Github page and select 
+the tag 0.14.0. Click the "Code" button and copy the URL for the zip package. Fetch it using zig:
 
 ```sh
-cd zig
-npx node-zigar build-custom
+zig fetch https://github.com/speed2exe/myzql/archive/refs/tags/0.14.0.zip
 ```
 
-Then install [MyZql](https://github.com/speed2exe/myzql). Go to the project's Github page and get
-the the URL for the zip package. Fetch it using zig:
-
-```sh
-zig fetch https://github.com/speed2exe/myzql/archive/d6c1f3ba3fb2896c5bbfaac96750b414f780492d.zip
-```
-
-MyZql doesn't have a `build.zig.zon` currently so we can't use the `--save` option. We have to
-manually create the `build.zig.zon` for this project:
+MyZql doesn't have a `build.zig.zon` for the 0.14.0 release so we can't use the `--save` option. 
+We have to create `build.zig.zon` manually:
 
 ```zig
 .{
@@ -35,8 +28,8 @@ manually create the `build.zig.zon` for this project:
     .version = "0.0.0",
     .dependencies = .{
         .myzql = .{
-            .url = "https://github.com/speed2exe/myzql/archive/d6c1f3ba3fb2896c5bbfaac96750b414f780492d.zip",
-            .hash = "12205d9e78e4951112a13ea04ef732b4415f4a60f18f5f886eaa38d3527063e4195f",
+            .url = "https://github.com/speed2exe/myzql/archive/refs/tags/0.14.0.zip",
+            .hash = "N-V-__8AAOkFAwCuZ6d0XtibhdRX0TsmIyUyCdIT_GFSzanu",
         },
     },
     .paths = .{
@@ -44,29 +37,76 @@ manually create the `build.zig.zon` for this project:
         "build.zig.zon",
         "src",
     },
-    .fingerprint = 0xc120485323d8f57b,
+    .fingerprint = 0xc120485316194bfb,
 }
 ```
 
-Make sure the hash matches the one given by the `zig fetch` command.
+Make sure the hash matches the one given by the `zig fetch` command. You can set `fingerprint`
+to zero initially and use the suggested value from the compiler when it objects.
 
-Open `build.zig` and add myzql as a dependency:
+Create a barebone copy of `build.extra.zig` by running the following command:
 
-```zig
-    const zigar = b.createModule(.{
-        .root_source_file = .{ .cwd_relative = zig_path ++ "zigar.zig" },
-    });
-    const myzql = b.dependency("myzql", .{}).module("myzql");
+```sh
+cd zig
+npx node-zigar extra
 ```
 
-And insert it into the list of imports:
+`build.extra.zig` will look like this initially:
 
 ```zig
-    const imports = [_]std.Build.Module.Import{
-        .{ .name = "zigar", .module = zigar },
+const std = @import("std");
+
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
+
+pub fn getCSourceFiles(b: *std.Build, args: anytype) []const []const u8 {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     module: *std.Build.Module,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
+
+pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     module: *std.Build.Module,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
+```
+
+Add myzql as an import in `getImports()`:
+
+```zig
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
+    const myzql = b.dependency("myzql", .{
+        .target = args.target,
+        .optimize = args.optimize,
+    }).module("myzql");
+    return &.{
         .{ .name = "myzql", .module = myzql },
     };
+}
 ```
+
+The other two functions aren't needed and can be removed.
 
 Save the following code as `mysql.zig`:
 
@@ -85,7 +125,7 @@ const DatabaseParams = struct {
     threads: usize = 1,
 };
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
@@ -102,7 +142,7 @@ pub fn closeDatabase(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
 }
 
-const thread_ns = struct {
+const worker = struct {
     threadlocal var client: Conn = undefined;
 
     pub fn onThreadStart(params: DatabaseParams) !void {
@@ -129,7 +169,7 @@ const thread_ns = struct {
 `zigar.thread.WorkQueue` is a parameterized `struct` that contains a non-blocking queue and a
 thread pool. When we push work units onto the queue, one of its threads will pick it up and
 perform the work. The types of work that can be performed are contained in the namespace passed to
-`WorkQueue()`, `thread_ns` in this case. At the moment we only have the initialization function
+`WorkQueue()`, `worker` in this case. At the moment we only have the initialization function
 `onThreadStart()` and the clean-up function `onThreadEnd()`. As their names suggest, these are run
 in each thread when it starts and when it ends.
 
@@ -233,7 +273,7 @@ const Conn = myzql.conn.Conn;
 const PrepareResult = myzql.result.PrepareResult;
 ```
 
-Then in the `thread_ns` namespace we add the following function:
+Then in the `worker` namespace we add the following function:
 
 ```zig
     fn Prepare(comptime sql: []const u8) type {
@@ -256,10 +296,10 @@ Then we add a `threadlocal` variable for the table `person`:
     };
 ```
 
-Our plan is to keep variables related to a given table in a separate namespace for neatness
-purpose. The `PrepareResult` structs need to be `threadlocal` since they are specific to the
-connection employed by each thread. The SQL statements themselves don't need to be. That's why
-we're storing them in a comptime field.
+Our plan is to keep variables related to a given table in a separate namespace for neatness sake. 
+The `PrepareResult` structs need to be `threadlocal` since they are specific to the connection 
+employed by each thread. The SQL statements themselves don't need to be, that's why we're storing
+them in a comptime field.
 
 In case you've never use the feature before, `\\` is how we escape multi-line string literals in
 Zig. SQL statements are often best expressed in this manner.
@@ -322,7 +362,7 @@ pub const Person = struct {
 };
 ```
 
-Then in the `thread_ns` namespace, add this little function:
+Then in the `worker` namespace, add this little function:
 
 ```zig
     pub fn findPersons() !StructIterator(Person) {
@@ -369,30 +409,22 @@ const ResultSet = myzql.result.ResultSet;
 const BinaryResultRow = myzql.result.BinaryResultRow;
 ```
 
-Finally, we need a function at the top level for pushing work units onto the work queue:
+Finally, we need to make a `findPersons()` available at the top level:
 
 ```zig
-pub fn findPersons(allocator: std.mem.Allocator, generator: zigar.function.GeneratorOf(thread_ns.findPersons)) !void {
-    try work_queue.push(thread_ns.findPersons, .{allocator}, generator);
-}
+pub const findPersons = work_queue.asyncify(worker.findPersons);
 ```
 
-`WorkQueue.push()` accepts three arguments: a function in the namespace given to `WorkQueue()`, a
-tuple containing arguments for that function, and an optional destination for its return value,
-which can be either a `Promise` or a `Generator` struct. In this case, because
-`thread_ns.findPersons()` returns an iterator, a generator is expected.
+When given a function returning a iterator, [asyncify()](zigar.thread.WorkQueue(ns).asyncify(self,-func))
+yields a new function that returns an
+[AsyncGenerator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
+on the JavaScript side. It's equivalent to writing this:
 
-`Generator` contains an `anyopaque` pointer and a function pointer. It serves as an interface to
-an [AsyncGenerator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
-object on the JavaScript side. The function pointer is of the type 
-`fn (*anyopaque, error{ ... }!?T) bool`, with the second argument being the generator's "payload". 
-When null is passed, the generator shuts down. When an error is passed, that gets thrown on the 
-JavaScript side. The return value signals whether the caller expects more data. It'll be `false` if
-a `break`, `return`, or `throw` occurs within a `for await (...)` loop.
-
-`GeneratorOf()` is a convenience function that defines a `Generator` using the given function's
-return value. It automatically merges the error set of the function with the error set of the
-iterator's `next()` method.
+```zig
+pub fn findPersons(generator: zigar.function.GeneratorOf(worker.findPersons)) !void {
+    try work_queue.push(worker.findPersons, .{}, generator);
+}
+```
 
 To see the code in action, let us modify `index.js`:
 
@@ -428,7 +460,39 @@ The output should look like this:
 }
 ```
 
-Okay, as a final exercise we're going to add a function for inserting new rows. Before we start
+Okay, the code seems to be working but the objects returned by the generator aren't convenient 
+to work with. We can make our API friendlier with the help of [meta-types](Meta-types): 
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isFieldString(comptime T: type, comptime _: std.meta.FieldEnum(T)) bool {
+        return true;
+    }
+
+    pub fn isDeclPlain(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
+        return true;
+    }
+};
+```
+
+The first function makes all occurences of `[]const u8` within structs strings while the second
+function makes all functions return plain JavaScript objects. 
+
+Now we can simply do this in the loop:
+
+```js
+    for await (const person of findPersons()) {
+        console.log(person);
+    }
+```
+
+Which yields the following:
+
+```
+{ id: 1, name: 'Tony Stark', age: 53 }
+```
+
+As a final exercise we're going to add a function for inserting new rows. Before we start
 we'll very quickly fashion a basic web app with an HTML form:
 
 ```js
@@ -447,7 +511,7 @@ fastify.get('/', async (req, reply) => {
     stream.write(`<html lang="en"><head><meta charset="UTF-8" /><title>MyZql test</title></head><body>`);
     stream.write(`<form method="POST"><ul>`);
     for await (const person of findPersons()) {
-        stream.write(`<li>${person.name.string} (${person.age})</li>`);
+        stream.write(`<li>${person.name} (${person.age})</li>`);
     }
     stream.write(`<li><input name="name"> (<input name="age" size="2">) <button>Add</button></li>`)
     stream.write(`</ul></form>`);
@@ -475,7 +539,7 @@ It's as simple as can be:
 
 ![Browser](images/node-myzql-browser-1.png)
 
-Right now the app just dumps the submitted form data into the console. Let us fix that.
+At the moment the app dumps the submitted form data into the console. Let us fix that.
 
 First, we'll add the prepared statement:
 
@@ -496,15 +560,14 @@ Then the worker function:
     }
 ```
 
-And finally the work-submitting function, callable from JavaScript:
+Finally, we make the function available callable from JavaScript:
 
 ```zig
-pub fn insertPerson(person: Person, promise: zigar.function.PromiseOf(thread_ns.insertPerson)) !void {
-    try work_queue.push(thread_ns.insertPerson, .{person}, promise);
-}
+pub const insertPerson = work_queue.promsify(worker.insertPerson);
 ```
 
-Here we're using `PromiseOf()` to define a `Promise(!u32)`.
+[promsify()](zigar.thread.WorkQueue(ns).promsify(self,-func)) works the same way as `asyncify()`
+except that it always return a function that returns promises.
 
 That's it! Now is just a matter of plugging it into POST handler:
 
