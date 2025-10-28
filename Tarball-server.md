@@ -64,17 +64,17 @@ pub fn tar(
 
 pub fn main() !void {
     defer _ = gpa.detectLeaks();
-    var file = try std.fs.createFileAbsolute("/home/cleong/Desktop/test.tar.gz", .{});
+    var file = try std.fs.createFileAbsolute("/home/rwiggum/Desktop/test.tar.gz", .{});
     defer file.close();
     const writer = file.writer().any();
     try tar(writer, "node_modules", &.{
-        "/home/cleong/zigar/node-zigar/demos/node/tarball-server/node_modules",
+        "/home/rwiggum/zigar/node-zigar/demos/node/tarball-server/node_modules",
     });
 }
 ```
 
 The `tar()` function first chains together three writers: one that performs buffering, one that 
-compresses data, and one that constructs the archive. Then it add the specified files or 
+compresses data, and one that constructs the archive. Then it adds the specified files or 
 directories to the archive.
 
 We use `main()` to verify that our function is working properly. Before running it, be sure to 
@@ -89,7 +89,7 @@ const allocator = std.heap.c_allocator;
 
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
 pub fn startup(thread_count: usize) !void {
     try work_queue.init(.{
@@ -102,16 +102,9 @@ pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
 }
 
-pub fn tar(
-    writer: std.io.AnyWriter,
-    root_path: []const u8,
-    src_paths: []const []const u8,
-    promise: zigar.function.PromiseOf(thread_ns.tar),
-) !void {
-    try work_queue.push(thread_ns.tar, .{ writer, root_path, src_paths }, promise);
-}
+pub const tar = work_queue.promisify(worker.tar);
 
-const thread_ns = struct {
+const worker = struct {
     pub fn tar(
         writer: std.io.AnyWriter,
         root_path: []const u8,
