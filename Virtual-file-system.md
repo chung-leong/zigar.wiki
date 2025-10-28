@@ -63,6 +63,35 @@ In the browser, you can create a URL using
 [URL.createObjectURL()](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static)
 pointing to the blob created from the array, allowing the user to "download" the file.
 
+The above example relies C-to-Zig translation. This would often not work for more complicate code.
+To compile C code as C, use a [build.extra.zig](Customizing-build) to add the C source files:
+
+```zig
+// build.extra.zig
+const std = @import("std");
+
+const cfg = @import("build.cfg.zig");
+
+pub fn getCSourceFiles(_: *std.Build, args: anytype) []const []const u8 {
+    args.library.addCSourceFile(.{
+        .file = .{ .cwd_relative = cfg.module_dir ++ "main.c" },
+        .flags = &.{"-Dmain=c_main"},
+    });
+    return &.{};
+}
+```
+```zig
+extern fn c_main(c_int, [*][*c]const u8) c_int;
+
+pub fn create(path: [:0]const u8, name: [:0]const u8) !void {
+    var args = [_][*c]const u8{ "", path, name };
+    if (c_main(args.len + 1, @ptrCast(&args)) != 0) return error.Unexpected;
+}
+```
+
+We use a compiler flag to rename `main()` to `c_main()`, since it's illegal to call a C main 
+function.
+
 ## More examples
 
 * [Using SQLite in a browser](SQLite-(Vite).md)

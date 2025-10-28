@@ -42,10 +42,22 @@ pub fn getCSourceFiles(b: *std.Build, args: anytype) []const []const u8 {
     //     optimize: std.builtin.OptimizeMode,
     return &.{};
 }
+
+pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     module: *std.Build.Module,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
 ```
 
-As their names suggest, one function is used to add import while the other is used to
-add C files. You can also make any other neccessary chances (e.g. adding a include path).
+As their names suggest, one function is used to add import while the others are used to
+add C files and include paths respectively.
 
 The functions are inlined into `build()` in `build.zig`. This means it's perfectly legal to return
 a pointer to a local variable.
@@ -71,20 +83,31 @@ pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import 
 ```zig
 const std = @import("std");
 
-pub fn getCSourceFiles(b: *std.Build, args: anytype) []const []const u8 {
-    args.library.addIncludePath(.{ .path = "./libx/include" });
+pub fn getCSourceFiles(_: *std.Build, _: anytype) []const []const u8 {
+    args.library.addIncludePath(.{ .path =  });
     return &.{
-        "./libx/src/main.c",
+        "libx/src/main.c",
+    };
+}
+
+pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
+    return &.{
+        "libx/include",
     };
 }
 ```
+
+Paths are relative to the directory holding the root Zig file.
 
 You can also call 
 [addCSourceFile](https://ziglang.org/documentation/0.14.1/std/#std.Build.Step.Compile.addCSourceFile)
 directly if you need to set compiler flags:
 
 ```zig
-    args.library.addCSourceFile(.{ .file = .{ .path = "./libx/src/main.c" }, .flags = &.{"-std=c89"} });
+    args.library.addCSourceFile(.{ 
+      .file = .{ .cwd_relative = cfg.module_dir ++ "libx/src/main.c" }
+      .flags = &.{"-std=c89"} 
+    });
 ```
 
 ## Build configuration: build.cfg.zig
@@ -108,7 +131,7 @@ It has the following decls:
   The maximum amount of memory that the WebAssembly VM can use. Corresponds to the 
   [maxMemory](Option-‣-maxMemory) configuration option.
 * `module_dir`  
-  The full path to the parent directory of `module_path`.
+  The full path to the parent directory of `module_path` (with trailing slash).
 * `module_name`  
   The name of the module, i.e. the name of the Zig file without the extension.
 * `module_path`  
