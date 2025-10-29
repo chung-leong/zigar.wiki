@@ -412,7 +412,7 @@ pub const Output = struct {
 
 `dst.data` points to memory allocated from `allocator`. Normally, the field would be represented by
 a [Zigar object](Zig-data-structures-in-JavaScript) on the JavaScript side. In `sepia.zig` however,
-there's a metadata declaration that changes this:
+there's a [meta-type](Meta-types) declaration that changes this:
 
 ```zig
 pub const @"meta(zigar)" = struct {

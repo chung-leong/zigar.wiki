@@ -39,13 +39,19 @@ Then `index.js` in `src`:
 ```js
 require('node-zigar/cjs');
 const { hello } = require('./zig/hello.zig');
-console.log = (s) => process.stderr.write(`${s}\n`);
+__zigar.on('log', ({ source, message }) => {
+    process[source].write(message + '\n');
+    return true;
+});
 hello();
 
 nw.Window.open('./src/index.html', { width: 800, height: 600 });
 ```
 
-And `index.html`:
+NW.js doesn't display output sent to Node.js's development console. That's why we need to add a 
+listener for the ['log'](Event-‣-open) event and output the text manually.
+
+Finally, add an `index.html`:
 
 ```html
 <!DOCTYPE html>
