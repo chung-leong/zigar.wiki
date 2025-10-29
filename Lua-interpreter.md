@@ -33,18 +33,13 @@ npm install node-zigar
 After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig package that
 provides the Lua language engine. As there is currently no central repository for Zig packages,
 you'll need to obtain ziglua from the source. First, go to the
-[project's Github page](https://github.com/natecraddock/ziglua). Click on the SHA of the last
-commit:
+[project's Github page](https://github.com/natecraddock/ziglua). Select "0.4.0":
 
 ![Github - ziglua](images/github-ziglua-page-1.png)
 
-Then click the "Browse files" button:
-
-![Github - ziglua](images/github-ziglua-page-2.png)
-
 Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
 
-![Github - ziglua](images/github-ziglua-page-3.png)
+![Github - ziglua](images/github-ziglua-page-2.png)
 
 Go back to the terminal, create the sub-directory `zig`, and cd to it:
 
@@ -53,30 +48,38 @@ mkdir zig
 cd zig
 ```
 
-Create an custom `build.zig`:
+Create an empty `build.zig`:
 
 ```sh
-npx node-zigar build-custom
+touch build.zig
 ```
 
 Enter "zig fetch --save " then paste the copied URL and press ENTER:
 
-```
-zig fetch --save https://github.com/natecraddock/ziglua/archive/4322c27784c022bed67d8de24977385e432f275e.zip
+```sh
+zig fetch --save https://github.com/natecraddock/ziglua/archive/refs/tags/0.4.0.zip
 ```
 
-That'll fetch the package and create a `build.zig.zon` listing it as a dependency. Then we add the
-ziglua to the list of imports in `build.zig`:
+That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
+`build.zig` only exists to enable the `fetch --save` command. It won't be used. Import of the 
+package happens in a `build.extra.zig` file. Run the following command to create a barebone copy:
+
+```sh
+npx node-zigar extra
+```
+
+Add ziglua as a dependency and add it to the list of imports in `getImports()`:
 
 ```zig
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
     const ziglua = b.dependency("ziglua", .{
-        .target = target,
-        .optimize = optimize,
+        .target = args.target,
+        .optimize = args.optimize,
     }).module("ziglua");
-    const imports = [_]std.Build.Module.Import{
-        .{ .name = "zigar", .module = zigar },
+    return &.{
         .{ .name = "ziglua", .module = ziglua },
     };
+}
 ```
 
 In the same directory create `lua.zig`:
@@ -137,7 +140,7 @@ npm run dev
 
 A message should appear informing you that the "lua" module is being compiled. The Electron window
 will open when that is finished. Behind it, in the terminal window, "Hello world" should appear.
-That verifies that the interpreter is working.
+That tells us that the interpreter is working.
 
 ![Electron boilerplate app](images/electron-lua-boilerplate.png)
 
@@ -165,10 +168,15 @@ Finally, we need to redirect text written to stdout to the frontend. In `createW
 following line at the bottom:
 
 ```js
-  __zigar.connect({ log: line => mainWindow.webContents.send('log', line) })
+  __zigar.on('log', ({ source, messsage } => {
+    if (source === 'stdout') {
+      mainWindow.webContents.send('log', message);
+      return true;
+    }
+  }))
 ```
 
-And `__zigar` to the list of symbols obtain from the module:
+And `__zigar` to the list of symbols obtained from the module:
 
 ```
 const { __zigar, createLua, freeLua, runLuaCode } = require('../../zig/lua.zig')
