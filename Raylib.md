@@ -15,36 +15,45 @@ npm install node-zigar
 mkdir src zig
 ```
 
-We then proceed to add Raylib as a module. First we need a custom build file:
+We then proceed to add Raylib as a module. First we need an empty build file:
 
 ```sh
 cd zig
-npx node-zigar custom
+touch build.zig
 ```
 
-That creates a copy of `build.zig` in the CWD. Now we ask Zig to install Raylib from Github:
+Now we ask Zig to install the last version of Raylib on Github that's compatible with Zig 0.14.1:
 
 ```sh
-zig fetch --save https://github.com/raysan5/raylib/archive/refs/heads/master.zip
+zig fetch --save https://github.com/raysan5/raylib/archive/dfa21c2d1f83f7327a484837a9345db58aaeb110.zip
 ```
 
-Now there's also a `build.zig.zon` in the directory. Open `build.zig` and link in Raylib:
+Now there's also a `build.zig.zon` in the directory. Run the following command to create a copy of 
+`build.extra.zig`:
+
+```sh
+npx node-zigar extra
+```
+
+Open the file and add Raylib as a dependency:
 
 ```zig
+const std = @import("std");
+
+pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
     const raylib = b.dependency("raylib", .{
-        .target = target,
-        .optimize = optimize,
+        .target = args.target,
+        .optimize = args.optimize,
     });
-    lib.linkLibrary(raylib.artifact("raylib"));
+    args.library.linkLibrary(raylib.artifact("raylib"));
+    args.module.addIncludePath(raylib.path("src"));
+    return &.{};
+}
 ```
 
-And add it as an include path:
+The others functions can be removed.
 
-```zig
-    mod.addIncludePath(raylib.path("src"));
-```
-
-Then create `main.zig`:
+Next, create `main.zig`:
 
 ```zig
 const r = @cImport(@cInclude("raylib.h"));
