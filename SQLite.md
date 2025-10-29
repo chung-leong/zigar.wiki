@@ -4,6 +4,7 @@ retrieve and store data in a [SQLite database](https://www.sqlite.org/).
 ## Creating the app
 
 We'll start by creating an Electron-Vite boilerplate app:
+
 ```sh
 npm create @quick-start/electron@latest
 ```
@@ -19,6 +20,7 @@ Ok to proceed? (y)
 ```
 
 Then we add the node-zigar module:
+
 ```sh
 cd sqlite
 npm install
@@ -28,75 +30,56 @@ npm install node-zigar
 After that we install [zig-sqlite](https://github.com/vrischmann/zig-sqlite), a Zig package that
 provides a wrapper around the SQLite C API. As there is currently no central repository for Zig
 packages, you'll need to obtain zig-sqlite from the source. First, go to the
-[project's Github page](https://github.com/vrischmann/zig-sqlite). Click on the SHA of the last
-commit:
+[project's Github page](https://github.com/vrischmann/zig-sqlite). Select branch "zig-0.14.0":
 
 ![Github - zig-sqlite](images/github-zig-sqlite-page-1.png)
 
-Then click the "Browse files" button:
+Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
 
 ![Github - zig-sqlite](images/github-zig-sqlite-page-2.png)
 
-Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
-
-![Github - zig-sqlite](images/github-zig-sqlite-page-3.png)
-
 Go back to the terminal, create the sub-directory `zig`, and cd to it:
+
 ```sh
 mkdir zig
 cd zig
 ```
 
 Create an empty `build.zig`:
+
 ```sh
 touch build.zig
 ```
 
 Enter "zig fetch --save " then paste the copied URL and press ENTER:
-```
-zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/91e5fedd15c5ea3cb42ccceefb3d0f4bb9bad68f.zip
+
+```sh
+zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/refs/heads/zig-0.14.0.zip
 ```
 
-That'll fetch the package and create a `build.zig.zon` listing it as a dependency. We'll then fill
-in `build.zig`:
+That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
+`build.zig` only exists to enable the `fetch --save` command. It won't be used. The import of 
+the package happens in `build.extra.zig`. Create a bare-bone copy by running the following command:
+
+```sh
+npx node-zigar extra
+```
+
+In `getImports()`, add sqlite as a dependency and as an import:
+
 ```zig
-const std = @import("std");
-const cfg = @import("./build-cfg.zig");
-
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
-    const lib = b.addSharedLibrary(.{
-        .name = cfg.module_name,
-        .root_source_file = .{ .cwd_relative = cfg.stub_path },
-        .target = target,
-        .optimize = optimize,
-    });
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
     const sqlite = b.dependency("sqlite", .{
-        .target = target,
-        .optimize = optimize,
-    });
-    const imports = .{
-        .{ .name = "sqlite", .module = sqlite.module("sqlite") },
+        .target = args.target,
+        .optimize = args.optimize,
+    }).module("sqlite");
+    return &.{
+        .{ .name = "sqlite", .module = sqlite },
     };
-    const mod = b.createModule(.{
-        .root_source_file = .{ .cwd_relative = cfg.module_path },
-        .imports = &imports,
-    });
-    mod.addIncludePath(.{ .cwd_relative = cfg.module_dir });
-    lib.root_module.addImport("module", mod);
-    if (cfg.use_libc) {
-        lib.linkLibC();
-    }
-    const wf = switch (@hasDecl(std.Build, "addUpdateSourceFiles")) {
-        true => b.addUpdateSourceFiles(),
-        false => b.addWriteFiles(),
-    };
-    wf.addCopyFileToSource(lib.getEmittedBin(), cfg.output_path);
-    wf.step.dependOn(&lib.step);
-    b.getInstallStep().dependOn(&wf.step);
 }
 ```
+
+The other two functions can be removed.
 
 For this example we're going to use the sample database provided by
 [sqlitetutorial.net](https://www.sqlitetutorial.net/sqlite-sample-database/):
@@ -169,6 +152,7 @@ our code does is open and close the database file. Let us create a function that
 database.
 
 Our function is going to run the following query:
+
 ```sql
 SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
 FROM albums a
@@ -194,14 +178,14 @@ Then the following function:
 ```zig
 pub fn printAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !void {
     const db_ptr: *sqlite.Db = @ptrCast(db_op);
-    const query =
+    const sql =
         \\SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
         \\FROM albums a
         \\INNER JOIN artists b ON a.ArtistId = b.ArtistId
         \\WHERE a.Title LIKE '%' || ? || '%'
     ;
     // prepare sql query
-    var stmt = try db_ptr.prepare(query);
+    var stmt = try db_ptr.prepare(sql);
     defer stmt.deinit();
     const allocator = gpa.allocator();
     // create arena allocator
@@ -253,89 +237,125 @@ start electron app...
 ```
 
 So our function is working. It's not particularly useful though. Instead of dumping the database
-rows to console we want it to return them to our JavaScript code. Perhaps we can just return the
-iterator? The answer is no. While Zigar supports iterator starting from version 0.13.1, on return
-both the statement and the arena allocator would get deinit'ed, rendering the iterator invalid.
+rows to console we want it to return them to our JavaScript code. The code is actually simpler than
+before:
 
-What we need to do is create a wrapper iterator that hangs onto `stmt` and `arena` until `iterator`
-is done:
 ```zig
-fn Iterator(comptime T: type, query: []const u8) type {
-    const IteratorData = struct {
-        stmt: sqlite.StatementType(.{}, query),
-        iterator: sqlite.Iterator(T),
-        arena: std.heap.ArenaAllocator,
-    };
-    const IteratorDataOpaquePtr = *align(@alignOf(IteratorData)) opaque {};
-    return struct {
-        data_ptr: IteratorDataOpaquePtr,
-
-        fn init(db_op: SqliteOpaquePtr, params: anytype) !@This() {
-            // allocate data for fields used by iterator
-            const allocator = gpa.allocator();
-            const data_ptr = try allocator.create(IteratorData);
-            errdefer allocator.destroy(data_ptr);
-            // prepare sql query
-            const db_ptr: *sqlite.Db = @ptrCast(db_op);
-            data_ptr.stmt = try db_ptr.prepare(query);
-            errdefer data_ptr.stmt.deinit();
-            // create arena allocator
-            data_ptr.arena = std.heap.ArenaAllocator.init(allocator);
-            errdefer data_ptr.arena.deinit();
-            // create iterator
-            data_ptr.iterator = try data_ptr.stmt.iteratorAlloc(T, data_ptr.arena.allocator(), params);
-            return .{ .data_ptr = @ptrCast(data_ptr) };
-        }
-
-        fn deinit(self: *@This()) void {
-            const data_ptr: *IteratorData = @ptrCast(self.data_ptr);
-            data_ptr.stmt.deinit();
-            data_ptr.arena.deinit();
-            const allocator = gpa.allocator();
-            errdefer allocator.destroy(data_ptr);
-        }
-
-        pub fn next(self: *@This(), allocator: std.mem.Allocator) !?T {
-            errdefer self.deinit();
-            const data_ptr: *IteratorData = @ptrCast(self.data_ptr);
-            // return row if there's one, otherwise deinit the iterator
-            if (try data_ptr.iterator.nextAlloc(allocator, .{})) |row| {
-                return row;
-            } else {
-                self.deinit();
-                return null;
-            }
-        }
-    };
+pub fn findAlbums(allocator: std.mem.Allocator, db_op: SqliteOpaquePtr, search_str: []const u8) ![]Album {
+    const db_ptr: *sqlite.Db = @ptrCast(db_op);
+    const sql =
+        \\SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
+        \\FROM albums a
+        \\INNER JOIN artists b ON a.ArtistId = b.ArtistId
+        \\WHERE a.Title LIKE '%' || ? || '%'
+    ;
+    var stmt = try db_ptr.prepare(sql);
+    defer stmt.deinit();
+    return try stmt.all(Album, allocator, .{}, .{search_str});
 }
 ```
 
-Now it's just a matter of defining a specific iterator for our query and write a function that
-initiatizes and returns it:
-```zig
-const FindAlbumsIterator = Iterator(Album,
-    \\SELECT a.AlbumId, a.Title, b.ArtistId, b.Name AS Artist
-    \\FROM albums a
-    \\INNER JOIN artists b ON a.ArtistId = b.ArtistId
-    \\WHERE a.Title LIKE '%' || ? || '%'
-);
-
-pub fn findAlbums(db_op: SqliteOpaquePtr, search_str: []const u8) !FindAlbumsIterator {
-    return try FindAlbumsIterator.init(db_op, .{search_str});
-}
-```
+The allocator will be supplied by Zigar automatically. It gets its memory from the JavaScript 
+engine. We don't need to worry about freeing the rows here since they'll get garbage-collected.
 
 In `index.js` we replace the call to `printAlbums()` with the following:
+
 ```js
 for(const album of findAlbums(db, 'best')) {
   console.log(`${album.AlbumId} ${album.Title.string}`)
 }
 ```
 
-When you restart Electron, you should see the same output as before.
+When you restart Electron, you should see the same output as before. 
 
-Now let us write a second function, one that retrieves the tracks in an album. Most of the hard
-work is done already. We just need to define a struct and an iterator for the query:
+In loop above, we have to access `Title.string` to get a text string. Zigar does not automatically 
+interpret a `[]const u8` as a string because it can sometimes be something else. For our example 
+we can ignore that possibility. Using Zigar's [meta-type mechanism](Meta-types) we will specify 
+that `[]const u8` in a struct is always a string. 
+
+Add the following to the bottom of `sqlite.zig`:
+
+```zig
+pub const @"meta(zigar)" = struct {
+    pub fn isFieldString(T: type, _: std.meta.FieldEnum(T)) bool {
+        return true;
+    }
+
+    pub fn isDeclPlain(T: type, _: std.meta.DeclEnum(T)) bool {
+        return true;
+    }
+};
+```
+
+The first function turns all suitable fields into strings. The second function meanwhile makes 
+all return values regular JavaScript objects. 
+
+The output from `console.log(findAlbums(db, 'best'))` now looks like this:
+
+```
+[
+  {
+    AlbumId: 13,
+    Title: 'The Best Of Billy Cobham',
+    ArtistId: 10,
+    Artist: 'Billy Cobham'
+  },
+  {
+    AlbumId: 20,
+    Title: 'The Best Of Buddy Guy - The Millenium Collection',
+    ArtistId: 15,
+    Artist: 'Buddy Guy'
+  },
+  {
+    AlbumId: 47,
+    Title: 'The Best of Ed Motta',
+    ArtistId: 37,
+    Artist: 'Ed Motta'
+  },
+  {
+    AlbumId: 61,
+    Title: "Knocking at Your Back Door: The Best Of Deep Purple in the 80's",
+    ArtistId: 58,
+    Artist: 'Deep Purple'
+  },
+  {
+    AlbumId: 83,
+    Title: 'My Way: The Best Of Frank Sinatra [Disc 1]',
+    ArtistId: 85,
+    Artist: 'Frank Sinatra'
+  },
+  // ...
+]
+```
+
+Without the meta-type information we'd see a Zig pointer object:
+
+```
+[]Album {
+  [Symbol(memory)]: DataView {
+    byteLength: 16,
+    byteOffset: 0,
+    buffer: ArrayBuffer {
+      [Uint8Contents]: <00 43 07 00 40 13 00 00 0f 00 00 00 00 00 00 00 00 00 ca bc af 7f 00 00 ff ff ff ff ff ff ff ff a0 40 01 00 40 13 00 00 00 00 b0 bc af 7f 00 00 e0 9a 01 00 40 13 00 00 04 00 00 00 00 00 00 00>,
+      byteLength: 64
+    }
+  },
+  [Symbol(slots)]: {
+    '0': [_]Album {
+      [Symbol(memory)]: [DataView],
+      [Symbol(length)]: 15,
+      [Symbol(slots)]: [Object]
+    }
+  },
+  [Symbol(last address)]: 21165599310592n,
+  [Symbol(last length)]: 15,
+  [Symbol(max length)]: null
+}
+```
+
+Now let us write a second function, one that retrieves the tracks in an album. It's more or less
+the same as the first function:
+
 ```zig
 pub const Track = struct {
     TrackId: u32,
@@ -345,23 +365,26 @@ pub const Track = struct {
     Genre: []const u8,
 };
 
-const GetTracksIterator = Iterator(Track,
-    \\SELECT a.TrackId, a.Name, a.Milliseconds, b.GenreId, b.Name as Genre
-    \\FROM tracks a
-    \\INNER JOIN genres b ON a.GenreId = b.GenreId
-    \\WHERE a.AlbumId = ?
-    \\ORDER BY a.TrackId
-);
-
-pub fn getTracks(db_op: SqliteOpaquePtr, album_id: u32) !GetTracksIterator {
-    return try GetTracksIterator.init(db_op, .{album_id});
+pub fn getTracks(allocator: std.mem.Allocator, db_op: SqliteOpaquePtr, album_id: u32) ![]Track {
+    const db_ptr: *sqlite.Db = @ptrCast(db_op);
+    const sql =
+        \\SELECT a.TrackId, a.Name, a.Milliseconds, b.GenreId, b.Name as Genre
+        \\FROM tracks a
+        \\INNER JOIN genres b ON a.GenreId = b.GenreId
+        \\WHERE a.AlbumId = ?
+        \\ORDER BY a.TrackId
+    ;
+    var stmt = try db_ptr.prepare(sql);
+    defer stmt.deinit();
+    return try stmt.all(Track, allocator, .{}, .{album_id});
 }
 ```
 
 We replace the previous code in `index.js` with what follows:
+
 ```js
 for (const track of getTracks(db, 147)) {
-  console.log(`${track.Name.string}`)
+  console.log(track.Name)
 }
 ```
 
@@ -388,6 +411,7 @@ No Sign of Yesterday
 
 Now that we have a few backend functions, it's time to create the UI for our app. First we need to
 set up the basic plumbing. We'll move these lines of code to the top of `index.js`:
+
 ```js
 require ('node-zigar/cjs')
 const { openDb, closeDb, findAlbums, getTracks } = require('../../zig/sqlite.zig')
@@ -397,6 +421,7 @@ const db = openDb(path)
 ```
 
 The call to `closeDb()` gets moved into an event handle:
+
 ```js
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
@@ -414,54 +439,15 @@ We replace the following:
 
 with:
 ```js
-  ipcMain.handle('findAlbums', (_, searchStr) => toArray(findAlbums(db, searchStr)))
-  ipcMain.handle('getTracks', (_, albumId) => toArray(getTracks(db, albumId)))
+  ipcMain.handle('findAlbums', (_, searchStr) => findAlbums(db, searchStr))
+  ipcMain.handle('getTracks', (_, albumId) => getTracks(db, albumId))
 ```
 
-That allows the frontend to invoke our backend functions. `toArray()` is a function that takes
-an iterator and places its contents into an array:
-```js
-function toArray(iterator) {
-  return [ ...iterator ].map(r => r.valueOf())
-}
-```
-
-Here's we use [valueOf()](Special-method-‣-valueOf().md) to convert the Zig object to a plain
-object. By default, the method would prorduce some like the following since Zigar does not 
-convert `[]const u8` to string:
-
-```js
-{
-  AlbumId: 215,
-  Title: [
-     84, 104, 101,  32,  80, 111, 108,
-    105,  99, 101,  32,  71, 114, 101,
-     97, 116, 101, 115, 116,  32,  72,
-    105, 116, 115
-  ],
-  ArtistId: 141,
-  Artist: [
-    84, 104, 101,  32,
-    80, 111, 108, 105,
-    99, 101
-  ]
-}
-```
-
-We need to use the [@"meta(zigar)"](Text-string) special namespace to inform Zigar that a 
-particular should be interpreted as text. Since we don't use `[]const u8` for any other 
-purpose, our `isFieldString()`function is trivial:
-
-```zig
-pub const @"meta(zigar)" = struct {
-    pub fn isFieldString(_: type, _: []const u8) bool {
-        return true;
-    }
-};
-```
+That allows the frontend to invoke our backend functions. 
 
 So the plumbing is done and it's time to work on the React part. Open
 `src/renderer/src/App.jsx` and replace the code with the following:
+
 ```js
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 
@@ -533,6 +519,7 @@ export default App
 ```
 
 Then `src/renderer/src/assets/main.css`:
+
 ```css
 @import './base.css';
 
@@ -607,6 +594,7 @@ body {
 ```
 
 Start Electron-Vite in dev mode again:
+
 ```sh
 npm run dev
 ```
@@ -621,6 +609,7 @@ the album contains.
 Let us now implement an extra bit of functionality to our app: the ability to add an album. Since
 we've our React code in front of us already, we'll start from the front-end this time. We alter
 `App.jsx` so that it would bring up a form when a button is pressed:
+
 ```js
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 
@@ -742,6 +731,7 @@ export default App
 ```
 
 Styles for the form elements:
+
 ```css
 #form-add {
   flex: 1 1 100%;
@@ -774,6 +764,7 @@ Styles for the form elements:
 ```
 
 When the "Save" button is clicked, the following code is invoked:
+
 ```js
     try {
       await window.electron.ipcRenderer.invoke('addAlbum', { Title: title, Artist: artist })
@@ -786,17 +777,20 @@ When the "Save" button is clicked, the following code is invoked:
 ```
 
 We add the handler to `src/index.js`, which simply invokes the Zig function `addAlbum()`:
+
 ```js
   ipcMain.handle('addAlbum', (_, album) => addAlbum(db, album))
 ```
 
 We need to add this function to the import statement:
+
 ```js
 const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../zig/sqlite.zig')
 ```
 
 We then define `addAlbum()` itself in `zig/sqlite.zig`. First, we need to change `openDb()`
 so that the database is writable:
+
 ```zig
 pub fn openDb(path: [:0]const u8) !SqliteOpaquePtr {
     const allocator = gpa.allocator();
@@ -812,6 +806,7 @@ pub fn openDb(path: [:0]const u8) !SqliteOpaquePtr {
 ```
 
 We also need to change the `Album` struct so that the ids it contains are optional:
+
 ```zig
 pub const Album = struct {
     AlbumId: ?u32 = null,
@@ -822,21 +817,22 @@ pub const Album = struct {
 ```
 
 And here's the function:
+
 ```zig
 pub fn addAlbum(db_op: SqliteOpaquePtr, album: *Album) !void {
     const db_ptr: *sqlite.Db = @ptrCast(db_op);
     if (album.ArtistId == null) {
-        const find_artist = "SELECT ArtistId FROM artists WHERE Name = ?";
-        if (try db_ptr.one(u32, find_artist, .{}, .{album.Artist})) |id| {
+        const sql_find_ = "SELECT ArtistId FROM artists WHERE Name = ?";
+        if (try db_ptr.one(u32, sql_find_, .{}, .{album.Artist})) |id| {
             album.ArtistId = id;
         } else {
-            const insert_artist = "INSERT INTO artists (Name) VALUES (?)";
-            try db_ptr.exec(insert_artist, .{}, .{album.Artist});
+            const sql_insert = "INSERT INTO artists (Name) VALUES (?)";
+            try db_ptr.exec(sql_insert, .{}, .{album.Artist});
             album.ArtistId = @intCast(db_ptr.getLastInsertRowID());
         }
     }
-    const insert_album = "INSERT INTO albums (Title, ArtistId) VALUES (?, ?)";
-    try db_ptr.exec(insert_album, .{}, .{ album.Title, album.ArtistId });
+    const sql_insert_album = "INSERT INTO albums (Title, ArtistId) VALUES (?, ?)";
+    try db_ptr.exec(sql_insert_album, .{}, .{ album.Title, album.ArtistId });
     album.AlbumId = @intCast(db_ptr.getLastInsertRowID());
 }
 ```
@@ -847,6 +843,7 @@ the event the caller needs that information.
 
 Finally, we need to create a writable copy of the database. Go back to `main/index.js` and replace
 the DB opening code with following:
+
 ```js
 const path = join(app.getPath('documents'), 'chinook.db')
 if (!existsSync(path)) {
@@ -865,12 +862,14 @@ import { copyFileSync, existsSync } from 'fs';
 
 The first step is to change the require statement so that it loads a module instead of a source
 file:
+
 ```js
 const { openDb, closeDb, findAlbums, getTracks, addAlbum } = require('../../lib/sqlite.zigar')
 ```
 
 Then we add the config file `node-zigar.config.json`, which contains information regarding our
 source files and platforms we intend to support:
+
 ```json
 {
   "optimize": "ReleaseSmall",
@@ -892,11 +891,13 @@ source files and platforms we intend to support:
 ```
 
 Run the following command to generate library files for the said platforms:
+
 ```sh
 npx node-zigar build
 ```
 
 In `electron-builder.yml`, add the following rules to the `files` section:
+
 ```yaml
 files:
   #  ...
@@ -906,6 +907,7 @@ files:
 ```
 
 Then add an additional rule to the `asarUnpacked` section:
+
 ```yaml
 asarUnpack:
   #  ...
@@ -914,6 +916,7 @@ asarUnpack:
 
 And finally, because we want to create packages supporting different CPU architectures, we want
 the `arch` variable in the package name:
+
 ```yaml
 nsis:
   artifactName: ${name}-${version}-${arch}-setup.${ext}
@@ -928,12 +931,14 @@ appImage:
 ```
 
 To build for Linux, run the following commands:
+
 ```sh
 npm run build:linux --x64
 npm run build:linux --arm64
 ```
 
 For Windows:
+
 ```sh
 npm run build:win --ia32
 npm run build:win --x64
@@ -943,6 +948,7 @@ npm run build:win --arm64
 ![Example running on Windows 10](images/electron-sqlite-win10.png)
 
 And Mac OS:
+
 ```sh
 npm run build:mac --x64
 npm run build:mac --arm64
