@@ -810,7 +810,7 @@ an asset by default.
 ## Live demo
 
 You can see the web app in action
-[here](https://chung-leong.github.io/zigar/demos/vite/sqlite). The live site does employ the `.txt`
+[here](https://zigar.net/demos/rollup-plugin-zigar/sqlite/). The live site does employ the `.txt`
 trick. If you examine the network traffic, you'd see that Cloudflare's server managed to squeeze 
 the database file down to 282 KB using Brotli.
 

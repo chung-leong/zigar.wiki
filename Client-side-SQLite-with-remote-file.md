@@ -6,7 +6,7 @@ large the database can be. We are going to try to ovecome that with the help of
 ## Enabling multithreaded operation
 
 We start out by making a copy of 
-[the original example](https://chung-leong.github.io/zigar/demos/vite/sqlite). The first change we
+[the original example](../tree/main/rollup-plugin-zigar/demos/vite/sqlite). The first change we
 need to make is to move the data retrieval code to a worker thread. Because data requested by 
 SQLite will no longer be available immediately, a 
 [wait](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait) 
@@ -414,8 +414,8 @@ tolerable level is to limit the rows returned to something like 5.
 ## Live demo
 
 You can see the web app in action
-[here](https://chung-leong.github.io/zigar/demos/vite/sqlite-remote) and 
-[here](https://chung-leong.github.io/zigar/demos/vite/sqlite-northwind). For some reason 
+[here](https://zigar.net/demos/rollup-plugin-zigar/sqlite-remote/) and 
+[here](https://zigar.net/demos/rollup-plugin-zigar/sqlite-northwind/). For some reason 
 Cloudflare's servers refuse to honor range requests for files with a `.db` extension. That's why 
 the database were given a `.jpg` extension instead.
 

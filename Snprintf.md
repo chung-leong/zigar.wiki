@@ -502,7 +502,7 @@ of an expected argument:
 ## Live demo
 
 You can see the web app in action
-[here](https://chung-leong.github.io/zigar/demos/vite/snprintf/?format=Hello%20%25s%2C%20employee%20%2509d!&args=%22Bob%22%2C%2024601).
+[here](https://zigar.net/demos/rollup-plugin-zigar/vite/snprintf/?format=Hello%20%25s%2C%20employee%20%2509d!&args=%22Bob%22%2C%2024601).
 
 ## Source code
 
