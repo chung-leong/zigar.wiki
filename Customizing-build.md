@@ -56,8 +56,8 @@ pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
 }
 ```
 
-As their names suggest, one function is used to add import while the others are used to
-add C files and include paths respectively.
+As their names suggest, one function is used to add imports while the others are used to add C
+files and include paths respectively.
 
 The functions are inlined into `build()` in `build.zig`. This means it's perfectly legal to return
 a pointer to a local variable.
