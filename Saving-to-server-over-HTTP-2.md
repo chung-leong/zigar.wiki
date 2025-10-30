@@ -14,12 +14,29 @@ npm create vite@latest
 Enter `stream-upload` as name, then select `React` and `JavaScript + SWC`:
 
 ```
-Need to install the following packages:
-create-vite@5.2.2
-Ok to proceed? (y) y
-✔ Project name: … stream-upload
-✔ Select a framework: › React
-✔ Select a variant: › JavaScript + SWC
+│
+◇  Project name:
+│  stream-upload
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + SWC
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  No
+│
+◇  Scaffolding project in /home/rwiggum/stream-upload...
+│
+└  Done. Now run:
+
+  cd stream-upload
+  npm install
+  npm run dev
 ```
 
 Once the project is created, go into its directory and install the necessary files:
@@ -185,9 +202,10 @@ In your code editor, create `save.zig` in the `zig` sub-directory:
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
 pub fn startup() !void {
     try work_queue.init(.{ .allocator = std.heap.wasm_allocator });
@@ -197,14 +215,9 @@ pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
 }
 
-pub fn save(
-    writer: std.io.AnyWriter,
-    promise: zigar.function.PromiseOf(thread_ns.save),
-) !void {
-    try work_queue.push(thread_ns.save, .{writer}, promise);
-}
+pub const save = work_queue.promisify(worker.save);
 
-const thread_ns = struct {
+const worker = struct {
     pub fn save(writer: std.io.AnyWriter) !void {
         var buffer = std.io.bufferedWriter(writer);
         var buffered_writer = buffer.writer();
@@ -216,7 +229,7 @@ const thread_ns = struct {
 };
 ```
 
-`save()` in the namespace `thread_ns` is the function that does the heavy-lifting. We use 
+`save()` in the namespace `worker` is the function that does the heavy-lifting. We use 
 [std.io.bufferedWriter()](https://ziglang.org/documentation/master/std/#std.io.bufferedWriter) 
 to buffer the web stream due the substantial latency going from Zig to JavaScript. Data transfer
 would be painfully slow if only a few bytes are written at a time. Zigar runtime actively checks 

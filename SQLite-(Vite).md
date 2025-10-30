@@ -11,9 +11,6 @@ First, we'll create the project:
 npm create vite@latest
 ```
 ```
-> rollup-plugin-zigar@0.14.2-alpha.3 npx
-> create-vite
-
 │
 ◇  Project name:
 │  sqlite

@@ -14,12 +14,29 @@ npm create vite@latest
 Enter `code-viewer` as name, then select `React` and `JavaScript + SWC`:
 
 ```
-Need to install the following packages:
-create-vite@5.2.2
-Ok to proceed? (y) y
-✔ Project name: … code-viewer
-✔ Select a framework: › React
-✔ Select a variant: › JavaScript + SWC
+│
+◇  Project name:
+│  code-viewer
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + SWC
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  No
+│
+◇  Scaffolding project in /home/rwiggum/code-viewer...
+│
+└  Done. Now run:
+
+  cd code-viewer
+  npm install
+  npm run dev
 ```
 
 Once the project is created, go into its directory and install the necessary files:
@@ -334,7 +351,7 @@ import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), zigar({ topLevelAwait: false, multithreaded: true, optimize: 'ReleaseSmall' })],
+  plugins: [react(), zigar({ multithreaded: true, optimize: 'ReleaseSmall' })],
   server: {
     host: true,
     headers: {
@@ -482,7 +499,7 @@ function App() {
       const response = await fetch('https://corsproxy.io/?url=https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
       const reader = response.body.getReader()
       try {
-        for await (const file of await extract(reader)) {
+        for await (const file of extract(reader)) {
           if (unmounted) break;
           startTransition(() => {
             setTree((tree) => {
@@ -580,11 +597,6 @@ body {
   min-height: 100vh;
 }
 ```
-
-One thing worth mentioning is why an `await` has been added in front of the call to `extract()`. 
-This is necessary because we've disabled the use of top-level await for the sake of older browsers.
-As a result, it's possible for WebAssembly compilation to be unfinished by the time of the call. 
-In that case `extract()` would return a promise (instead of an async generator). 
 
 Here's how our app looks with the UI in place:
 
