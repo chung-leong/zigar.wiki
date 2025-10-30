@@ -10,12 +10,29 @@ We begin by creating the basic app skeleton:
 npm create vite@latest
 ```
 ```
-Need to install the following packages:
-create-vite@5.2.2
-Ok to proceed? (y) y
-✔ Project name: … cowsay
-✔ Select a framework: › React
-✔ Select a variant: › JavaScript + SWC
+│
+◇  Project name:
+│  cowsay
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + SWC
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  No
+│
+◇  Scaffolding project in /home/rwiggum/cowsay...
+│
+└  Done. Now run:
+
+  cd cowsay
+  npm install
+  npm run dev
 ```
 ```sh
 cd cowsay
@@ -72,7 +89,7 @@ import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), zigar({ topLevelAwait: false, useLibc: true })],
+  plugins: [react(), zigar({ useLibc: true })],
 })
 ```
 
@@ -121,7 +138,11 @@ function App() {
     setText(value);
     const args = value.split(/[ \t]+/);
     const lines = [];
-    __zigar.connect({ log: line => lines.push(line) });
+    __zigar.on('log', ({ source, message }) => {
+      if (source === 'stdout') {
+        lines.push(message);
+      }
+    });
     cowsay([ 'cowsay', ...args ]);
     setOutput(lines.join('\n'));
   }, []);
@@ -142,9 +163,10 @@ function App() {
 export default App
 ```
 
-`__zigar` contains [utility functions](Special-exports-__zigar) provided by Zigar. `connect()`
-redirects output to `stdout` and `stdin` to a different `console` object. It allows us to 
-capture the cow and place it in a `<textarea>`. 
+`__zigar` contains [utility functions](Special-exports-__zigar) provided by Zigar. `on()`
+lets you add a listener to a particular event. The 'log' event occurs when text get written to
+`stdout` or `stderr`. Whatever `cowsay()` prints get funneled into the array `lines`, which
+we then it in a `<textarea>`.
 
 We'll also need to add a couple classes to `App.css`:
 

@@ -14,12 +14,29 @@ We begin by creating the basic app skeleton:
 npm create vite@latest
 ```
 ```
-Need to install the following packages:
-create-vite@5.2.2
-Ok to proceed? (y) y
-✔ Project name: … donut
-✔ Select a framework: › React
-✔ Select a variant: › JavaScript + SWC
+│
+◇  Project name:
+│  donut
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + SWC
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  No
+│
+◇  Scaffolding project in /home/rwiggum/donut...
+│
+└  Done. Now run:
+
+  cd donut
+  npm install
+  npm run dev
 ```
 ```sh
 cd donut
@@ -58,23 +75,29 @@ The above code comes from [this blog post](https://www.a1k0n.net/2011/07/20/donu
 also provides a detailed explanation on how it works.
 
 Unlike the [Cowsay example](Cowsay), here we cannot use `@cImport()` to bring in `main()`. The
-donut code relies on implicit declarations which is no longer allowed under the C99 standard. We 
-have to add the C file in `build.zig` instead so that a compiler flag can be added. That means we 
-need to create a custom `build.zig` for our project.
+donut code relies on implicit declarations, which are no longer allowed under the C99 standard. We
+have to add the C file in `build.extra.zig` instead so that a compiler flag can be added. 
 
 While inside the `zig` sub-directory, run the following command:
 
 ```sh
-npx rollup-plugin-zigar custom
+npx rollup-plugin-zigar extra
 ```
 
-This create a copy of the build file used by Zigar. Open the file and add the following:
+Open the file and add the necessary call in `getCSourceFiles()`:
 
 ```zig
-    mod.addCSourceFile(.{
-        .file = .{ .cwd_relative = cfg.module_dir ++ std.fs.path.sep_str ++ "donut.c" },
+const std = @import("std");
+
+const cfg = @import("build.cfg.zig");
+
+pub fn getCSourceFiles(_: *std.Build, args: anytype) []const []const u8 {
+    args.module.addCSourceFile(.{
+        .file = .{ .cwd_relative = cfg.module_dir ++ "donut.c" },
         .flags = &.{"-std=c89"},
     });
+    return &.{};
+}
 ```
 
 Then create `donut.zig`:
@@ -109,7 +132,7 @@ import zigar from 'rollup-plugin-zigar';
 export default defineConfig({
   plugins: [
     react(),
-    zigar({ topLevelAwait: false, useLibc: true, multithreaded: true }),
+    zigar({ useLibc: true, multithreaded: true }),
   ],
   server: {
     headers: {
@@ -171,10 +194,9 @@ function App() {
   const [ lines, setLines ] = useState([]);
   useEffect(() => {
     const lines = [];
-    let r = 0;  
-    __zigar.connect({
-      log(s) {
-        const newLines = s.split('\n');
+    let r = 0;    __zigar.on('log', ({ source, message }) => {
+      if (source === 'stdout') {
+        const newLines = message.split('\n');
         for (let line of newLines) {
           if (line.startsWith('\x1b[2J')) {
             line = line.slice(4);
@@ -188,6 +210,7 @@ function App() {
           }
         }
         setLines([ ...lines ]);
+        return true;
       }
     });
     spawn();
@@ -205,7 +228,7 @@ export default App
 ```
 
 Because we won't receive the whole donut at once, we need to preserve lines written earlier in
-a variable. We also need to deal with the ANSI escape code.
+a variable. We also need to deal with ANSI escape codes.
 
 And we need a bit of new CSS in `App.css`:
 
