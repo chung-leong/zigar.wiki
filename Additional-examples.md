@@ -10,3 +10,5 @@
 * [Saving to server over HTTP 2](Saving-to-server-over-HTTP-2) (Vite/React)
 * [Tarball viewer](Tarball-viewer) (Vite/React)
 * [Tarball server](Tarball-server) (Node.js)
+* [Client-side SQLite](Client-side-SQLite) (Vite/React)
+* [Client-side SQLite with remote file](Client-side-SQLite-with-remote-file) (Vite/React)

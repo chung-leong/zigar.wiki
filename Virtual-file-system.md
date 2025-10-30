@@ -94,8 +94,8 @@ function.
 
 ## More examples
 
-* [Using SQLite in a browser](SQLite-(Vite).md)
-* [Accessing a remote file through HTTP range requests](<Remote-SQLite-(Vite))
+* [Using SQLite in a browser](Client-side-SQLite.md)
+* [Accessing a remote file through HTTP range requests](<Client-side-SQLite-with-remote-file)
 
 ## Limitations
 

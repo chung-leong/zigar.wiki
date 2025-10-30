@@ -826,7 +826,7 @@ if you go with the free tier offered by many vendors. There're no scaling issues
 no weak point for hackers to get through. It can be a compelling solution for something like a 
 business website, where the product catelog is small.
 
-In [a follow up exercise](Remote-SQLite-(Vite)), we're going to investigate the possibility of 
-mimicking a file using HTTP partial requests. Instead of downloading the whole file at the 
-beginning, we'd fetch portions of it as SQLite requests them. This would make it practical to 
+In [a follow up exercise](Client-side-SQLite-with-remote-file), we're going to investigate the 
+possibility of emulating a file using HTTP partial requests. Instead of downloading the whole file
+at once, we'd fetch portions of it as SQLite requests them. This would make it practical to 
 access much larger databases from the client side.
