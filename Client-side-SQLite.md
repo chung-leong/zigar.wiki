@@ -411,16 +411,16 @@ __zigar.on('open', (evt) => {
 })
 ```
 
-## Adding metadata
+## Adding meta types
 
 By default, Zig functions return Zig objects, which are `DataView`s wrapped by JavaScript classes. 
 They're somewhat cumbersome to work with on the JavaScript side. String fields are especially 
 annoying since you need to specifically access a `[]const u8`'s `string` property to avoid 
 receiving an array of bytes.
 
-Zigar provides a metadata system that lets you mark specific fields and declarations as string or
-plain. The following make all fields that can be string strings and all functions return plain 
-JavaScript objects:
+Zigar provides a [mechanism](Meta-types) that lets you mark specific fields and declarations as 
+string or plain. The following make all fields that can be string strings and all functions 
+return plain JavaScript objects:
 
 ```zig
 pub const @"meta(zigar)" = struct {
