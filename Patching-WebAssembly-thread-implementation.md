@@ -4,6 +4,25 @@ message informing you that multithread support for `WasmAllocator` is still a TO
 
 In order to use multithreading in your app, you will have to hot-patch the Zig standard library. 
 
+Zigar provides a mean to apply the patch with a single command:
+
+```sh
+npx rollup-plugin-zigar patch
+```
+
+or 
+
+```sh
+npx zigar-loader patch
+```
+
+The patch file is question is 
+[here](https://github.com/chung-leong/zigar/blob/main/zigar-compiler/wasi-thread.patch).
+
+On Windows, you should run the command inside Git Bash (which has the patch program).
+
+## Patching manually
+
 First, you need to find the standard library. It's stored in the `lib` sub-directory alongside the 
 `zig` executable. If you've installed the compiler using [zvm](Installation), you'll find it in 
 `~/.zvm/0.14.1/lib`.
