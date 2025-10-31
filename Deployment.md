@@ -1,4 +1,4 @@
-## Sider-side code 
+## Server-side code 
 
 node-zigar and bun-zigar allow you to import functions from `.zig` files:
 
