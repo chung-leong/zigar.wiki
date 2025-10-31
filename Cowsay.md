@@ -42,7 +42,7 @@ mkdir zig
 ```
 
 Next, we download the 
-[C code in question](https://github.com/0xAether/ccowsay/blob/0.14.1/cowsay.c) from 
+[C code in question](https://github.com/0xAether/ccowsay/blob/master/cowsay.c) from 
 GitHub. 
 The [project](https://github.com/0xAether/ccowsay/) was the top result when I googled "Cowsay C 
 source code". I suspect that it's someone's homework assignment. The actual cowsay program that 

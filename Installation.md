@@ -14,7 +14,7 @@ version of Zig:
 zvm install --zls 0.14.1
 ```
 
-Zigar 0.14.1 is designed to work with version 0.14.0 and 0.14.1 of the Zig compiler. It will not 
+Zigar 0.14.2 is designed to work with version 0.14.0 and 0.14.1 of the Zig compiler. It will not 
 work with master, due to the pace of breaking changes being introduced.
 
 You may also choose to [download Zig manually](https://ziglang.org/download/).
