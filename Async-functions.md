@@ -8,6 +8,11 @@ function into an async generator function on the JavaScript side. Instead of one
 values are returned asynchronously to the caller through the struct's 
 [yield()](zigar.function.Generator(T,-allocating).yield(self,-value)) method.
 
+You can easily create async functions with the help of a work queue's 
+[promisify](zigar.thread.WorkQueue(ns).promsify(self,-func)) and 
+[asyncify](zigar.thread.WorkQueue(ns).asyncify(self,-func)) methods.
+
 ---
 [zigar.function.Promise](zigar.function.Promise(T)) | 
-[zigar.function.Generator](zigar.function.Generator(T,-allocating))
+[zigar.function.Generator](zigar.function.Generator(T,-allocating)) |
+[zigar.thread.WorkQueue](zigar.thread.WorkQueue(ns))
