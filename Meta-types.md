@@ -1,8 +1,8 @@
 Certain Zig types can be represented in JavaScript in multiple ways. The best example is 
-`[]const u8`. Very often the type is used to store a text string. Sometimes though it's used to 
-store opaque binary data, in which case a 
+`[]const u8`. Very often the type is used to store a text string. At times it's used to store 
+opaque binary data, in which case a 
 [Uint8Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) 
-makes better sense. If the `u8`s are pixel values, then perhaps a 
+would make better sense. If the `u8`s are pixel values, then perhaps a 
 [Uint8ClampedArray](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray)
 is better, since that's what the browser's 
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData/ImageData) expects. Finally,
@@ -20,7 +20,7 @@ slice.valueOf() => [ 104, 101, 108, 108, 111 ]
 ```
 
 To make the transition from Zig to JS more seamless, you can tell Zigar to automatically perform
-the above operation for you, using its **meta-type** mechanism. It's based on functions declared in a 
+the above operation for you using its **meta-type** mechanism. It's based on functions declared in a 
 namespace under a special name:
 
 ```zig
@@ -65,9 +65,9 @@ console.log({ string, clampedArray, typedArray, plain });
 ```
 
 If you're unfamiliar with Zig's `@"some name"` syntax, all it does is let you use non-alphanumeric
-characters in a identifier.
+characters in an identifier.
 
-`@"meta(zigar)` must be in the root namespace. Its functions can impart on all namespaces in-use, 
+`@"meta(zigar)` must be in the root namespace. Its functions can impact on all namespaces in-use, 
 including those in `std`.
 
 During the export process, these functions are called in the same order as they're listed in the 
