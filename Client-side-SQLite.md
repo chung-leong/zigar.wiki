@@ -110,12 +110,25 @@ pub fn getCSourceFiles(b: *std.Build, args: anytype) []const []const u8 {
     //     optimize: std.builtin.OptimizeMode,
     return &.{};
 }
+
+pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
+    _ = b;
+    _ = args;
+    // args contains the following:
+    //
+    //     library: *std.Build.Step.Compile,
+    //     module: *std.Build.Module,
+    //     target: std.Build.ResolvedTarget,
+    //     optimize: std.builtin.OptimizeMode,
+    return &.{};
+}
 ```
 
-As their names suggest, `getImports` is for adding imports while `getCSourceFiles` is for adding C
-code. These two functions get inlined into Zigar's build file during the build process.
+As their names suggest, `getImports` is for adding imports while `getCSourceFiles` and 
+`getIncludePaths` are for adding C code. These functions get inlined into Zigar's build file during
+the build process.
 
-Delete the second function and add zig-sqlite into the list of imports:
+Delete the last two functions and add zig-sqlite into the list of imports:
 
 ```zig
 const std = @import("std");
@@ -389,8 +402,8 @@ We get the following output:
 }
 ```
 
-Ah ha! SQLite is using the directory as a fallback locking mechanism. Since our database "file"
-cannot be accessed concurrently, we're just going to pretend the operation succeeded:
+Ah ha! SQLite is using the directory as a locking mechanism. Since our database "file" cannot be 
+accessed concurrently, we're just going to pretend the operation succeeded:
 
 ```jsx
 __zigar.on('mkdir', () => true)
@@ -419,7 +432,7 @@ annoying since you need to specifically access a `[]const u8`'s `string` propert
 receiving an array of bytes.
 
 Zigar provides a [mechanism](Meta-types) that lets you mark specific fields and declarations as 
-string or plain. The following make all fields that can be string strings and all functions 
+string or plain. The following makes all fields that can be string strings and all functions 
 return plain JavaScript objects:
 
 ```zig
@@ -496,7 +509,7 @@ const Track = struct {
 };
 ```
 
-And a function the executes the prepared statement:
+And a function that executes the prepared statement:
 
 ```
 pub fn getTracks(allocator: std.mem.Allocator, track_id: u32) ![]Track {

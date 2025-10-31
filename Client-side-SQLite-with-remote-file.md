@@ -47,7 +47,7 @@ following command to apply
 [the patch file](https://github.com/chung-leong/zigar/blob/main/zigar-compiler/wasi-thread.patch):
 
 ```sh
-npx rollup-plugin-zigar
+npx rollup-plugin-zigar patch
 ```
 
 ## Setting up a work queue
@@ -109,7 +109,7 @@ const dataPromise = (async () => {
 })()
 ```
 
-We're switching from a `Uint8Array` to a `Blob` in order to test async file access. To order 
+We're switching from a `Uint8Array` to a `Blob` in order to test async file access. In order 
 to read some part of the blob, Zigar has to wait for the fulfillment of the promise returned by its
 [arrayBuffer()](https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer) method.
 
@@ -180,8 +180,8 @@ retrieval. That turns out to be unworkable due to a check for the
 header, which is frequently missing even when a server is capable of performing such requests.
 
 So we have to roll our solution--it's simple enough. Instead of mimicking a blob we're going to 
-create a class that implements Zigar's file interface. Create a new file `web-file.js` and paste in
-the following:
+create a class that implements Zigar's [file interface](File interface). Create a new file 
+`web-file.js` and paste in the following:
 
 ```js
 export class WebFile {
@@ -273,7 +273,7 @@ PRAGMA page_size = 65536;
 VACUUM;
 ```
 
-Afterward the change, the number of requests drop significantly:
+After the change, the number of requests drop significantly:
 
 ![Dev console - Network](images/vite-sqlite-remote-network-16k.png)
 
@@ -290,9 +290,9 @@ making a `HEAD` request initially, we're going do do a partial `GET` instead:
 ```js
   static async create(url, prefetch = 16384) {
     const resp = await fetch(url, {
-			headers: {
-				Range: `bytes=0-${prefetch - 1}`,
-			},
+      headers: {
+        Range: `bytes=0-${prefetch - 1}`,
+      },
     });
     const data = await resp.bytes();
     let size;
@@ -408,8 +408,8 @@ SCAN a USING INDEX Customers_idx_a2d7b248
 
 After adding the indices, performance seems to improve a little. The second query still takes 
 an agonizingly long time to run though. Here SQLite is aggregating thousands of rows. It simply 
-must read from nearly all parts of the file. The only way to cut execution times down to a 
-tolerable level is to limit the rows returned to something like 5.
+must read nearly all parts of the file. The only way to cut execution times down to a tolerable 
+level is to limit the rows returned to something like 5.
 
 ## Live demo
 
