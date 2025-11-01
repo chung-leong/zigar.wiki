@@ -182,6 +182,8 @@ Verify that the production build behaves the same.
 You can find the complete source code for this example
 [here](../tree/main/zigar-loader/demos/webpack/hello).
 
+You can see the code in action [here](https://zigar.net/demos/webpack/hello/).
+
 ## Conclusion
 
 You have just learned how you can easily make use of

@@ -802,6 +802,8 @@ get full performance from WASM code even during development.
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/filter).
 
+You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/filter/).
+
 ## Conclusion
 
 A major advantage of using Zig for a task like image processing is that the same code can be

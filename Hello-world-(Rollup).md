@@ -239,6 +239,8 @@ After building the library once more, you can test it using the following HTML c
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/rollup/hello).
 
+You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/hello/).
+
 ## Conclusion
 
 You have just learned how you can easily create a JavaScript library powered by

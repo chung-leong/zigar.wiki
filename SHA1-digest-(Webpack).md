@@ -219,6 +219,8 @@ runtime safety system.
 You can find the complete source code for this example
 [here](../tree/main/zigar-loader/demos/webpack/sha1).
 
+You can see the code in action [here](https://zigar.net/demos/webpack/sha1/).
+
 ## Conclusion
 
 This example is still relatively simple. All we're doing is calling a function. It accepts

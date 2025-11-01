@@ -206,6 +206,8 @@ dist/assets/index-B_2rI00R.js   269.75 kB │ gzip: 88.26 kB
 You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/sha1).
 
+You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/sha1/).
+
 ## Conclusion
 
 This example is still relatively simple. All we're doing is calling a function. It accepts
