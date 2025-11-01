@@ -282,11 +282,6 @@ You can find the complete source code for this example
 
 You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/donut/).
 
-## Source code
-
-You can find the complete source code for this example
-[here](../tree/main/rollup-plugin-zigar/demos/vite/donut).
-
 ## Conclusion
 
 Admittedly, the code employed in this example is rather friviolous. I hope you found it useful 

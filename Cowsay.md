@@ -188,6 +188,13 @@ And here's the result:
 
 ![React app](images/cowsay-devil.png)
 
+## Source code
+
+You can find the complete source code for this example
+[here](../tree/main/rollup-plugin-zigar/demos/vite/cowsay).
+
+You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/cowsay/).
+
 ## Conclusion
 
 This example is rather silly, but it does shows how easy it is to use C code in a web project. It
