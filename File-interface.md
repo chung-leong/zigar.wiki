@@ -67,7 +67,7 @@ s.close();
 
 When multiple descriptors are opened to the same object, a call to `close()` closes them all.
 
-You can also choose to close the file on the Zig side with the help of `@constCast()`.
+Of course, you can also choose to close the file on the Zig side.
 
 Example 2:
 
