@@ -6,7 +6,7 @@ The converse is not possible. JavaScript cannot directly use Zig readers.
 ## Passing reader into Zig
 
 Zig code running in the main thread cannot access JavaScript streams, since that would result in 
-a deadlock. Only code running in work threads can do so:
+a deadlock. Only code running in worker threads can do so:
 
 ```zig
 const std = @import("std");

@@ -111,7 +111,7 @@ The `isFieldXXX` and `isArgumentXXX` sets of functions operate in an analogous m
 meta-type to fields and callback arguments.
 
 ---
-[Text String](Meta-type-‣-Test-string) | 
+[Text String](Meta-type-‣-Text-string) | 
 [Clamped array](Meta-type-‣-Clamped-array) |
 [Typed array](Meta-type-‣-Typed-array) | 
 [Plain object](Meta-type-‣-Plain-object)

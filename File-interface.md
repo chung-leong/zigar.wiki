@@ -1,7 +1,7 @@
 Interface implemented by objects representing files in the 
 [virtual file system](Virtual-file-system). It contains methods for reading, writing, and 
 changing file position. Methods can be either synchronous or asynchronous, with the latter case 
-limiting operations to work threads.
+limiting operations to worker threads.
 
 Objects implementing the file interface are used in the following contexts:
 
