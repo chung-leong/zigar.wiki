@@ -65,7 +65,7 @@ an `Uint8Array` and write to an array or `Uint8Array`.
 
 Calling [std.fs.File.stat()](https://ziglang.org/documentation/0.14.1/std/#std.fs.File.stat) with
 a virtual file will crash on Linux on certain platforms due the use of 
-[direct syscalls](Virtual-file-system.md#limitations).
+[direct syscalls](Virtual-file-system#limitations).
 
 ---
 [Interface structs](Interface-structs) | [File](Interface-struct-‣-File)
