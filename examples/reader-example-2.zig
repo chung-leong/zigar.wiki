@@ -13,20 +13,17 @@ pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
 }
 
-pub fn decompress(
+pub fn print(
     reader: std.io.AnyReader,
-    writer: std.io.AnyWriter,
-    promise: zigar.function.PromiseOf(thread_ns.decompress),
+    promise: zigar.function.PromiseOf(thread_ns.print),
 ) !void {
-    try work_queue.push(thread_ns.decompress, .{ reader, writer }, promise);
+    try work_queue.push(thread_ns.print, .{reader}, promise);
 }
 
 const thread_ns = struct {
-    pub fn decompress(reader: std.io.AnyReader, writer: std.io.AnyWriter) !void {
-        var buffer = std.io.bufferedReader(reader);
-        var xz = try std.compress.xz.decompress(gpa.allocator(), buffer.reader());
-        defer xz.deinit();
+    pub fn print(reader: std.io.AnyReader) !void {
+        const stdout = std.io.getStdOut();
         var fifo: std.fifo.LinearFifo(u8, .{ .Static = 4096 }) = .init();
-        try fifo.pump(xz.reader(), writer);
+        try fifo.pump(reader, stdout);
     }
 };

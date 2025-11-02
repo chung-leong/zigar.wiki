@@ -3,10 +3,42 @@ access to data streams. Objects implementing the read portion of the
 [file interface](File-interface) can be passed to Zig functions accepting this struct as arguments.
 The converse is not possible. JavaScript cannot directly use Zig readers.
 
-## Passing reader into Zig
+## Reading from sychronous source
 
-Zig code running in the main thread cannot access JavaScript streams, since that would result in 
-a deadlock. Only code running in worker threads can do so:
+A Zig function running in the main thread can only read from a synchronous source. Data must be 
+available immediately, because the main thread runs the event loop and therefore cannot wait. A 
+JavaScript string or a 
+[Uint8Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) 
+will automatically get converted into a stream that satisfy this requirement:
+
+```zig
+const std = @import("std");
+
+pub fn print(reader: std.io.AnyReader) !void {
+    const stdout = std.io.getStdOut();
+    var fifo: std.fifo.LinearFifo(u8, .{ .Static = 4096 }) = .init();
+    try fifo.pump(reader, stdout);
+}
+```
+```js
+import { print } from './reader-example-1.zig';
+
+print('This is a test\n'.repeat(10));
+```
+```
+This is a test
+This is a test
+This is a test
+This is a test
+This is a test
+This is a test
+This is a test
+This is a test
+This is a test
+This is a test
+```
+
+## Reading from asychronous source
 
 ```zig
 const std = @import("std");
@@ -40,7 +72,7 @@ const thread_ns = struct {
 };
 ```
 ```js
-import { print, shutdown, startup } from './reader-example-1.zig';
+import { print, shutdown, startup } from './reader-example-2.zig';
 
 startup() 
 try {

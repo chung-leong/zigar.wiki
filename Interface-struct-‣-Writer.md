@@ -3,9 +3,53 @@ access to data streams. Objects implementing the write portion of the
 [file interface](File-interface) can be passed to Zig functions accepting this struct as arguments. 
 The converse is not possible. JavaScript cannot directly use Zig writers.
 
-## Using synchronous stream
+## Writing to synchronous destination
 
-## Using asychronous stream
+A Zig function running in the main thread can only write to a synchronous destination. The data 
+must be processed immediately, because the main thread runs the message loop and therefore cannot
+wait. A JavaScript array or a 
+[Uint8Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) 
+will automatically get converted into a stream that satisfy this requirement:
+
+```zig
+const std = @import("std");
+
+pub fn save(writer: std.io.AnyWriter) !void {
+    var buffer: [16]u8 = undefined;
+    for (&buffer, 0..) |*ptr, i| ptr.* = @intCast(i);
+    _ = try writer.write(&buffer);
+    _ = try writer.write(buffer[0..4]);
+}
+```
+```js
+import { save } from './writer-example-1.zig';
+
+const array = [];
+save(array);
+console.log(array);
+```
+```
+[
+  Uint8Array(16) [
+     0,  1,  2,  3,  4,  5,
+     6,  7,  8,  9, 10, 11,
+    12, 13, 14, 15
+  ],
+  Uint8Array(4) [ 0, 1, 2, 3 ]
+]
+```
+
+In a web browser, you can create a [Blob](https://developer.mozilla.org/en-US/docs/Web/API/Blob)
+from an array of `Uint8Array`. You can then create an object URL using
+[URL.createObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static), 
+with which the user can "download" the file. 
+
+## Writing to asychronous destination
+
+An async destination like a 
+[web stream](https://developer.mozilla.org/en-US/docs/Web/API/WritableStream)
+obtained from the fetch API can only be written to from a worker thread. The thread will sleep 
+until the promise returned by the write function is fulfilled:
 
 ```zig
 const std = @import("std");
@@ -39,12 +83,12 @@ const thread_ns = struct {
 };
 ```
 ```js
-import { save, shutdown, startup } from './writer-example-1.zig';
+import { save, shutdown, startup } from './writer-example-2.zig';
 
 startup() 
 try {
   const stream = new WritableStream({
-    write(buf) {
+    async write(buf) {
       console.log(buf);
     }
   });

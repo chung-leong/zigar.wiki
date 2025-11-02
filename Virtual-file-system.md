@@ -101,16 +101,17 @@ function.
 
 There's currently no support for memory mapped files.
 
-Some functions in the [std.fs](https://ziglang.org/documentation/0.14.1/std/#std.fs) namespace
-might not work on Linux for arm64 due to direct syscall. Zigar can only trap syscalls on x86
-(with the help of 
-[syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html)).
+Many functions in the [std.fs](https://ziglang.org/documentation/0.14.1/std/#std.fs) namespace
+make direct syscalls on Linux even when linking against libc. To redirect these, Zigar uses 
+[syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html).
+This feature is available starting from version 5.11 of the Linux kernel and is exclusive to x86.
 
 On Windows, paths received by non-wide functions (e.g. CreateFileA) are treated as UTF-8. 
 No codepage to Unicode conversion is performed currently.
 
-Support for [_findfirst()](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/findfirst-functions?view=msvc-170)
-is minimalist. It's only capable of emulating POSIX's `readdir()`.
+Support for  
+[_findfirst()](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/findfirst-functions?view=msvc-170)
+on Windows is minimalist. It's only capable of emulating POSIX's `readdir()`.
 
 ---
 [Events](Events) | [File interface](File-interface) | [Directory interface](Directory-interface)
