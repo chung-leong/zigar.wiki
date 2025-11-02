@@ -103,7 +103,7 @@ Baseball star with the New York Yankees
 
 **Note:**
 
-Calling [std.fs.Dir.iterate](https://ziglang.org/documentation/master/std/#std.fs.Dir.iterate)
+Calling [std.fs.Dir.iterate()](https://ziglang.org/documentation/master/std/#std.fs.Dir.iterate)
 with a virtual directory will crash on Linux on certain platforms due the use of 
 [direct syscalls](Virtual-file-system#limitations).
 
