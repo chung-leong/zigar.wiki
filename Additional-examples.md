@@ -1,14 +1,42 @@
-* [HTTP server](HTTP-server) (Node.js)
-* [Cowsay](Cowsay) (Vite/React)
-* [Lua interpreter](Lua-interpreter) (Electron)
-* [SQLite](SQLite) (Electron)
-* [Using snprintf](Snprintf) (Node.js and Vite/React)
-* [MySQL/MaraiDB](MySQL) (Node.js)
-* [HTTP server (zzz)](HTTP-server-(zzz)) (Node.js)
-* [Donut](Donut) (Vite/React)
-* [Raylib](Raylib) (Node.js and Electron/React)
-* [Saving to server over HTTP 2](Saving-to-server-over-HTTP-2) (Vite/React)
-* [Tarball viewer](Tarball-viewer) (Vite/React)
-* [Tarball server](Tarball-server) (Node.js)
-* [Client-side SQLite](Client-side-SQLite) (Vite/React)
-* [Client-side SQLite with remote file](Client-side-SQLite-with-remote-file) (Vite/React)
+* [HTTP server](HTTP-server)  
+  Creating a simple HTTP server that serves static contents.  
+  `node` `native` `multithread`
+* [Cowsay](Cowsay)  
+  Running a silly C program in the browser with the help of Zig.  
+  `vite` `wasm` `c`
+* [Lua interpreter](Lua-interpreter)
+  Creating a cross-platform Lua interpreter with the help of a third-part package.  
+  `electron` `native` `package`
+* [SQLite](SQLite) 
+  Accessing an in-process database with the help of Zig.  
+  `electron` `native` `package`
+* [Using snprintf](Snprintf)  
+  Calling a C variadic function from JavaScript--because you can.  
+  `node` `vite` `wasm` `native` `c`
+* [MySQL/MaraiDB](MySQL)  
+  Reading from and writing to a MySQL/MariaDB database.  
+  `electron` `native` `package` `multithread`
+* [HTTP server (zzz)](HTTP-server-(zzz)) (Node.js)  
+  Creating a fast web server that obtains contents from JavaScript.  
+  `node` `native` `package` `multithread` `callback`
+* [Donut](Donut)  
+  Running another silly C program in the web browser.  
+  `vite` `wasm` `c` `multithread`
+* [Raylib](Raylib)  
+  Exploring the possibility of using Electron to enhance game development.  
+  `electron` `node` `native` `package`
+* [Saving to server over HTTP 2](Saving-to-server-over-HTTP-2)  
+  Writing to a HTTP 2 server using Fetch API.  
+  `vite` `wasm` `multithread` `vfs`
+* [Tarball viewer](Tarball-viewer)  
+  Scanning a tarball a Github using Zig and Fetch API.  
+  `vite` `wasm` `multithread` `vfs`
+* [Tarball server](Tarball-server)  
+  Generating tarballs on-the-fly in threads using Zig.
+  `node` `native` `multithread` `vfs`
+* [Client-side SQLite](Client-side-SQLite)  
+  Retrieving data from a SQLite database in the browser.  
+  `vite` `wasm` `package` `multithread` `vfs`
+* [Client-side SQLite with remote file](Client-side-SQLite-with-remote-file)  
+  Using HTTP range requests to read a remote file.  
+  `vite` `wasm` `package` `multithread` `vfs`
