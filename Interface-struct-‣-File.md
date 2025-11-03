@@ -68,4 +68,4 @@ a virtual file will crash on Linux on certain platforms due the use of
 [direct syscalls](Virtual-file-system#limitations).
 
 ---
-[Interface structs](Interface-structs) | [File](Interface-struct-‣-File)
+[Interface structs](Interface-structs) | [File interface](File-interface)

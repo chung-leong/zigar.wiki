@@ -108,4 +108,4 @@ with a virtual directory will crash on Linux on certain platforms due the use of
 [direct syscalls](Virtual-file-system#limitations).
 
 ---
-[Interface structs](Interface-structs) | [Directory](Interface-struct-‣-Directory)
+[Interface structs](Interface-structs) | [Directory interface](Directory-interface)
