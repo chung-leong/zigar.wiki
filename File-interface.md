@@ -158,31 +158,57 @@ index.html:
 If the built-in support is unable to meet your needs, you can define a stream class of your own. 
 It should have the following methods:
 
-* `poll()` *(optional)*  
-  Return the number of bytes that are immediately readable/writable or a promise if no data/space 
-  is currently available.
-* `pread(len, offset)` *(optional)*  
-  Read up to `len` bytes from the stream at `offset`. The return value is expected to be a `Uint8Array`.
-* `pwrite(bytes, offset)` *(optional)* 
-  Write `bytes` to the stream at `offset`. `bytes` is always a `Uint8Array`. 
 * `read(len)`  
   Read up to `len` bytes from the stream. The return value is expected to be a `Uint8Array`. 
-* `readnb(len)` *(optional)*  
-  Perform a read operation in a non-blocking fashion.
 * `write(bytes)`  
   Write `bytes` operation to stream. `bytes` is always a `Uint8Array`.
+
+The following methods must be present for the file to be seekable:
+
+* `seek(offset, whence)`  
+  Change file position. `whence` can be 0, 1, or 2 (SET, CUR, END).
+* `tell()`  
+  Return the file position.
+
+The following methods must be present to enable non-blocking mode:
+
+* `poll()`  
+  Return the number of bytes that are immediately readable/writable or a promise if no data/space 
+  is currently available.
+* `readnb(len)`  
+  Perform a read operation in a non-blocking fashion.
 * `writenb(bytes)`  
   Perform a write in a non-blocking fashion.
-* `seek(offset, whence)` *(optional)*  
-  Change file position. `whence` can be 0, 1, or 2 (SET, CUR, END). If this function is absent, 
-  the stream is not seekable .
-* `tell()` *(optional)*  
-  Return the file position.
+
+The following methods are needed for positional read/write:
+
+* `pread(len, offset)`  
+  Read up to `len` bytes from the stream at `offset`. The return value is expected to be a `Uint8Array`.
+* `pwrite(bytes, offset)`  
+  Write `bytes` to the stream at `offset`. `bytes` is always a `Uint8Array`. 
+
+This method is needed if `fallocate()` is used:
+
+* `allocate(offset, len)`  
+  Allocate additional space for the file.
+
+The following methods are optional:
+
+* `advise(offset, len, advice)`  
+  Receive advice on how the file will be used. `advice` can be 'normal', 'sequential', 'random', 'willNeed', 'dontNeed', and 'noReuse'.
+* `datasync()`  
+  Perform a data sync operation on the file.
+* `getlock(lock)`  
+  Return lock that would conflict with the one given. `lock` contains `{ type, whence, start, length, pid }`. 
+* `setlock(lock, wait)`  
+  Create a lock on a particular region of the file. `lock` contains `{ type, whence, start, length, pid }`, while `wait` is the number of nanoseconds to wait until the attempt at locking is abandoned. 
+* `sync()`  
+  Perform a sync operation on the file.
+
+When an optional method is undefined, the caller would be informed that the operation succeeded.
 
 All methods except `readnb()` and `writenb()` can be `async`. These two should throw the following
 error when no data/space is available.
-
-The write methods can be omitted when the stream is read-only and vice-versa.
 
 ```js
 class WouldBlock extends Error {
@@ -193,6 +219,8 @@ class WouldBlock extends Error {
   }
 }
 ```
+
+Write methods can be omitted when the stream is read-only and vice-versa.
 
 ## Properties
 
