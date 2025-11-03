@@ -15,9 +15,10 @@ shutdown, [zigar.thread.end()](zigar.thread.end()) is called when the last threa
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
 const allocator = gpa.allocator();
 
@@ -32,15 +33,10 @@ pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
 }
 
-pub fn hello(name: []const u8, promise: zigar.function.PromiseOf(ns.hello)) !void {
-    try work_queue.push(ns.hello, .{name}, promise);
-}
+pub const hello = work_queue.promisify(worker.hello);
+pub const world = work_queue.promisify(worker.world);
 
-pub fn world(promise: zigar.function.PromiseOf(ns.world)) !void {
-    try work_queue.push(ns.world, .{}, promise);
-}
-
-const ns = struct {
+const worker = struct {
     pub fn hello(name: []const u8) void {
         std.debug.print("Hello, {s}!\n", .{name});
     }
@@ -77,9 +73,11 @@ The world is yours!
 **Functions:**
 
 * [Asyncified(T)](zigar.thread.WorkQueue(ns).Asyncified(T))
+* [asyncify(self, func)](zigar.thread.WorkQueue(ns).asyncify(self,-func))
 * [clear(self)](zigar.thread.WorkQueue(ns).clear(self))
 * [deinitAsync(self, promise)](zigar.thread.WorkQueue(ns).deinitAsync(self,-promise))
 * [init(self, options)](zigar.thread.WorkQueue(ns).init(self,-options))
+* [promsify(self, func)](zigar.thread.WorkQueue(ns).promsify(self,-func))
 * [push(self, func, args, dest)](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest))
 * [wait(self)](zigar.thread.WorkQueue(ns).wait(self))
 * [waitAsync(self, promise)](zigar.thread.WorkQueue(ns).waitAsync(self,-promise))

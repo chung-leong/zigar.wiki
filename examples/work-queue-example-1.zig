@@ -1,7 +1,8 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
 const allocator = gpa.allocator();
 
@@ -16,15 +17,10 @@ pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
 }
 
-pub fn hello(name: []const u8, promise: zigar.function.PromiseOf(ns.hello)) !void {
-    try work_queue.push(ns.hello, .{name}, promise);
-}
+pub const hello = work_queue.promisify(worker.hello);
+pub const world = work_queue.promisify(worker.world);
 
-pub fn world(promise: zigar.function.PromiseOf(ns.world)) !void {
-    try work_queue.push(ns.world, .{}, promise);
-}
-
-const ns = struct {
+const worker = struct {
     pub fn hello(name: []const u8) void {
         std.debug.print("Hello, {s}!\n", .{name});
     }
