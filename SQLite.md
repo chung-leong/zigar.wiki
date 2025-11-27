@@ -30,11 +30,11 @@ npm install node-zigar
 After that we install [zig-sqlite](https://github.com/vrischmann/zig-sqlite), a Zig package that
 provides a wrapper around the SQLite C API. As there is currently no central repository for Zig
 packages, you'll need to obtain zig-sqlite from the source. First, go to the
-[project's Github page](https://github.com/vrischmann/zig-sqlite). Select branch "zig-0.14.0":
+[project's Github page](https://github.com/vrischmann/zig-sqlite). As of writing there's an 
+unresolved issue in the "zig-0.15.1" branch, so we have to use "master" instead. Try that branch
+if "master" does not work.
 
-![Github - zig-sqlite](images/github-zig-sqlite-page-1.png)
-
-Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
+Click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
 
 ![Github - zig-sqlite](images/github-zig-sqlite-page-2.png)
 
@@ -54,7 +54,7 @@ touch build.zig
 Enter "zig fetch --save " then paste the copied URL and press ENTER:
 
 ```sh
-zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/refs/heads/zig-0.14.0.zip
+zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/refs/heads/master.zip
 ```
 
 That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
