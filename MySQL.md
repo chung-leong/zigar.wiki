@@ -12,39 +12,31 @@ npm install node-zigar fastify @fastify/formbody
 mkdir src zig
 ```
 
-Then install [MyZql](https://github.com/speed2exe/myzql). Go to the project's Github page and select 
-the tag 0.14.0. Click the "Code" button and copy the URL for the zip package. Fetch it using zig:
+We then proceed to install [MyZql](https://github.com/speed2exe/myzql). Go into the `zig` 
+sub-directory and create an empty `build.zig`:
 
 ```sh
-zig fetch https://github.com/speed2exe/myzql/archive/refs/tags/0.14.0.zip
+cd zig
+touch build.zig
 ```
 
-MyZql doesn't have a `build.zig.zon` for the 0.14.0 release so we can't use the `--save` option. 
-We have to create `build.zig.zon` manually:
+Then go to the project's Github page and select the tag 0.15.1 :
 
-```zig
-.{
-    .name = .mysql_demo,
-    .version = "0.0.0",
-    .dependencies = .{
-        .myzql = .{
-            .url = "https://github.com/speed2exe/myzql/archive/refs/tags/0.14.0.zip",
-            .hash = "N-V-__8AAOkFAwCuZ6d0XtibhdRX0TsmIyUyCdIT_GFSzanu",
-        },
-    },
-    .paths = .{
-        "build.zig",
-        "build.zig.zon",
-        "src",
-    },
-    .fingerprint = 0xc120485316194bfb,
-}
+![Github - myzql](images/github-myzql-page-1.png)
+
+Click the "Code" button and copy the URL for the zip package:
+
+![Github - myzql](images/github-myzql-page-2.png)
+
+Fetch it using zig:
+
+```sh
+zig fetch --save https://github.com/speed2exe/myzql/archive/refs/tags/0.15.1.zip
 ```
 
-Make sure the hash matches the one given by the `zig fetch` command. You can set `fingerprint`
-to zero initially and use the suggested value from the compiler when it objects.
-
-Create a barebone copy of `build.extra.zig` by running the following command:
+That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
+`build.zig` only exists to enable the `fetch --save` command. It won't be used. The import of 
+the package happens in `build.extra.zig`. Create a bare-bone copy by running the following command:
 
 ```sh
 cd zig
@@ -156,12 +148,12 @@ const worker = struct {
                 .address = address,
             },
         );
-        errdefer client.deinit();
+        errdefer client.deinit(allocator);
         try client.ping();
     }
 
     pub fn onThreadEnd() void {
-        client.deinit();
+        client.deinit(allocator);
     }
 };
 ```
@@ -379,7 +371,7 @@ It simply initializes the `StructIterator` struct, which performs the actual wor
 
             pub fn init(prep_res: PrepareResult, params: anytype) !@This() {
                 const stmt = try prep_res.expect(.stmt);
-                const query_res = try client.executeRows(&stmt, params);
+                const query_res = try client.executeRows(allocator, &stmt, params);
                 const rows = try query_res.expect(.rows);
                 return .{ .rows = rows };
             }
