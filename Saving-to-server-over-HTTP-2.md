@@ -123,23 +123,19 @@ import { useActionState } from 'react'
 import './App.css'
 
 async function sendData() {
-  try {
-    const url = 'https://localhost:8080/uploads/test1.txt';
-    const transform = new TransformStream(undefined, { highWaterMark: 1024 * 16 });
-    const writer = transform.writable.getWriter();
-    const encoder = new TextEncoder();
-    const buffer = encoder.encode('Hello world!\n');
-    await writer.write(buffer);
-    await writer.close();
-    const response = await fetch(url, {
-      method: 'PUT',
-      body: transform.readable,
-      duplex: 'half',
-    });
-    return await response.text()
-  } catch (err) {
-    return err.message;
-  }
+  const url = 'https://localhost:8080/uploads/test1.txt';
+  const transform = new TransformStream(undefined, { highWaterMark: 1024 * 16 });
+  const writer = transform.writable.getWriter();
+  const encoder = new TextEncoder();
+  const buffer = encoder.encode('Hello world!\n');
+  await writer.write(buffer);
+  await writer.close();
+  const response = await fetch(url, {
+    method: 'PUT',
+    body: transform.readable,
+    duplex: 'half',
+  });
+  return await response.text()
 }
 
 function App() {
@@ -207,43 +203,33 @@ const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
-pub fn startup() !void {
-    try work_queue.init(.{ .allocator = std.heap.wasm_allocator });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
-
 pub const save = work_queue.promisify(worker.save);
 
 const worker = struct {
-    pub fn save(writer: std.io.AnyWriter) !void {
-        var buffer = std.io.bufferedWriter(writer);
-        var buffered_writer = buffer.writer();
+    pub fn save(file: std.fs.File) !void {
+        var buffer: [4096]u8 = undefined;
+        var writer = file.writer(&buffer);
+        const interface = &writer.interface;
         for (0..100000) |i| {
-            try buffered_writer.print("Hello world {d}\n", .{i});
+            try interface.print("Hello world {d}\n", .{i});
         }
-        try buffer.flush();
+        try interface.flush();
     }
 };
 ```
 
-`save()` in the namespace `worker` is the function that does the heavy-lifting. We use 
-[std.io.bufferedWriter()](https://ziglang.org/documentation/master/std/#std.io.bufferedWriter) 
-to buffer the web stream due the substantial latency going from Zig to JavaScript. Data transfer
-would be painfully slow if only a few bytes are written at a time. Zigar runtime actively checks 
-for this condition. It'll throw an error if it receives on average less than 8 bytes per call
-after a hundred calls. 
+`save()` in the namespace `worker` is the function that does the heavy-lifting. It accepts a 
+[std.fs.File](https://ziglang.org/documentation/0.15.2/std/#std.fs.File) as an argument. Through
+Zigar's [Virtual-file-system](virtual-file-system), it can use a variety of JavaScript objects as
+input.
 
 We then import the Zig functions into `App.jsx` and modify `sendData()`:
 
 ```js
-import { startup, shutdown, save } from '../zig/save.zig';
+import { save } from '../zig/save.zig';
 
 async function sendData() {
   try {
-    startup();
     const url = 'https://localhost:8080/uploads/test2.txt';
     const transform = new TransformStream(undefined, { highWaterMark: 1024 * 16 });
     const writer = transform.writable.getWriter();
@@ -256,8 +242,6 @@ async function sendData() {
     return await response.text()
   } catch (err) {
     return err.message;
-  } finally {
-    await shutdown();
   }
 }
 ```
