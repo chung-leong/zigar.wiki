@@ -2,6 +2,7 @@ In this example we're going to build a simple multi-threaded HTTP server that ru
 The code makes use of the Zig 0.12.0 API. You'll need that version's compiler.
 
 Per usual, we begin by creating basic app skeleton:
+
 ```sh
 mkdir http
 cd http
@@ -11,6 +12,7 @@ mkdir src zig
 ```
 
 We save the following code to the `zig` sub-directory as `server.zig`:
+
 ```zig
 const std = @import("std");
 
@@ -45,6 +47,7 @@ startServer('127.0.0.1', 8080);
 ```
 
 Before we can run the app, we need to enable ESM and the node-zigar loader in `package.json`:
+
 ```json
   "type": "module",
   "scripts": {
@@ -53,6 +56,7 @@ Before we can run the app, we need to enable ESM and the node-zigar loader in `p
 ```
 
 Now we're ready:
+
 ```sh
 npm run start
 ```
@@ -67,6 +71,7 @@ that's not how a real server behaves. Our next step is to expand on this rudimen
 to run it in a loop in an independent thread.
 
 We're going to create a struct called `ServerThread`. It has the following fields:
+
 ```zig
 const std = @import("std");
 
@@ -85,6 +90,7 @@ const ServerThread = struct {
 server. `last_error` is as the name implies--the last error seen by the thread.
 
 The init function for `ServerThread` is entirely mundane:
+
 ```zig
     pub fn init(address: std.net.Address, listen_options: std.net.Address.ListenOptions) @This() {
         return .{
@@ -95,6 +101,7 @@ The init function for `ServerThread` is entirely mundane:
 ```
 
 `spawn()` creates the actual thread:
+
 ```zig
     pub fn spawn(self: *@This()) !void {
         var futex_val = std.atomic.Value(u32).init(0);
@@ -112,6 +119,7 @@ wait for thread to either start listening or fail.
 
 The `run` function, which runs in the newly created thread, receives the pointer to `futex_val` and
 uses it to tell the main thread whether it has begun listening for requests or not:
+
 ```zig
     fn run(self: *@This(), futex_ptr: *std.atomic.Value(u32)) void {
         var listen_result = self.address.listen(self.listen_options);
@@ -139,6 +147,7 @@ uses it to tell the main thread whether it has begun listening for requests or n
 
 `stop()` shuts down any active connection as well as the listening server socket so that the thread
 would stop waiting and exit from any loop it's in:
+
 ```zig
     pub fn stop(self: *@This()) void {
         if (self.connection) |c| {
@@ -151,6 +160,7 @@ would stop waiting and exit from any loop it's in:
 ```
 
 `join()` is used during server shutdown, so that main thread can safely free allocated memory:
+
 ```zig
     pub fn join(self: *@This()) void {
         if (self.thread) |thread| {
@@ -160,10 +170,13 @@ would stop waiting and exit from any loop it's in:
 ```
 
 `handleConnection()` handles a client connection:
+
 ```zig
     fn handleConnection(self: *@This(), connection: *std.net.Server.Connection) void {
-        var read_buffer: [4096]u8 = undefined;
-        var http = std.http.Server.init(connection.*, &read_buffer);
+        var reader = connection.stream.reader(&read_buffer);
+        var write_buffer: [4096]u8 = undefined;
+        var writer = connection.stream.writer(&write_buffer);
+        var http = std.http.Server.init(reader.interface(), &writer.interface);
         self.connection = connection;
         while (true) {
             var request = http.receiveHead() catch {
@@ -178,6 +191,7 @@ would stop waiting and exit from any loop it's in:
 ```
 
 While `handleRequest()` handles individual requests:
+
 ```zig
     fn handleRequest(_: *@This(), request: *std.http.Server.Request) !void {
         try request.respond("Hello world", .{});
@@ -187,12 +201,14 @@ While `handleRequest()` handles individual requests:
 
 As we don't want the JavaScript side to know anything about how the serrver is implemented, we'll
 define an opaque type as well as a pointer to it:
+
 ```zig
 const ServerOpaque = opaque {};
 const ServerOpaquePointer = *align(@alignOf(ServerThread)) ServerOpaque;
 ```
 
 Placing server options inside a struct make sense too, since their number is bound to grow:
+
 ```zig
 const ServerOptions = struct {
     ip: []const u8,
@@ -201,6 +217,7 @@ const ServerOptions = struct {
 ```
 
 `startServer()` now looks like this:
+
 ```
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
 
@@ -220,6 +237,7 @@ to stay in the same place and not get moved around by JavaScript's garbage colle
 
 We're also going to add `stopServer()`, which tells the server thread to shut down and then
 deallocate memory allocated for it:
+
 ```zig
 pub fn stopServer(opaque_ptr: ServerOpaquePointer) void {
     const thread: *ServerThread = @ptrCast(opaque_ptr);
@@ -232,6 +250,7 @@ pub fn stopServer(opaque_ptr: ServerOpaquePointer) void {
 Since `startServer()` will no longer block when we call it, we need to modify our JavaScript code
 to keep Node from exiting. For this purpose we'll use
 [readline](https://nodejs.org/api/readline.html):
+
 ```js
 import readline from 'readline/promises';
 import { startServer, stopServer } from '../zig/server.zig';
@@ -255,6 +274,7 @@ terminal:
 ![Terminal window](images/node-http-console-1.png)
 
 Now that we have our server thread working, we can make our server create a number of them:
+
 ```zig
 const Server = struct {
     threads: []ServerThread,
@@ -296,6 +316,7 @@ const Server = struct {
 
 We change the opaque pointer so it points to a `Server` struct instead. We also add `thread_count`
 to the `ServerOptions` struct:
+
 ```zig
 const ServerOpaquePointer = *align(@alignOf(Server)) ServerOpaque;
 const ServerOptions = struct {
@@ -306,6 +327,7 @@ const ServerOptions = struct {
 ```
 
 `startServer()` and `stopServer()` now look like this:
+
 ```zig
 pub fn startServer(options: ServerOptions) !ServerOpaquePointer {
     const allocator = gpa.allocator();
@@ -327,6 +349,7 @@ pub fn stopServer(opaque_ptr: ServerOpaquePointer) void {
 ```
 
 In `index.js`, we set the thread count to 8:
+
 ```js
 const server = startServer({ ip: '127.0.0.1', port: 8080, thread_count: 8 });
 ```
@@ -334,6 +357,7 @@ const server = startServer({ ip: '127.0.0.1', port: 8080, thread_count: 8 });
 That's it! Now we have a multi-threaded HTTP server. It's admittedly totally useless. We'll make
 our example a little more realistic by fetching different text from a hash table. Here's the struct
 that will be shared among all threads:
+
 ```zig
 const ServerStorage = struct {
     const AtomicU32 = std.atomic.Value(u32);
@@ -425,6 +449,7 @@ const Server = struct {
 ```
 
 Adding it to `ServerThread`:
+
 ```zig
 const ServerThread = struct {
     address: std.net.Address,
@@ -451,6 +476,7 @@ const ServerThread = struct {
 
 We use the opportunity to add `request_count` as well. We increment the field
 in `handleRequest()`, which now obtains contents from `ServerStorage`:
+
 ```zig
     fn handleRequest(self: *@This(), request: *std.http.Server.Request) !void {
         self.request_count += 1;
@@ -463,6 +489,7 @@ in `handleRequest()`, which now obtains contents from `ServerStorage`:
 ```
 
 Then we add a function that we can call from JavaScript:
+
 ```zig
 pub fn storeText(opaque_ptr: ServerOpaquePointer, uri: []const u8, text: []const u8) !void {
     const server: *Server = @ptrCast(opaque_ptr);
@@ -471,6 +498,7 @@ pub fn storeText(opaque_ptr: ServerOpaquePointer, uri: []const u8, text: []const
 ```
 
 And another one for obtain stats about the server:
+
 ```zig
 pub fn getServerStats(allocator: std.mem.Allocator, opaque_ptr: ServerOpaquePointer) !ServerStats {
     const server: *Server = @ptrCast(opaque_ptr);
@@ -479,6 +507,7 @@ pub fn getServerStats(allocator: std.mem.Allocator, opaque_ptr: ServerOpaquePoin
 ```
 
 We need to define `ServerStats`:
+
 ```zig
 const ServerStats = struct {
     request_count: u64,
@@ -490,6 +519,7 @@ const ServerThreadStats = struct {
 ```
 
 And add a function to `Server`:
+
 ```zig
     pub fn getStats(self: *@This(), allocator: std.mem.Allocator) !ServerStats {
         const thread_stats = try allocator.alloc(ServerThreadStats, self.threads.len);
@@ -508,6 +538,7 @@ And add a function to `Server`:
 ```
 
 And `ServerThread`:
+
 ```zig
     pub fn getStats(self: *const @This()) ServerThreadStats {
         return .{ .request_count = self.request_count };
@@ -515,6 +546,7 @@ And `ServerThread`:
 ```
 
 We enable the new features in your command-line interface:
+
 ```js
 import readline from 'readline/promises';
 import { getServerStats, startServer, stopServer, storeText } from '../src/server.zig';
