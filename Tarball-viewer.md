@@ -73,10 +73,13 @@ pub fn main() !void {
     const path = "/home/cleong/Downloads/zig-0.1.1.tar.gz";
     var file = try std.fs.openFileAbsolute(path, .{});
     defer file.close();
-    var decompressor = std.compress.gzip.decompressor(file.reader());
+    var read_buffer: [4096]u8 = undefined;
+    var reader = file.reader(&read_buffer);
+    var decompress_buffer: [std.compress.flate.max_window_len]u8 = undefined;
+    var decompressor: std.compress.flate.Decompress = .init(&reader.interface, .gzip, &decompress_buffer);
     var file_name_buffer: [std.fs.max_path_bytes]u8 = undefined;
     var link_name_buffer: [std.fs.max_path_bytes]u8 = undefined;
-    var iter = std.tar.iterator(decompressor.reader(), .{
+    var iter: std.tar.Iterator = .init(&decompressor.reader, .{
         .file_name_buffer = &file_name_buffer,
         .link_name_buffer = &link_name_buffer,
     });
@@ -113,40 +116,40 @@ zig-0.1.1/c_headers/__clang_cuda_runtime_wrapper.h
 ...
 ```
 
-As you can see, extracting files from a tarball is fairly straightforward in Zig. We pass the 
-file's reader to the the gzip decompressor, then pass the decompressor's reader to 
-`std.tar.iterator()`. The iterator then gives us each file.
+As you can see, extracting files from a tarball is fairly straightforward in Zig. We create a reader
+for the file and pass that to the flate decompressor. We then give the decompressor's reader to 
+`std.tar.Iterator`. The iterator then gives us each file.
 
 Next, we're going to rework the code in preparation for using it in JavaScript. We want a function
-that accepts a `std.io.AnyReader` as an argument and returns an iterator of structs containing 
+that accepts a `std.fs.File` as an argument and returns an iterator of structs containing 
 both file info and content:
 
 ```zig
 const std = @import("std");
 
-fn extract(reader: std.io.AnyReader) !Iterator {
-    return .{
-        .reader = reader,
-    };
+fn extract(file: std.fs.File) !Iterator {
+    return .{ .file = file };
 }
 
 const Iterator = struct {
-    const Decompressor = std.compress.gzip.Decompressor(std.io.AnyReader);
-    const TarIterator = std.tar.Iterator(Decompressor.Reader);
-
-    reader: std.io.AnyReader,
+    file: std.fs.File,
     started: bool = false,
-    decompressor: Decompressor = undefined,
+    reader: std.fs.File.Reader = undefined,
+    read_buffer: [4096]u8 = undefined,
+    decompressor: std.compress.flate.Decompress = undefined,
+    decompress_buffer: [std.compress.flate.max_window_len]u8 = undefined,
     file_name_buffer: [std.fs.max_path_bytes]u8 = undefined,
     link_name_buffer: [std.fs.max_path_bytes]u8 = undefined,
-    tar_iter: TarIterator = undefined,
+    tar_iter: std.tar.Iterator = undefined,
 
     pub fn next(self: *@This(), allocator: std.mem.Allocator) !?File {
         if (!self.started) {
+            // create file reader
+            self.reader = self.file.reader(&self.read_buffer);
             // create decompressor
-            self.decompressor = std.compress.gzip.decompressor(self.reader);
+            self.decompressor = .init(&self.reader.interface, .gzip, &self.decompress_buffer);
             // obtain the tar iterator
-            self.tar_iter = std.tar.iterator(self.decompressor.reader(), .{
+            self.tar_iter = .init(&self.decompressor.reader, .{
                 .file_name_buffer = &self.file_name_buffer,
                 .link_name_buffer = &self.link_name_buffer,
             });
@@ -154,16 +157,15 @@ const Iterator = struct {
         }
         // get next item
         const f = try self.tar_iter.next() orelse return null;
-        const reader = f.reader();
-        // read data
-        const data = try allocator.alloc(u8, f.size);
-        errdefer allocator.free(data);
-        const len = try reader.readAll(data);
-        if (len != f.size) return error.SizeMismatch;
         const name = try allocator.dupe(u8, f.name);
         errdefer allocator.free(name);
         const link_name = try allocator.dupe(u8, f.link_name);
         errdefer allocator.free(link_name);
+        // read file content
+        const data = try allocator.alloc(u8, f.size);
+        errdefer allocator.free(data);
+        var data_writer: std.Io.Writer = .fixed(data);
+        try self.tar_iter.streamRemaining(f, &data_writer);
         return .{
             .name = name,
             .link_name = link_name,
@@ -191,7 +193,7 @@ pub fn main() !void {
     const path = "/home/cleong/Downloads/zig-0.1.1.tar.gz";
     var file = try std.fs.openFileAbsolute(path, .{});
     defer file.close();
-    var iter = try extract(file.reader().any());
+    var iter = try extract(file);
     while (try iter.next(allocator)) |f| {
         defer {
             allocator.free(f.name);
@@ -210,10 +212,10 @@ on the JavaScript side. The allocator that `next()` receives will allocate JavaS
 ## Enabling use in JavaScript
 
 Now we'll modify the code so it works in Node.js. First, move `extract()` along with the structs 
-into the namespace `thread_ns`:
+into the namespace `worker`:
 
 ```zig
-const thread_ns = struct {
+const worker = struct {
     pub fn extract(reader: std.io.AnyReader) !Iterator {
         // ...
     }
@@ -235,41 +237,27 @@ Be sure `extract()` is public. Then add code that sets up a
 const std = @import("std");
 const zigar = @import("zigar");
 
-var gpa: std.heap.DebugAllocator(.{}) = .init;
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 
-pub fn startup() !void {
-    try work_queue.init(.{ .allocator = gpa.allocator() });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
-
-pub fn extract(
-    reader: std.io.AnyReader,
-    generator: zigar.function.GeneratorOf(thread_ns.extract),
-) !void {
-    try work_queue.push(thread_ns.extract, .{reader}, generator);
-}
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const extract = work_queue.asyncify(worker.extract);
 ```
 
 In the `src` sub-directory, create `test.js`:
 
 ```js
 import { open } from 'fs/promises';
-import { extract, startup, shutdown } from '../zig/decompress.zig';
+import { extract, shutdown } from '../zig/decompress.zig';
 
-startup();
+const file = await open('/home/cleong/Downloads/zig-0.1.1.tar.gz');
+const stream = file.readableWebStream();
 try {
-  const file = await open('/home/cleong/Downloads/zig-0.1.1.tar.gz');
-  const stream = file.readableWebStream();
-  const reader = stream.getReader()
-  for await (const file of extract(reader)) {
+  for await (const file of extract(stream)) {
     console.log(file.name.string);
   }
 } finally {
-  shutdown();
+  stream.close();
+  await shutdown();
 }
 ```
 
@@ -285,58 +273,62 @@ Then run it:
 node --loader=node-zigar --no-warnings src/test.js
 ```
 
-After compilation completes, the following error will pop up immediately:
-
-```
-Error: Inefficient reader access. Each call is only reading 5.91 bytes. Please use std.io.BufferedReader.
-```
-
-As the message indicates, `std.compress.gzip.Decompressor` only reads a handful of bytes at a time 
-from the given reader. This results in agonizingly low throughput, since the JavaScript event loop
-introduces substantial latency. The iterator needs to use `std.io.BufferedReader` to perform read 
-operations in larger chunks:
-
-```zig
-        const Decompressor = std.compress.gzip.Decompressor(Buffer.Reader); // <- changed
-        const TarIterator = std.tar.Iterator(Decompressor.Reader);
-        const Buffer = std.io.BufferedReader(1024 * 16, std.io.AnyReader); // <- added
-
-        reader: std.io.AnyReader,
-        started: bool = false,
-        decompressor: Decompressor = undefined,
-        buffer: Buffer = undefined, // <- added
-        file_name_buffer: [std.fs.max_path_bytes]u8 = undefined,
-        link_name_buffer: [std.fs.max_path_bytes]u8 = undefined,
-        tar_iter: TarIterator = undefined,
-
-        pub fn next(self: *@This(), allocator: std.mem.Allocator) !?File {
-            if (!self.started) {
-                // create buffered reader
-                self.buffer = .{ .unbuffered_reader = self.reader }; // <- added
-                // create decompressor
-                self.decompressor = std.compress.gzip.decompressor(self.buffer.reader()); // <- changed
-```
-
-After that the script will run with no issue. Now we can test whether it works correctly with a 
-stream from the Fetch API:
+Now we can test whether it works correctly with a stream from the Fetch API:
 
 ```js
-import { extract, startup, shutdown } from '../zig/decompress.zig';
+import { extract, shutdown } from '../zig/decompress.zig';
 
-startup();
+const { body: stream } = await fetch('https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
 try {
-  const response = await fetch('https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
-  const reader = response.body.getReader()
-  for await (const file of extract(reader)) {
+  for await (const file of extract(stream)) {
     console.log(file.name.string);
   }
 } finally {
-  shutdown();
+  stream.close();
+  await shutdown();
 }
 ```
 
 And it should. The file paths should fly by nearly as quickly as before if you have a decent 
 Internet connection.
+
+Before continuing, let me briefly explain what the Zig code actually does. This line here:
+
+```zig
+pub const shutdown = work_queue.promisify(.shutdown);
+```
+
+Is a shortcut that defines a function for shutting down the work queue. It's the equivalent of the
+following:
+
+```zig
+pub fn shutdown(promise: Promise(void)) void {
+    return work_queue.deinitAsync(promise);
+}
+```
+
+You can also define a shart-up function in the same (using `.startup`). We're omitting that since 
+the work queue will automatically initializes itself with a single thread when `extract()` gets
+called. That's defined by the following:
+
+```zig
+pub const extract = work_queue.asyncify(worker.extract);
+```
+
+It creates a function that pushes a call request into the work queue. It's equivalent to doing 
+this:
+
+```zig
+pub fn extract(
+    reader: std.io.AnyReader,
+    generator: zigar.function.GeneratorOf(worker.extract),
+) !void {
+    try work_queue.push(worker.extract, .{reader}, generator);
+}
+```
+
+We use `asyncify()` here, because `extract()` returns an iterator. It becomes an async generator on
+the JavaScript side. Other value types become promises, so we would use `promisify()` instead.
 
 ## Running in web browser
 
@@ -390,12 +382,10 @@ We had neglected to cast `u64` to `usize`. On a 64-bit OS `usize` is 64-bit so t
 problem. WebAssembly is 32-bit, so the compiler balked. We can fix this easily enough: 
 
 ```zig
-            // read data
-            const correct_len: usize = @intCast(f.size);
-            const data = try allocator.alloc(u8, correct_len);
+            // read file content
+            const len: usize = @intCast(f.size);
+            const data = try allocator.alloc(u8, len);
             errdefer allocator.free(data);
-            const len = try reader.readAll(data);
-            if (len != correct_len) return error.SizeMismatch;
 ```
 
 After restarting Vite, our code will compile correctly, but immediately we encounter a more serious
@@ -404,14 +394,14 @@ issue:
 ![Dev console](images/code-viewer-dev-console-cors-error.png)
 
 GitHub's servers don't allow cross-origin access. Our web app simply cannot retrieve the tarball.
-Not directly. CORS proxy services like as https://corsproxy.io/ do exist luckily. As soon as we 
+Not directly. CORS proxy services like https://corsproxy.io/ do exist luckily. As soon as we 
 insert the proxy's URL into our URL:
 
 ```js
-  const response = await fetch('https://corsproxy.io/?url=https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
+const { body: stream } = await fetch('https://corsproxy.io/?url=https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
 ```
 
-Bingo! We have file paths racing by in the dev console:
+Bingo! We see file paths racing by in the dev console:
 
 ![Dev console](images/code-viewer-dev-console-files.png)
 
@@ -446,7 +436,7 @@ import '@sinm/react-file-tree/styles.css';
 import { startTransition, useCallback, useEffect, useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { dark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { extract, shutdown, startup } from '../zig/decompress.zig';
+import { extract, shutdown } from '../zig/decompress.zig';
 import './App.css';
 
 const decoder = new TextDecoder;
@@ -495,17 +485,16 @@ function App() {
   useEffect(() => {
     let unmounted = false;    
     async function load() {
-      startup();
-      const response = await fetch('https://corsproxy.io/?url=https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
-      const reader = response.body.getReader()
+      const { body: stream } = await fetch('https://corsproxy.io/?url=https://github.com/ziglang/zig/archive/refs/tags/0.1.1.tar.gz');
       try {
-        for await (const file of extract(reader)) {
+        for await (const file of extract(stream)) {
           if (unmounted) break;
           startTransition(() => {
             setTree((tree) => {
               const uri = file.name.string.replace(/\/$/, '');
               const slashIndex = uri.lastIndexOf('/');
               if (slashIndex === -1) {
+                // root
                 return { uri, expanded: true };
               } else {
                 const parentUri = uri.slice(0, slashIndex);
@@ -518,6 +507,7 @@ function App() {
           });
         }
       } finally {
+        stream.close();
         await shutdown();
       }
     }
