@@ -1,3 +1,5 @@
+*This tutorial is currently out-of-date. zzz has not been upgraded to Zig 0.15 yet.*
+
 In this example we're going to build a simple HTTP server, utilitizing the
 [zzz](https://github.com/mookums/zzz) library. It's advertised as being capable of serving static 
 contents very, very fast. We're going to see how we can use it to serve up dynamic contents 

@@ -16,9 +16,9 @@
 * [MySQL/MaraiDB](MySQL)  
   Reading from and writing to a MySQL/MariaDB database.  
   `electron` `native` `package` `multithread`
-* [HTTP server (zzz)](HTTP-server-(zzz)) (Node.js)  
-  Creating a fast web server that obtains contents from JavaScript.  
-  `node` `native` `package` `multithread` `callback`
+* <strike>[HTTP server (zzz)](HTTP-server-(zzz)) (Node.js)</strike>  
+  <strike>Creating a fast web server that obtains contents from JavaScript.</strike>  
+  `node` `native` `package` `multithread` `callback` `0.14.x`
 * [Donut](Donut)  
   Running another silly C program in the web browser.  
   `vite` `wasm` `c` `multithread`
