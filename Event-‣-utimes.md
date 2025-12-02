@@ -7,10 +7,10 @@ const std = @import("std");
 pub const utimes = std.c.utimes;
 ```
 ```js
-import { __zigar, utimes } from './event-set_times-example-1.zig';
+import { __zigar, utimes } from './event-utimes-example-1.zig';
 const { on } = __zigar;
 
-on('set_times', (evt) => {
+on('utimes', (evt) => {
   console.log(evt);
   return true;
 });
@@ -33,7 +33,6 @@ Using a file descriptor:
 
 ```zig
 const std = @import("std");
-pub const utimes = std.c.futimes;
 
 pub fn setTimes(path: [:0]const u8, times: ?*[2]std.c.timeval) !void {
     const fd = try std.posix.open(path, .{}, 0);
@@ -42,13 +41,13 @@ pub fn setTimes(path: [:0]const u8, times: ?*[2]std.c.timeval) !void {
 }
 ```
 ```js
-import { __zigar, setTimes } from './event-set_times-example-2.zig';
+import { __zigar, setTimes } from './event-utimes-example-2.zig';
 const { on } = __zigar;
 
 on('open', (evt) => {
   return new Uint8Array(16);
 });
-on('set_times', (evt) => {
+on('uimes', (evt) => {
   console.log(evt);
   return true;
 });

@@ -1,10 +1,10 @@
-import { __zigar, setTimes } from './event-set_times-example-2.zig';
+import { __zigar, setTimes } from './event-utimes-example-2.zig';
 const { on } = __zigar;
 
 on('open', (evt) => {
   return new Uint8Array(16);
 });
-on('set_times', (evt) => {
+on('utimes', (evt) => {
   console.log(evt);
   return true;
 });

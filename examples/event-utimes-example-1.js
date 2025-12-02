@@ -1,7 +1,7 @@
-import { __zigar, utimes } from './event-set_times-example-1.zig';
+import { __zigar, utimes } from './event-utimes-example-1.zig';
 const { on } = __zigar;
 
-on('set_times', (evt) => {
+on('utimes', (evt) => {
   console.log(evt);
   return true;
 });

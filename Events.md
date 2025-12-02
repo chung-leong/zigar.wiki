@@ -4,3 +4,4 @@
 * [rmdir](Event-‣-rmdir)
 * [stat](Event-‣-stat)
 * [unlink](Event-‣-unlink)
+* [utimes](Event-‣-utimes)
