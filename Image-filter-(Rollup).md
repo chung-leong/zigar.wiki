@@ -194,6 +194,7 @@ export default [
       zigar({
         optimize: 'ReleaseSmall',
         embedWASM: true,
+        topLevelAwait: false,
       }),
       nodeResolve(),
     ],
@@ -213,7 +214,10 @@ export default [
 We set `embedWASM` to `true` so end-users of the script would only have to deal with one file.
 
 For output format, we use [UMD](https://github.com/umdjs/umd), allowing our library to both be
-imported as a CommonJS module or linked into a HTML page via a `<script>` tag.
+imported as a CommonJS module or linked into a HTML page via a `<script>` tag. Since UMD modules
+cannot perform top-level await, we need to set `topLevelAwait` to `false`. Zigar normally uses this
+feature to pause code execution until WebAssembly code is finished compiling. When it's turned off, 
+Zig functions will return promises initially.
 
 Because we're using ESM syntax, we need to set `type` to `module` in our `package.json`. We'll use
 the occasion to add a couple npm run commands as well:
@@ -315,6 +319,7 @@ option in `rollup.config.js`:
       zigar({
         optimize: 'ReleaseSmall',
         embedWASM: true,
+        topLevelAwait: false,
         multithreaded: true,
       }),
 ```
