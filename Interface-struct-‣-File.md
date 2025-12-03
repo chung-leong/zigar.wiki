@@ -2,10 +2,13 @@ The [std.fs.File](https://ziglang.org/documentation/0.15.2/std/#std.fs.File) str
 provides an interface to a file in Zig. Objects implementing the [file interface](File-interface)
 can be passed to Zig functions accepting this struct as arguments. 
 
-It provides more capacities than [Reader](Interface-struct-‣-Reader) and 
-[Writer](Interface-struct-‣-Writer). A virtual file descriptor gets created during the conversion
-process. A `close()` function gets attached to the original object, allowing you to release the 
-descriptor:
+A Zig function running in the main thread can only read from a synchronous source. Data must be 
+available immediately, because the main thread runs the event loop and therefore cannot wait. A 
+JavaScript string (for read purpose) or an array (for write purpose) will automatically get 
+converted into a virtual file that satisfies this requirement:
+
+A virtual file descriptor gets created during the conversion process. A `close()` function is 
+attached to the original object, allowing you to release the descriptor:
 
 ```zig
 const std = @import("std");
@@ -56,10 +59,60 @@ print('Hello world\n');
 Hello world
 ```
 
-Limitations on what can be read from or written to in the main threaded impacting 
-[Reader](Interface-struct-‣-Reader) and [Writer](Interface-struct-‣-Writer)
-are applicable here. Without the use of a worker thread you can only read from a string or 
-an `Uint8Array` and write to an array or `Uint8Array`.
+## Using TransformStream
+
+Currently there's no support for using Zig readers and writers from JavaScript. What you can do is 
+create a pass-thru
+[TransformStream](https://developer.mozilla.org/en-US/docs/Web/API/TransformStream),
+pass its `writable` end to Zig as a virtual file, then and stream into it. The following example 
+demonstrates how to decompress a HTTP stream from the 
+[fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) with the help of
+[std.compress.flate.Decompress](https://ziglang.org/documentation/master/std/#std.compress.flate.Decompress):
+
+```zig
+const std = @import("std");
+
+const zigar = @import("zigar");
+
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
+
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const decompress = work_queue.promisify(worker.decompress);
+
+const worker = struct {
+    pub fn decompress(src: std.fs.File, dest: std.fs.File) !usize {
+        var read_buffer: [16 * 1024]u8 = undefined;
+        var reader = src.reader(&read_buffer);
+        var decompress_buffer: [std.compress.flate.max_window_len]u8 = undefined;
+        var decompressor: std.compress.flate.Decompress = .init(&reader.interface, .gzip, &decompress_buffer);
+        var write_buffer: [16 * 1024]u8 = undefined;
+        var writer = dest.writer(&write_buffer);
+        const len = try decompressor.reader.streamRemaining(&writer.interface);
+        try writer.interface.flush();
+        return len;
+    }
+};
+```
+```js
+import { decompress, shutdown } from './file-example-4.zig';
+
+const url = 'https://github.com/chung-leong/zigar/raw/refs/heads/main/zigar-compiler/test/integration/stream-handling/data/test.txt.gz';
+
+try {
+  const { body } = await fetch(url);
+  const transform = new TransformStream(undefined, { highWaterMark: 1024 * 16 });
+  decompress(body, transform.writable).then(() => transform.writable.close());
+  const decoder = new TextDecoder();
+  for await (const data of transform.readable) {
+    console.log(decoder.decode(data));
+  }
+} finally {
+  await shutdown();
+}
+```
+```
+Four score and seven years ago ...
+```
 
 **Note:**
 

@@ -5,5 +5,3 @@
 * [Generator](Interface-struct-‣-Generator)
 * [Iterator](Interface-struct-‣-Iterator)
 * [Promise](Interface-struct-‣-Promise)
-* [Reader](Interface-struct-‣-Reader)
-* [Writer](Interface-struct-‣-Writer)
