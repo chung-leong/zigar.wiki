@@ -79,6 +79,7 @@ to camelCase ones, are recognized.
 * [omitVariables](Option-‣-omitVariables)
 * [optimize](Option-‣-optimize)
 * [useLibc](Option-‣-useLibc)
+* [useLLVM](Option-‣-useLLVM)
 * [useRedirection](Option-‣-useRedirection)
 * [zigArgs](Option-‣-zigArgs)
 * [zigPath](Option-‣-zigPath)
@@ -102,3 +103,4 @@ to camelCase ones, are recognized.
 * [stackSize](Option-‣-stackSize)
 * [stripWASM](Option-‣-stripWASM)
 * [topLevelAwait](Option-‣-topLevelAwait)
+* [usePthreadEmulation](Option-‣-usePthreadEmulation)
