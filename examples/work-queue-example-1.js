@@ -1,6 +1,6 @@
-import { hello, world, startup, shutdown } from './work-queue-example-1.zig';
+import { hello, shutdown, startup, world } from './work-queue-example-1.zig';
 
-startup(4);
+await startup(4);
 await hello('Tony');
 await world();
 await shutdown();

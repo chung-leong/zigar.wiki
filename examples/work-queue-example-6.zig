@@ -1,13 +1,8 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
-var gpa = std.heap.DebugAllocator(.{}).init;
-const allocator = gpa.allocator();
-
-pub fn startup() !void {
-    try work_queue.init(.{ .allocator = allocator });
-}
 
 pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);

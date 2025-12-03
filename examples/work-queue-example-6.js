@@ -1,6 +1,5 @@
-import { getOneNumber, getMultipleNumbers, startup, shutdown } from './work-queue-example-6.zig';
+import { getMultipleNumbers, getOneNumber, shutdown } from './work-queue-example-6.zig';
 
-startup();
 try {
     const number = await getOneNumber();
     console.log(`One number: ${number}`);

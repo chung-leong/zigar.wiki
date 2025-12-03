@@ -10,15 +10,13 @@ When this function returns an error, a shutdown of the queue will have already o
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(ns) = .{};
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-const allocator = gpa.allocator();
 
 pub fn startup(num_threads: usize) !void {
     try work_queue.init(.{
-        .allocator = allocator,
         .n_jobs = num_threads,
         .thread_start_params = .{"/tmp/no-where"},
     });

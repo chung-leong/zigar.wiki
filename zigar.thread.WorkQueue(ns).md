@@ -19,20 +19,9 @@ const std = @import("std");
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(worker) = .{};
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-const allocator = gpa.allocator();
 
-pub fn startup(num_threads: usize) !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = num_threads,
-    });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
-
+pub const startup = work_queue.promisify(.startup);
+pub const shutdown = work_queue.promisify(.shutdown);
 pub const hello = work_queue.promisify(worker.hello);
 pub const world = work_queue.promisify(worker.world);
 
@@ -49,7 +38,7 @@ const worker = struct {
 ```js
 import { hello, world, startup, shutdown } from './work-queue-example-1.zig';
 
-startup(4);
+await startup(4);
 await hello('Tony');
 await world();
 await shutdown();

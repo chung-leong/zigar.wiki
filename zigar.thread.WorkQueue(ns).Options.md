@@ -3,7 +3,9 @@ Struct containing options for `WorkQueue`.
 **Struct fields:**
 
 * `allocator`: `std.mem.Allocator`  
-   Allocator for obtaining memory used to store work items.
+   Allocator for obtaining memory used to store work items. Defaults to
+   [std.heap.c_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.c_allocator) or
+   [std.heap.wasm_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.wasm_allocator).
 * `n_jobs`: `usize`  
    Number of worker threads. Defaults to `1`.
 * `stack_size`: `usize`  

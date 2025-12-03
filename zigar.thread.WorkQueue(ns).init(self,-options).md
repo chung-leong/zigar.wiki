@@ -1,12 +1,17 @@
 Initialize the work queue, allocating necessary memory and spawning worker threads. 
 
+You can use [promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)) to define a basic
+startup function instead. When you only need a single thread, you can rely on the queue 
+auto-initializing itself.
+
 **Usage**
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
 const allocator = gpa.allocator();
 
@@ -19,15 +24,10 @@ pub fn startup(num_threads: usize) !void {
     });
 }
 
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const print = work_queue.promisify(worker.print);
 
-pub fn print(promise: zigar.function.PromiseOf(ns.print)) !void {
-    try work_queue.push(ns.print, .{}, promise);
-}
-
-const ns = struct {
+const worker = struct {
     threadlocal var text: []const u8 = undefined;
 
     pub fn onThreadStart(a: std.mem.Allocator, number: i32, string: []const u8) !void {

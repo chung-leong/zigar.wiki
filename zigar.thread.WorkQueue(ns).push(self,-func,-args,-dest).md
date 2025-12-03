@@ -1,5 +1,14 @@
 Push a work item onto the queue to be be worked on by the first available worker thread.
 
+If the work queue has not yet been initialized, it'll be initialized with a single thread
+and its allocator set to either 
+[std.heap.c_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.c_allocator) or 
+[std.heap.wasm_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.wasm_allocator).
+
+You usually don't need to use this function. You can use 
+[promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)) to more easily define new functions
+that performs the push operations.
+
 **Usage**
 
 ```zig
@@ -9,10 +18,6 @@ const zigar = @import("zigar");
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
 var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
-
-pub fn startup() !void {
-    try work_queue.init(.{ .allocator = allocator });
-}
 
 pub fn shutdown(promise: zigar.function.Promise(void)) void {
     work_queue.deinitAsync(promise);
@@ -49,9 +54,8 @@ const thread_ns = struct {
 };
 ```
 ```js
-import { getOneNumber, getMultipleNumbers, startup, shutdown } from './work-queue-example-6.zig';
+import { getOneNumber, getMultipleNumbers, shutdown } from './work-queue-example-6.zig';
 
-startup();
 try {
     const number = await getOneNumber();
     console.log(`One number: ${number}`);
