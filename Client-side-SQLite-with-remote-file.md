@@ -67,17 +67,6 @@ const worker = @import("./worker.zig");
 
 var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
-pub fn startup() !void {
-    try work_queue.init(.{
-        .allocator = wasm_allocator,
-        .n_jobs = 1,
-    });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
-
 pub const openDb = work_queue.promisify(worker.openDb);
 pub const closeDb = work_queue.promisify(worker.closeDb);
 pub const findAlbums = work_queue.promisify(worker.findAlbums);
@@ -123,12 +112,6 @@ And `getTracks()`:
 
 ```js
       getTracks(selectedAlbumId).then(setTracks)
-```
-
-Finally, add a call to `startup()` at the top:
-
-```js
-startup()
 ```
 
 Now the app is ready to run again:
@@ -195,16 +178,16 @@ export class WebFile {
     self.url = url;
     self.size = parseInt(len);
     self.pos = 0;    
-		return self;
+    return self;
   }
   
   async pread(len, offset) {
     const end = offset + len;
     const resp = await fetch(this.url, {
-			headers: {
-				Range: `bytes=${offset}-${end - 1}`,
-			},
-		});
+      headers: {
+        Range: `bytes=${offset}-${end - 1}`,
+      },
+    });
     if (!resp.headers.get('content-range')) {
       throw new Error('Missing range header');
     }
@@ -307,7 +290,7 @@ making a `HEAD` request initially, we're going do do a partial `GET` instead:
     self.size = size;
     self.pos = 0;
     self.cache = data;
-		return self;
+    return self;
   }
 ```
 
