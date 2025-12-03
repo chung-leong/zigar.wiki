@@ -3,20 +3,8 @@ const std = @import("std");
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(ns) = .{};
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-const allocator = gpa.allocator();
 
-pub fn startup() !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = 1,
-    });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    return work_queue.deinitAsync(promise);
-}
-
+pub const shutdown = work_queue.promisify(.shutdown);
 pub const sequence = work_queue.asyncify(ns.sequence);
 
 const ns = struct {

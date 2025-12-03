@@ -1,0 +1,2 @@
+fn (type.promise.Promise(void)) error{OutOfMemory,Unexpected}!void
+fn (type.promise.Promise(void)) void

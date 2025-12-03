@@ -5,8 +5,6 @@ or an
 [AsyncGenerator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator)
 depending whether the original function returns an iterator or not.
 
-`func` must be a public function in the namespace used to define the work queue type.
-
 **Usage**
 
 ```zig
@@ -15,20 +13,8 @@ const std = @import("std");
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(ns) = .{};
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-const allocator = gpa.allocator();
 
-pub fn startup() !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = 1,
-    });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    return work_queue.deinitAsync(promise);
-}
-
+pub const shutdown = work_queue.promisify(.shutdown);
 pub const sequence = work_queue.asyncify(ns.sequence);
 
 const ns = struct {
@@ -52,7 +38,6 @@ const ns = struct {
 ```js
 import { sequence, shutdown, startup } from './work-queue-example-8.zig';
 
-startup();
 try {
     for await (const number of sequence(7)) {
         // stderr is unbuffered so text appear immediately
@@ -67,8 +52,7 @@ try {
 
 * `self`: `@This()`
 * `func`: `anytype`  
-  Must be a function.
- 
+  A public function in the namespace used to define the work queue type.
 
 **Return value:**
 

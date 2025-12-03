@@ -59,7 +59,7 @@ fn (usize, types.Generator__struct_40865) error{Unexpected,OutOfMemory}!void
  
 **Return value:**
 
-`fn (...) error{Unexpected,OutOfMemory}!void`
+`type`
 
 ---
 [WorkQueue(ns)](zigar.thread.WorkQueue(ns))

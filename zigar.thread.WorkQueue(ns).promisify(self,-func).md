@@ -2,8 +2,6 @@ Define a function that call the given function in a worker thread. On the JavaSc
 resulting function will be `async`--i.e. it returns a 
 [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
 
-`func` must be a public function in the namespace used to define the work queue type.
-
 **Usage**
 
 ```zig
@@ -12,20 +10,9 @@ const std = @import("std");
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(ns) = .{};
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-const allocator = gpa.allocator();
 
-pub fn startup() !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = 1,
-    });
-}
-
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    return work_queue.deinitAsync(promise);
-}
-
+pub const startup = work_queue.promisify(.startup);
+pub const shutdown = work_queue.promisify(.shutdown);
 pub const hello = work_queue.promisify(ns.hello);
 
 const ns = struct {
@@ -38,7 +25,7 @@ const ns = struct {
 ```js
 import { hello, shutdown, startup } from './work-queue-example-7.zig';
 
-startup();
+await startup();
 try {
     await hello();
 } finally {
@@ -52,12 +39,18 @@ Hello, world!
 **Arguments:**
 
 * `self`: `@This()`
-* `func`: `anytype`
-  Must be a function that does not return a iterator.
-
+* `func`: `anytype`  
+A public function in the namespace used to define the work queue type or an enum literal denoting 
+one of the following control functions:
+  * `.startup` - start up the work queue with the specified number of threads, obtaining memory from
+either [std.heap.c_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.c_allocator)
+or 
+[std.heap.wasm_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.wasm_allocator).
+  * `.shutdown` - shut down the work queue, returning when the 
+  
 **Return value:**
 
-`Asyncified(@TypeOf(func))`
+`Promisified(func)`
 
 **Note:**
 
@@ -66,4 +59,4 @@ compilation error if the resulting function does not return a promise.
 
 ---
 [WorkQueue(ns)](zigar.thread.WorkQueue(ns)) |
-[Asyncified(T)](zigar.thread.WorkQueue(ns).Asyncified(T))
+[Promisified(func)](zigar.thread.WorkQueue(ns).Promisified(func))
