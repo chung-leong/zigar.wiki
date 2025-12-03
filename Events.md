@@ -5,5 +5,6 @@
 * [rename](Event-‣-rename)
 * [rmdir](Event-‣-rmdir)
 * [stat](Event-‣-stat)
+* [symlink](Event-‣-symlink)
 * [unlink](Event-‣-unlink)
 * [utimes](Event-‣-utimes)

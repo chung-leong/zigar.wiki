@@ -1,0 +1,5 @@
+{
+  parent: null,
+  path: 'var/mushroom/kingdom/mario.txt',
+  target: '/var/mushroom/kingdom/luigi.txt'
+}
