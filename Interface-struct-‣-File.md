@@ -1,4 +1,4 @@
-The [std.fs.File](https://ziglang.org/documentation/0.14.1/std/#std.fs.File) struct
+The [std.fs.File](https://ziglang.org/documentation/0.15.2/std/#std.fs.File) struct
 provides an interface to a file in Zig. Objects implementing the [file interface](File-interface)
 can be passed to Zig functions accepting this struct as arguments. 
 
@@ -63,7 +63,7 @@ an `Uint8Array` and write to an array or `Uint8Array`.
 
 **Note:**
 
-Calling [std.fs.File.stat()](https://ziglang.org/documentation/0.14.1/std/#std.fs.File.stat) with
+Calling [std.fs.File.stat()](https://ziglang.org/documentation/0.15.2/std/#std.fs.File.stat) with
 a virtual file will crash on Linux on certain platforms due the use of 
 [direct syscalls](Virtual-file-system#limitations).
 

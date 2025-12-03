@@ -1,6 +1,6 @@
 In this example we're going to create a server-side app that calculates SHA-1 digests,
 using a built-in function of Zig's 
-[standard library](https://ziglang.org/documentation/0.14.1/std/#std).
+[standard library](https://ziglang.org/documentation/0.15.2/std/#std).
 
 ## Creating the app
 

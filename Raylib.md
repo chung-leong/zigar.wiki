@@ -22,10 +22,10 @@ cd zig
 touch build.zig
 ```
 
-Now we ask Zig to install the last version of Raylib on Github that's compatible with Zig 0.14.1:
+Now we ask Zig to install the last version of Raylib on Github that's compatible with Zig 0.15.2:
 
 ```sh
-zig fetch --save https://github.com/raysan5/raylib/archive/dfa21c2d1f83f7327a484837a9345db58aaeb110.zip
+zig fetch --save https://github.com/raysan5/raylib/archive/60eb3a14d7d1bc27adfd1e5586fefa540016edab.zip
 ```
 
 Now there's also a `build.zig.zon` in the directory. Run the following command to create a copy of 

@@ -1,4 +1,4 @@
-The [std.fs.Dir](https://ziglang.org/documentation/0.14.1/std/#std.fs.Dir) struct
+The [std.fs.Dir](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir) struct
 provides an interface to a directory in Zig. Objects implementing the 
 [directory interface](Directory-interface) can be passed to Zig functions accepting this struct as
 arguments. A JavaScript 

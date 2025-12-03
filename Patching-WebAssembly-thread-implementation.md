@@ -1,4 +1,4 @@
-As of Zig 0.14.1, thread support for WebAssembly is still a work in progress. When 
+As of Zig 0.15.2, thread support for WebAssembly is still a work in progress. When 
 [multithreaded](Option-‣-multithreaded) is set to true, the Zig compiler will fail with a 
 message informing you that multithread support for `WasmAllocator` is still a TODO item.
 
@@ -25,7 +25,7 @@ On Windows, you should run the command inside Git Bash (which has the patch prog
 
 First, you need to find the standard library. It's stored in the `lib` sub-directory alongside the 
 `zig` executable. If you've installed the compiler using [zvm](Installation), you'll find it in 
-`~/.zvm/0.14.1/lib`.
+`~/.zvm/0.15.2/lib`.
 
 Open `lib/std/heap/WasmAllocator.zig` and locate the following lines:
 
@@ -47,7 +47,7 @@ var mutex: switch (builtin.single_threaded) {
 } = .{};
 ```
 
-This [mutex](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Mutex) will protect the 
+This [mutex](https://ziglang.org/documentation/0.15.2/std/#std.Thread.Mutex) will protect the 
 allocator's state variables from concurrent changes by different threads.
 
 Scroll down to `alloc()` and ensures that it locks the mutex at the start and releases it before

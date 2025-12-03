@@ -9,7 +9,7 @@ Naturally, the function would need to be made public using the `pub` keyword.
 ## Memory allocator
 
 A function that accepts
-[std.mem.Allocator](https://ziglang.org/documentation/0.14.1/std/#std.mem.Allocator) will
+[std.mem.Allocator](https://ziglang.org/documentation/0.15.2/std/#std.mem.Allocator) will
 automatically get one from Zigar. On the JavaScript side, it will end up with one fewer arguments:
 
 ```zig
@@ -167,7 +167,7 @@ print(4,
 7777000000000000
 ```
 
-For now you should not use this feature. As of version 0.14.1, support for variadic functions
+For now you should not use this feature. As of version 0.15.2, support for variadic functions
 is still incomplete. It does not work at all when the compilation target is `x86_64-windows`
 or `aarch64-linux`. `printf` and friends do work on these platforms.
 

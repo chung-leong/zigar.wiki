@@ -64,7 +64,7 @@ A `close` method gets attach to the original object during the conversion to `st
 allows you to close the file descriptor on the JavaScript side. Without the call to `close()` a
 descriptor would be left tangling, preventing the map from being garbage collected.
 
-When [std.fs.Dir.openFile](https://ziglang.org/documentation/0.14.1/std/#std.fs.Dir.openFile) gets 
+When [std.fs.Dir.openFile](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.openFile) gets 
 called, the ['open'] listener will receive an object whose `parent` field points to the map. 
 
 ```zig

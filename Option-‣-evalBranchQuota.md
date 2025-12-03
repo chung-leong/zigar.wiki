@@ -1,5 +1,5 @@
 Value provided to 
-[@setEvalBranchQuota()](https://ziglang.org/documentation/0.14.1/#setEvalBranchQuota) during 
+[@setEvalBranchQuota()](https://ziglang.org/documentation/0.15.2/#setEvalBranchQuota) during 
 export. 
 
 A value larger than the already large default is only necessary when exporting a large module in 

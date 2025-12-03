@@ -101,7 +101,7 @@ function.
 
 There's currently no support for memory mapped files.
 
-Many functions in the [std.fs](https://ziglang.org/documentation/0.14.1/std/#std.fs) namespace
+Many functions in the [std.fs](https://ziglang.org/documentation/0.15.2/std/#std.fs) namespace
 make direct syscalls on Linux even when linking against libc. To redirect these, Zigar uses 
 [syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html).
 This feature is available starting from version 5.11 of the Linux kernel and is exclusive to x86.

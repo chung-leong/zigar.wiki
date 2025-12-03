@@ -12,15 +12,15 @@ browser, the main thread is also responsible for the user interface.
 
 Zig functions, as native code or WebAssembly, run in the main thread when imported into JavaScript.
 You can spawn addition threads using 
-[std.Thread.spawn()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.spawn) to avoid
+[std.Thread.spawn()](https://ziglang.org/documentation/0.15.2/std/#std.Thread.spawn) to avoid
 blocking the main thread.
 
 When a Zig thread invokes a JavaScript function (through a function pointer), it posts a call 
 request in the JavaScript event queue then sleeps until the event loop gets around to processing 
 it. The thread calls 
-[std.Thread.Futex.wait()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait)
+[std.Thread.Futex.wait()](https://ziglang.org/documentation/0.15.2/std/#std.Thread.Futex.wait)
 and is later awakened by a call to 
-[std.Thread.Futex.wake()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wake)
+[std.Thread.Futex.wake()](https://ziglang.org/documentation/0.15.2/std/#std.Thread.Futex.wake)
 in the main thread made from JavaScript. Both synchronous and asynchronous Javaqscript functions 
 are handled in this manner. Synchronous functions awaken the waiting thread upon return while 
 asynchronous ones do so when one of the callbacks passed to 
@@ -65,8 +65,8 @@ JavaScript functions.
 
 The web browser generally doesn't allow synchronous wait in the main thread (due to the 
 potential impact on the user interface). Functions like 
-[std.Thread.join()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.join) 
-and [std.Thread.Futex.wait()](https://ziglang.org/documentation/0.14.1/std/#std.Thread.Futex.wait)
+[std.Thread.join()](https://ziglang.org/documentation/0.15.2/std/#std.Thread.join) 
+and [std.Thread.Futex.wait()](https://ziglang.org/documentation/0.15.2/std/#std.Thread.Futex.wait)
 will cause a fault.
 
 ---

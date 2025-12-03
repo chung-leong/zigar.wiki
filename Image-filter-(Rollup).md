@@ -1,7 +1,7 @@
 In this example we're going to export an image filter to a JavaScript file that we can link into
 any HTML page.
 
-This example makes use of WebAssembly threads. As support in Zig 0.14.1 is still immature, 
+This example makes use of WebAssembly threads. As support in Zig 0.15.2 is still immature, 
 you'll need to [patch the standard library](Patching-WebAssembly-thread-implementation) before 
 continuing.
 

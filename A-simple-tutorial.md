@@ -7,7 +7,7 @@ if you're reading this. If not, install it with the help of
 
 You also need the Zig compiler. [ZVM](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm)
 is the recommended method of obtaining it. For the purpose of this tutorial, you should use version
-0.14.1 of the compiler.
+0.15.2 of the compiler.
 
 If you use VS Code as a code editor, you will want to install the Zig Language extension.
 
