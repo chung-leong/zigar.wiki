@@ -97,17 +97,26 @@ function.
 * [Using SQLite in a browser](Client-side-SQLite.md)
 * [Accessing a remote file through HTTP range requests](<Client-side-SQLite-with-remote-file)
 
+## Implementation notes
+
+Writes to `stderr` by threads might not be synchronous. Because 
+[std.debug.print](https://ziglang.org/documentation/0.15.2/std/#std.debug.print) uses a mutex to 
+ensure coherent writes, there's a possibility of a deadlock situation, where the main thread 
+tries to get a lock while the thread holding it is itself waiting for the main thread to process
+the write request. To avoid this, a write to `stderr` is only given 50ms to complete. If that fails
+to occur, the thread would be informed that the operation has succeeded. 
+
+On Windows, paths received by non-wide functions (e.g. CreateFileA) are treated as UTF-8. 
+No codepage to Unicode conversion is performed.
+
 ## Limitations
 
 There's currently no support for memory mapped files.
 
 Many functions in the [std.fs](https://ziglang.org/documentation/0.15.2/std/#std.fs) namespace
-make direct syscalls on Linux even when linking against libc. To redirect these, Zigar uses 
-[syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html).
+make direct syscalls on Linux even when the module is linked against libc. To redirect these, 
+Zigar uses [syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html).
 This feature is available starting from version 5.11 of the Linux kernel and is exclusive to x86.
-
-On Windows, paths received by non-wide functions (e.g. CreateFileA) are treated as UTF-8. 
-No codepage to Unicode conversion is performed currently.
 
 Support for  
 [_findfirst()](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/findfirst-functions?view=msvc-170)
