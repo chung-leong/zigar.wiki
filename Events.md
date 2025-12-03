@@ -1,6 +1,7 @@
 * [log](Event-‣-log)
 * [mkdir](Event-‣-mkdir)
 * [open](Event-‣-open)
+* [rename](Event-‣-rename)
 * [rmdir](Event-‣-rmdir)
 * [stat](Event-‣-stat)
 * [unlink](Event-‣-unlink)
