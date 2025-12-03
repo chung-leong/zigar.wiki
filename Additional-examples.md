@@ -31,9 +31,9 @@
 * [Tarball viewer](Tarball-viewer)  
   Scanning a tarball a Github using Zig and Fetch API.  
   `vite` `wasm` `multithread` `vfs`
-* [Tarball server](Tarball-server)  
-  Generating tarballs on-the-fly in threads using Zig.
-  `node` `native` `multithread` `vfs`
+* <strike>[Tarball server](Tarball-server)</strike>  
+  <strike>Generating tarballs on-the-fly in threads using Zig.</strike>  
+  `node` `native` `multithread` `vfs` `0.14.x`
 * [Client-side SQLite](Client-side-SQLite)  
   Retrieving data from a SQLite database in the browser.  
   `vite` `wasm` `package` `multithread` `vfs`

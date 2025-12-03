@@ -1,3 +1,6 @@
+*This tutorial is not up-to-date. In Zig 0.15.2, `std.compress.flate.Compress`'s `drain` 
+function contains a `@panic("TODO")`.*
+
 In this exercise we're going to create a multithreaded server-side app that creates tarballs
 on the fly. It demonstrates how Zig code can write to a JavaScript stream.
 
