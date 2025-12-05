@@ -141,7 +141,7 @@ const std = @import("std");
 
 pub const I64 = i64;
 
-pub fn print(count: usize, ...) callconv(.C) void {
+pub fn print(count: usize, ...) callconv(.c) void {
     var va_list = @cVaStart();
     defer @cVaEnd(&va_list);
     for (0..count) |_| {

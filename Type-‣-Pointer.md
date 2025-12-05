@@ -538,7 +538,7 @@ const Point = extern struct {
     y: f64,
 };
 
-pub fn print(ptr: [*c]Point) callconv(.C) void {
+pub fn print(ptr: [*c]Point) callconv(.c) void {
     if (ptr != null) {
         std.debug.print("{any}\n", .{ptr.*});
     } else {
@@ -554,8 +554,8 @@ print([ { x: 123, y: 456 }, { x: 200, y: 300 } ]);
 print(null);
 ```
 ```
-c-pointer-example-1.Point{ .x = 1.23e2, .y = 4.56e2 }
-c-pointer-example-1.Point{ .x = 1.23e2, .y = 4.56e2 }
+.{ .x = 123, .y = 456 }
+.{ .x = 123, .y = 456 }
 c-pointer-example-1.Point@0
 ```
 

@@ -12,6 +12,7 @@ When you import a Zig module into JavaScript using
 [ESM syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules), the default 
 export is the module object. Constants and functions (but not variables) are also available as 
 [named exports](https://developer.mozilla.org/en-US/docs/web/javascript/reference/statements/export#using_named_exports):
+
 ```zig
 const std = @import("std");
 
@@ -61,6 +62,7 @@ Hello world
 
 Since modules are structs, you can make a sub-module available simply by assigning it to a public
 constant in the root module:
+
 ```zig
 const std = @import("std");
 
@@ -81,6 +83,7 @@ HELLO
 The code above exports a module from Zig's standard library. For a variety of reasons, this will 
 often not work. Many modules contain deprecated declarations, for instance. From the source code 
 of `std.math`:
+
 ```zig
 pub const f16_true_min = @compileError("Deprecated: use `floatTrueMin(f16)` instead");
 pub const f32_true_min = @compileError("Deprecated: use `floatTrueMin(f32)` instead");

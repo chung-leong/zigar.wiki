@@ -5,7 +5,7 @@ const Point = extern struct {
     y: f64,
 };
 
-pub fn print(ptr: [*c]Point) callconv(.C) void {
+pub fn print(ptr: [*c]Point) callconv(.c) void {
     if (ptr != null) {
         std.debug.print("{any}\n", .{ptr.*});
     } else {
