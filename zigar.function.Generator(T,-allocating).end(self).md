@@ -52,4 +52,4 @@ try {
 `void`
 
 ---
-[Generator(T)](zigar.function.Generator(T))
+[Generator(T, allocating)](zigar.function.Generator(T,-allocating))

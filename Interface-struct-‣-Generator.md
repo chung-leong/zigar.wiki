@@ -124,7 +124,7 @@ finally
 Note the order of the printed lines. The `finally` clause is reached only after `yield()` has
 returned false (i.e. after the stoppage of content generation on the Zig side).
 
-[end()](zigar.function.Generator(T).end(self)) is simply `yield(null)` with the return value 
+[end()](zigar.function.Generator(T,-allocating).end(self)) is simply `yield(null)` with the return value 
 ignored. It should not be called when `yield()` has previously returned `false`.
 
 If the function returns an error, the async generator would throw it on the JavaScript side:
@@ -167,8 +167,8 @@ Error: Out of memory
 }
 ```
 
-You can use the [pipe()](zigar.function.Generator(T).pipe(self,-iterator)) method to generate 
-results from a Zig iterator:
+You can use the [pipe()](zigar.function.Generator(T,-allocating).pipe(self,-iterator)) method to 
+generate results from a Zig iterator:
 
 ```zig
 const std = @import("std");
@@ -474,8 +474,8 @@ real_name = Natasha Romanoff, superhero_name = Black Widow, age = 37
 error = Unexpected
 ```
 
-[init()](zigar.function.Generator(T).init(ptr,-cb)) of `Generator`, like its counterpart in 
-`Promise`, will cast any compatible callback function to the required type. 
+[init()](zigar.function.Generator(T,-allocating).init(ptr,-cb)) of `Generator`, like its 
+counterpart in `Promise`, will cast any compatible callback function to the required type. 
 Instead of `?*anyopaque`, for convenience's sake we want the first argument to be
 `*std.mem.Allocator`.
 

@@ -36,4 +36,4 @@ comptime {
 `Generator(anyerror!@typeInfo(T).error_union.payload)`
 
 ---
-[Generator(T)](zigar.function.Generator(T))
+[Generator(T)](zigar.function.Generator(T,-allocating))
