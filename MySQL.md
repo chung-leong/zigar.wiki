@@ -555,10 +555,10 @@ Then the worker function:
 Finally, we make the function available callable from JavaScript:
 
 ```zig
-pub const insertPerson = work_queue.promsify(worker.insertPerson);
+pub const insertPerson = work_queue.promisify(worker.insertPerson);
 ```
 
-[promsify()](zigar.thread.WorkQueue(ns).promsify(self,-func)) works the same way as `asyncify()`
+[promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)) works the same way as `asyncify()`
 except that it always return a function that returns promises.
 
 That's it! Now is just a matter of plugging it into POST handler:
