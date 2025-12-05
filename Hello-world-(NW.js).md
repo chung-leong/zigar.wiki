@@ -122,7 +122,7 @@ const { hello } = require('./lib/hello.zigar');
 We then create a configure file for node-zigar with the help of its CLI script:
 
 ```sh
-npx node-zigar init
+npx zigar init
 ```
 
 `node-zigar.config.json` will be populated with some default options:
@@ -173,7 +173,7 @@ We insert the following into our config file:
 Then we ask node-zigar to create the necessary library files:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 ```
 ✓ Built module "hello" (win32/x64)

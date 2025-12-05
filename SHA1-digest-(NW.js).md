@@ -174,7 +174,7 @@ Then we add `node-zigar.config.json` to the app's root directory:
 We build the library files:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 At this point the app is ready to be packaged.

@@ -253,7 +253,7 @@ reference the `.zigar` module directory. Here we're use an alternate strategy.
 First create `node-zigar.config.json` by running the following command:
 
 ```sh
-npx node-zigar init
+npx zigar init
 ```
 
 Open the file and add the module as well as additional build targets:

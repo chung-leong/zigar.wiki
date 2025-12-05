@@ -47,7 +47,7 @@ following command to apply
 [the patch file](https://github.com/chung-leong/zigar/blob/main/zigar-compiler/wasi-thread.patch):
 
 ```sh
-npx rollup-plugin-zigar patch
+npx zigar patch
 ```
 
 ## Setting up a work queue

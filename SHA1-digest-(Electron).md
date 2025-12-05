@@ -215,7 +215,7 @@ Then we add `node-zigar.config.json` to the app's root directory:
 We build the library files:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 And make necessary changes to `forge.config.js`:

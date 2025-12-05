@@ -45,14 +45,14 @@ Use the second approach when you plan to share your project on [npm](https://npm
 In both cases you use the node-zigar (or bun-zigar) CLI tool to build the libraries:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 You'd likely want to add an script entry in `package.json` for this purpose:
 
 ```json
   "scripts": {
-    "build": "node-zigar build"
+    "build": "zigar build"
   },
 ```
 
@@ -60,7 +60,7 @@ The config file `node-zigar.config.json` must be present in the project director
 a barebone copy with the following command:
 
 ```sh
-npx node-zigar init
+npx zigar init
 ```
 
 The key setting is [modules](Option-‣-modules). It maps modules to their source files and 

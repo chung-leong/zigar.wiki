@@ -19,7 +19,7 @@ Create a customizable copy of `build.zig` by running the following command:
 
 ```sh
 cd zig
-npx node-zigar build-custom
+npx node-zigar custom
 ```
 
 Then install [zzz](https://github.com/mookums/zzz). The following command fetches the latest 

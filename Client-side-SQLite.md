@@ -79,7 +79,7 @@ in the directory only exists to keep `zig fetch` happy. It's ignored when empty.
 to the build we'll use `build.extra.zig` instead. Create a barebone one with the following command:
 
 ```sh
-npx rollup-plugin-zigar extra
+npx zigar extra
 ```
 
 The file looks like this initially:

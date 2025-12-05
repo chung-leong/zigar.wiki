@@ -65,7 +65,7 @@ That'll fetch the package and create a `build.zig.zon` listing it as a dependenc
 package happens in a `build.extra.zig` file. Run the following command to create a barebone copy:
 
 ```sh
-npx node-zigar extra
+npx zigar extra
 ```
 
 Add ziglua as a dependency and add it to the list of imports in `getImports()`:
@@ -341,7 +341,7 @@ in `out/lib`. This is the `node-zigar.config.json` we need:
 Run the following command to generate library files for the desired platforms:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 The project is set up to use [Electron-Builder](https://www.electron.build/index.html). We need to

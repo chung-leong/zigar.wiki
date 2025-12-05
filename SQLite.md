@@ -893,7 +893,7 @@ source files and platforms we intend to support:
 Run the following command to generate library files for the said platforms:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 In `electron-builder.yml`, add the following rules to the `files` section:

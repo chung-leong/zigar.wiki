@@ -481,7 +481,7 @@ Then create `node-zigar.config.json`:
 And build the libraries:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 If you have Docker installed, run the following command to test the server in a cloud environment:
@@ -513,7 +513,7 @@ In `node-zigar.config.json`, add the "loader" field to `lib/sepia.zigar`:
 Rebuild the libraries:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 Afterward, `sepia.js` will appear in `src`.

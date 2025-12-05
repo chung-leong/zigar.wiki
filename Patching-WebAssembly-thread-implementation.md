@@ -7,13 +7,7 @@ In order to use multithreading in your app, you will have to hot-patch the Zig s
 Zigar provides a mean to apply the patch with a single command:
 
 ```sh
-npx rollup-plugin-zigar patch
-```
-
-or 
-
-```sh
-npx zigar-loader patch
+npx zigar patch
 ```
 
 The patch file is question is 

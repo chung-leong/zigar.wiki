@@ -618,7 +618,7 @@ the same declaring the platforms you intend to support:
 With the config file in place, build the shared libraries using the following command:
 
 ```
-npx node-zigar build
+npx zigar build
 ```
 
 If you have Docker installed, run the following command to test the server in a cloud environment:

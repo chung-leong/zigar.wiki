@@ -81,7 +81,7 @@ have to add the C file in `build.extra.zig` instead so that a compiler flag can 
 While inside the `zig` sub-directory, run the following command:
 
 ```sh
-npx rollup-plugin-zigar extra
+npx zigar extra
 ```
 
 Open the file and add the necessary call in `getCSourceFiles()`:

@@ -142,7 +142,7 @@ Then we create `node-zigar.config.json`:
 Finally we build the necessary libraries for platforms we intend to support:
 
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 ## Source code

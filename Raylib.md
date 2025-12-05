@@ -32,7 +32,7 @@ Now there's also a `build.zig.zon` in the directory. Run the following command t
 `build.extra.zig`:
 
 ```sh
-npx node-zigar extra
+npx zigar extra
 ```
 
 Open the file and add Raylib as a dependency:

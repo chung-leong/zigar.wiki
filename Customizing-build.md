@@ -9,11 +9,8 @@ To create a barebone `build.extra.zig`, go to the directory where your Zig file 
 the following command:
 
 ```
-npx node-zigar extra
+npx zigar extra
 ```
-
-Replace "node-zigar" with the actual package you're using ("bun-zigar", "rollup-plugin-zigar", 
-etc).
 
 Initially, the file will have the following content:
 
@@ -168,5 +165,5 @@ build file. Start by getting a copy of Zigar's `build.zig`. Go to the directory 
 is stored and run:
 
 ```
-npx node-zigar custom
+npx zigar custom
 ```

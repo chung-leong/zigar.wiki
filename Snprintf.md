@@ -179,7 +179,7 @@ platforms:
 
 Then we run the build command:
 ```sh
-npx node-zigar build
+npx zigar build
 ```
 
 The following is the result:
