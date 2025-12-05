@@ -52,7 +52,7 @@ pub const omit_variables = false;
 The random string attached to the name of the build directory is the first 8 letters of
 sha1("/home/eric/project_x/zig/").
 
-The content of `build.cfg.zig` is described [here](Customizing-build#fields-in-buildcfgzig).
+The content of `build.cfg.zig` is described [here](Customizing-build#build-configuration-buildcfgzig).
 
 If `build.zig.zon` contains references to local modules, their paths will be updated to be 
 relative to the build directory.

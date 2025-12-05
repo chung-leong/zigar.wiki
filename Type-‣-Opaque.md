@@ -30,7 +30,7 @@ showContext(ctx);
 ```
 ```
 {}
-opaque-example-1.Context{ .number1 = 10, .number2 = 20, .number3 = 30 }
+.{ .number1 = 10, .number2 = 20, .number3 = 30 }
 ```
 Casting to an opaque pointer is a way of hiding implementation details.
 

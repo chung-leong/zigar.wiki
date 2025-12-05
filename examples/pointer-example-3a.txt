@@ -1,1 +1,1 @@
-pointer-example-3.StructA{ .number1 = 123, .number2 = 456 }
+.{ .number1 = 123, .number2 = 456 }

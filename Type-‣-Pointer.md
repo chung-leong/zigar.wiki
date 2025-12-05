@@ -52,9 +52,9 @@ module.b.ptr.print();
 module.a.print();
 ```
 ```
-pointer-example-1.StructA{ .number1 = -123, .number2 = -2 }
-pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
-pointer-example-1.StructA{ .number1 = 123, .number2 = 2 }
+.{ .number1 = -123, .number2 = -2 }
+.{ .number1 = 123, .number2 = 2 }
+.{ .number1 = 123, .number2 = 2 }
 ```
 
 Notice how `a` has been modified through the pointer.
@@ -112,7 +112,7 @@ module.ptr['*'] = { number1: 123, number2: 456 };
 module.a.print();
 ```
 ```
-pointer-example-3.StructA{ .number1 = 123, .number2 = 456 }
+.{ .number1 = 123, .number2 = 456 }
 ```
 
 The above code is equivalent to the following Zig code:

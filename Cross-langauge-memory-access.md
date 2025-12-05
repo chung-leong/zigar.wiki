@@ -544,7 +544,7 @@ import { getPoint } from './memory-example-14.zig';
 getPoint(_ => ({ x: 1.5, y: 2.0 }));
 ```
 ```
-point = memory-example-14.Point{ .x = 1.5e0, .y = 2e0 }
+point = .{ .x = 1.5, .y = 2 }
 ```
 
 When you return variable-length values like strings that require new memory, that's when you need 

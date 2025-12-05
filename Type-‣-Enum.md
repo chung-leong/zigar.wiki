@@ -108,10 +108,10 @@ print();
 ```
 donut? true
 taco? true
-junk = enum-example-2.JunkFood.taco
+junk = .taco
 mystery food #100? false
 mystery food #101? true
-junk = enum-example-2.JunkFood(101)
+junk = @enumFromInt(101)
 ```
 
 ## In packed struct

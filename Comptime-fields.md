@@ -25,7 +25,7 @@ main();
 ```
 ```
 Size: 16
-comptime-field-example-1.Header{ .size = 16, .id = 123, .flags = 255, .offset = 16777216 }
+.{ .size = 16, .id = 123, .flags = 255, .offset = 16777216 }
 ```
 
 In the above example, only `id`, `flags`, and `offset` are actually in the struct. `size` is not
