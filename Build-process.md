@@ -12,7 +12,7 @@ Zigar would go through the following steps:
    read the process id and check if the process is still alive. Keep waiting until the other
    process has gone away.
 2. Create the sub-directory `project_x-9864816f` in `/tmp/zigar-build`.
-3. Create `build-cfg.zig` in `/tmp/zigar-build/project_x-9864816f`.
+3. Create `build.cfg.zig` in `/tmp/zigar-build/project_x-9864816f`.
 4. Copy `/home/eric/project_x/zig/build.zig` to `/tmp/zigar-build/project_x-9864816f` if it exists.
    If not, copy `/home/eric/project_x/node_modules/zigar-compiler/zig/build.zig`.
 5. Copy `/home/eric/project_x/zig/build.zig.zon` to `/tmp/zigar-build/project_x-9864816f` if it exists.
@@ -22,13 +22,15 @@ Zigar would go through the following steps:
 
 The build directory would look like this afterward:
 ```
-📄 build-cfg.zig
+📄 build.cfg.zig
+📄 build.extra.zig
 📄 build.zig
 📄 build.zig.zon
 📁 .zig-cache
 ```
 
-`build-cfg.zig` would contain the following:
+`build.cfg.zig` would contain the following:
+
 ```zig
 pub const module_name = "hello";
 pub const module_path = "/home/eric/project_x/zig/type-example-4.zig";
@@ -50,7 +52,7 @@ pub const omit_variables = false;
 The random string attached to the name of the build directory is the first 8 letters of
 sha1("/home/eric/project_x/zig/").
 
-The content of `build-cfg.zig` is described [here](Custom-build-file#fields-in-build-cfgzig).
+The content of `build.cfg.zig` is described [here](Customizing-build#fields-in-buildcfgzig).
 
 If `build.zig.zon` contains references to local modules, their paths will be updated to be 
 relative to the build directory.
