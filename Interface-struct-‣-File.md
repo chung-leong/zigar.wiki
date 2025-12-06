@@ -14,13 +14,16 @@ attached to the original object, allowing you to release the descriptor:
 const std = @import("std");
 
 pub fn print(file: std.fs.File) !void {
-    const stdout = std.io.getStdOut();
-    var buffer: [1024]u8 = undefined;
+    var write_buffer: [1024]u8 = undefined;
+    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    const stdout = &stdout_writer.interface;
+    var read_buffer: [1024]u8 = undefined;
     while (true) {
-        const len = try file.read(&buffer);
+        const len = try file.read(&read_buffer);
         if (len == 0) break;
-        _ = try stdout.write(buffer[0..len]);
+        _ = try stdout.write(read_buffer[0..len]);
     }
+    try stdout.flush();
 }
 ```
 ```js
@@ -41,17 +44,21 @@ const std = @import("std");
 
 pub fn print(file: std.fs.File) !void {
     defer file.close();
-    const stdout = std.io.getStdOut();
-    var buffer: [1024]u8 = undefined;
+    var write_buffer: [1024]u8 = undefined;
+    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    const stdout = &stdout_writer.interface;
+    var read_buffer: [1024]u8 = undefined;
     while (true) {
-        const len = try file.read(&buffer);
+        const len = try file.read(&read_buffer);
         if (len == 0) break;
-        _ = try stdout.write(buffer[0..len]);
+        _ = try stdout.write(read_buffer[0..len]);
     }
+    try stdout.flush();
 }
+
 ```
 ```js
-import { print } from './file-example-1.zig';
+import { print } from './file-example-5.zig';
 
 print('Hello world\n');
 ```
