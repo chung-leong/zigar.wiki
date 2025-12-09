@@ -153,8 +153,12 @@ It has the following decls:
 * `use_libc`  
   Whether the C standard library should be linked in. Corresponds to the
   [useLibc](Option-‣-useLibc) configuration option. Relevant only for compilation to WASM. 
-* `use_redirection`
+* `use_llvm`  
+  Whether llvm should be used as the compiler backend.
+* `use_redirection`  
   Whether IO redirection is enabled.
+* `use_pthread_emulation`  
+  Wheter pthread emulation is enabled.
 * `zigar_src_path`  
   The full path to the directory holding Zigar's zig files.
 

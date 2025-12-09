@@ -15,10 +15,11 @@ Zigar would go through the following steps:
 3. Create `build.cfg.zig` in `/tmp/zigar-build/project_x-9864816f`.
 4. Copy `/home/eric/project_x/zig/build.zig` to `/tmp/zigar-build/project_x-9864816f` if it exists.
    If not, copy `/home/eric/project_x/node_modules/zigar-compiler/zig/build.zig`.
-5. Copy `/home/eric/project_x/zig/build.zig.zon` to `/tmp/zigar-build/project_x-9864816f` if it exists.
-6. Run the command `zig build -Doptimize=ReleaseSmall -Dtarget=linux-x86_64-gnu`.
-7. If an error occurs, write the compiler output to `/tmp/zigar-build/project_x-9864816f/log`
-8. Remove `/tmp/zigar-build/project_x-9864816f` if [clean](Option-‣-clean) is `true`
+5. Copy `/home/eric/project_x/zig/build.extra.zig` to `/tmp/zigar-build/project_x-9864816f` if it exists.
+6. Copy `/home/eric/project_x/zig/build.zig.zon` to `/tmp/zigar-build/project_x-9864816f` if it exists.
+7. Run the command `zig build -Doptimize=ReleaseSmall -Dtarget=linux-x86_64-gnu`.
+8. If an error occurs, write the compiler output to `/tmp/zigar-build/project_x-9864816f/log`
+9. Remove `/tmp/zigar-build/project_x-9864816f` if [clean](Option-‣-clean) is `true`
 
 The build directory would look like this afterward:
 ```
@@ -38,8 +39,11 @@ pub const module_dir = "/home/eric/project_x/zig/";
 pub const zigar_src_path = "/home/eric/project_x/node_modules/zigar-compiler/zig/";
 pub const output_path = "/home/eric/project_x/lib/hello.zigar/linux.x64.so";
 pub const use_libc = true;
+pub const use_llvm = null;
+pub const use_redirection = true;
+pub const use_pthread_emulation = false;
 pub const is_wasm = false;
-pub const multithreaded = true;
+pub const multithreaded = false;
 pub const stack_size = 262144;
 pub const max_memory = null;
 pub const eval_branch_quota = 2000000;
