@@ -6,6 +6,7 @@
 * [Configuration](Configuration)
 * [Deployment](Deployment)
 * [Customizing build](Customizing-build)
+* [Running unit tests](Running-unit-tests)
 * [Language references](Language-references)
   * [Modules](Modules)
   * [Variables](Variables)
