@@ -424,7 +424,7 @@ Then it divides the image into multiple slices. It divides the given `Promise` s
 that fulfills the original promise when its `resolve()` method has been called a certain number of
 times. It is used as the output argument for `work_queue.push()`:
 
-```
+```zig
     var slice_num: u32 = 0;
     while (slice_num < slices) : (slice_num += 1) {
         const start = scanlines * slice_num;
