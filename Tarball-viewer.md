@@ -598,5 +598,3 @@ You can find the complete source code for this example
 [here](../tree/main/rollup-plugin-zigar/demos/vite/code-viewer).
 
 You can see the code in action [here](https://zigar.net/demos/rollup-plugin-zigar/code-viewer/).
-As corsproxy.io's free tier only works at localhost, this live demo does not actually download 
-the tarball from GitHub, relying instead on a copy hosted at Cloudflare.
