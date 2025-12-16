@@ -437,4 +437,58 @@ fn SQL(comptime path: []const u8) type {
 }
 ```
 
-It defines a new namespace for a particular SQL statement (stored in `path`). 
+It defines a new namespace for a particular SQL statement (stored in `path`). This namespace
+has two variables: `statement` stores the prepared statement itself while `for_database_id` is 
+used to ensure it is referencing the active database connection. 
+
+After that, define a struct with fields matching the query columns and a function that executes 
+the prepared statement:
+
+```zig
+const Post = struct {
+    id: usize,
+    slug: []const u8,
+    date: f64,
+    title: []const u8,
+    excerpt: []const u8,
+    content: ?[]const u8 = null,
+    author: []const u8,
+    tags: []const u8,
+    categories: []const u8,
+};
+
+pub fn getPosts(allocator: std.mem.Allocator, offset: usize, limit: usize) ![]Post {
+    var stmt = try SQL("sql/get-posts.sql").prepare();
+    defer stmt.reset();
+    return stmt.all(Post, allocator, .{}, .{ limit, offset });
+}
+```
+
+In `backend.zig`, add the promisified version of the function in `remote`:
+
+```zig
+    pub const getPosts = work_queue.promisify(database.getPosts);
+```
+
+At this point, let us add some 
+[comptime functions](https://github.com/chung-leong/zigar/wiki/Meta-types) 
+that control how data is interpreted on the JavaScript side. First add the following statement in 
+`backend.zig`:
+
+```zig
+pub const @"meta(zigar)" = @import("./meta.zig");
+```
+
+Then create `meta.zig` iteself:
+
+```zig
+const std = @import("std");
+
+pub fn isFieldString(comptime T: type, comptime _: std.meta.FieldEnum(T)) bool {
+    return true;
+}
+
+pub fn isDeclPlain(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
+    return true;
+}
+```
