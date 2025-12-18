@@ -211,6 +211,7 @@ pub fn open(path: [:0]const u8) !void {
 pub fn close() void {
     if (database == null) return;
     database.?.deinit();
+    database = null;
 }
 ```
 
@@ -372,7 +373,6 @@ in the main page:
 
 ```sql
 SELECT
-  a.id,
   a.slug, 
   a.date, 
   a.title, 
@@ -446,7 +446,6 @@ the prepared statement:
 
 ```zig
 const Post = struct {
-    id: usize,
     slug: []const u8,
     date: f64,
     title: []const u8,
@@ -470,6 +469,8 @@ In `backend.zig`, add the promisified version of the function in `remote`:
     pub const getPosts = work_queue.promisify(database.getPosts);
 ```
 
+## Setting meta types
+
 At this point, let us add some 
 [comptime functions](https://github.com/chung-leong/zigar/wiki/Meta-types) 
 that control how data is interpreted on the JavaScript side. First add the following statement in 
@@ -492,3 +493,564 @@ pub fn isDeclPlain(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
     return true;
 }
 ```
+
+The first function determines whether a struct field of a type commonly used for storing a text 
+string (like `[]const u8`) is in fact a string. The second function determines whether data 
+structures returned by functions should be converted to regular JavaScript objects. 
+
+Since both functions always return true, it means that `getPosts()` will return an array of objects
+containing strings.
+
+## Testing the query
+
+Insert a call to the new function in `App.jsx`:
+
+```js
+await remote.open('/remote.db');
+const posts = await remote.getPosts(0, 20);
+console.log(posts);
+await remote.close();
+```
+
+And you should see the objects in the dev console:
+
+![Development console](images/sqlite-rwt-console.png)
+
+If you Switch to the "Network" tab and reload with disabled cache, you'll see the range requests 
+at the bottom:
+
+![Network activities](images/sqlite-rwt-network-activities.png)
+
+So SQLite needs to load nine 16K pages in order to run the query. That's around 150K total. We 
+expect the app itself to take up 500K or so compressed. Load time should be okay even with legacy
+Internet connections.
+
+## Basic user interface
+
+Now that we have a somewhat functional "backend", it's time to build out the frontend. Since this
+isn't a React tutorial, we're going to quickly run through the components.
+
+First, create the sub-directory `widgets` in `src`. Then add `Html.jsx`, a simple widget for 
+displaying HTML:
+
+```jsx
+function Html({ content }) {
+    return <div className="Html" dangerouslySetInnerHTML={{ __html: content }} />
+}
+
+export default Html;
+```
+
+Next, add `Loading.jsx`:
+
+```jsx
+import { useEffect } from "react";
+
+function Loading({ onUnmount }) {
+  useEffect(() => onUnmount);
+  return <div className="Loading">LOADING</div>;
+}
+
+export default Loading;
+```
+
+Then `TopNav.jsx`:
+
+```jsx
+function TopNav({}) {
+  return (
+    <div className="TopNav">            
+      <div className="search">
+        <input type="text" placeholder="Search"/>
+      </div>
+      <h2>Client-side database demo</h2>
+    </div>
+  );
+}
+
+export default TopNav;
+```
+
+And finally `PostList.jsx`, a widget for showing a list of articles:
+
+```jsx
+import { use } from "react";
+import { isPromise } from "../utils";
+import Html from "./Html";
+
+function PostListing({ post }) {
+  const categories = post.categories.split(',');
+  const tags = post.tags.split(',').filter(t => !!t);
+  const [ catName, catSlug ] = categories[0].split('|');
+  const url = `/${catSlug}/${post.slug}/`;
+  const date = new Date(post.date).toLocaleDateString();
+  const [ authorName, authorSlug ] = post.author.split('|');
+  const authorUrl = `/authors/${authorSlug}/`;
+  return (
+    <li className="PostListing">
+      <div className="date">{date}</div>
+      <div className="title">
+        <a href={url}><Html content={post.title} /></a>
+      </div>
+      <div className="excerpt">
+        <Html content={post.excerpt} />
+      </div>
+      <div className="author">
+        by <a href={authorUrl}>{authorName}</a>
+      </div>
+      <div className="tags">
+        {
+          tags.map((t, i) => {
+            const [ name, slug ] = t.split('|');
+            const url = `/tags/${slug}/`;
+            return <a key={i} href={url}>{name}</a>;
+          })
+        }
+      </div>
+    </li>
+  );
+}
+
+function PostList({ posts }) {
+  posts = isPromise(posts) ? use(posts) : posts;
+  return (
+    <ul className="PostList">
+      {posts.map((p, i) => <PostListing key={i} post={p} />)}
+    </ul>
+  );
+}
+
+export default PostList;
+```
+
+`PostList` can receive either an array of post objects or a promise of one. If it's the latter, 
+we call React's [use](https://react.dev/reference/react/use). When promise is unresolved, React 
+would suspend the component until it's fulfilled. At a higher level a 
+[suspense boundary](https://react.dev/reference/react/Suspense) would display a fallback in the
+meantime.
+
+Now, create the sub-directory `pages` in `src` and add `MainPage`:
+
+```jsx
+import { Suspense, useState } from "react";
+import Loading from "../widgets/Loading";
+import PostList from "../widgets/PostList";
+
+function MainPage({ api, onAsyncLoad }) {
+  const [ posts, setPosts ] = useState(() => api.getPosts(0, 20));
+  return (
+    <div className="Page">
+      <Suspense fallback={<Loading onUnmount={onAsyncLoad}/>}>
+        <PostList posts={posts} />
+      </Suspense>
+    </div>
+  );
+}
+
+export default MainPage;
+```
+
+There's where we have the aforementioned suspense boundary. When the fallback component is
+unmounted, we know the page is ready. This will the best time to initiate the download of the full
+database. We'll do this later.
+
+In `App.jsx`, we remove all the boilerplate stuff and change the code to the following: 
+
+```jsx
+import { useState } from 'react';
+import { __zigar, remote } from '../zig/backend.zig';
+import './App.css';
+import rwt from './assets/rwt.db';
+import MainPage from './pages/MainPage.jsx';
+import { WebFile } from './web-file.js';
+import TopNav from './widgets/TopNav.jsx';
+
+const remoteFile = WebFile.create(rwt);
+let localFile = null;
+
+__zigar.on('open', ({ path }) => {
+  switch (path) {
+    case 'remote.db':
+      return remoteFile;
+    case 'local.db':
+      return localFile;
+    default: return false;
+  }
+});
+__zigar.on('mkdir', () => true);
+__zigar.on('rmdir', () => true);
+
+remote.open('/remote.db');
+
+function App() {
+  const [ api, setApi ] = useState(() => remote);
+  let Page = MainPage;
+  return (
+    <div className="App">
+      <TopNav api={api} />
+      <Page api={api} />
+    </div>
+  );
+}
+
+export default App
+```
+
+Initially, `api` will be our async database functions. We have to set it using a function 
+because `remote` is a struct constructor. `useState()` would run it if we pass it directly. 
+
+We're almost done with the change. We still need to add `utils.js`:
+
+```js
+export function isPromise(arg) {
+  return typeof(arg?.then) === 'function';
+}
+```
+
+And update `App.css`:
+
+```css
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+}
+
+.Loading {
+  text-align: center;
+  opacity: 0%;
+  font-size: 2em;
+  font-weight: bold;
+  margin-top: 2em;
+	animation: fadeIn 4s ease-in 500ms infinite normal;
+}
+
+@keyframes fadeIn {
+	0% {
+		opacity: 0;
+	}
+	50% {
+		opacity: 25%;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+.Page {
+  padding: 1em;
+}
+
+.TopNav {
+  width: 100%;
+  background-color: #ccccee;
+  padding: .5em 1em .5em 2em;
+}
+
+.TopNav h2 {
+  margin-top: .5em;
+  margin-bottom: .5em;
+}
+
+.TopNav .search {
+  float: right;
+}
+
+.PostList {
+  padding-inline-start: 0;
+  list-style-type: none;
+}
+
+.PostListing {
+  margin-left: 0;
+  margin-bottom: 0.6em;
+  clear: both;
+}
+
+.PostListing .date {
+  float: right;
+  color: #999999
+}
+
+.PostListing .title {
+  font-weight: 500;
+}
+
+.PostListing .excerpt p {
+  margin-top: 0.2em;
+  margin-bottom: 0.3em;
+}
+
+.PostListing .author {
+  float: right;
+  margin-bottom: 0.3em;
+}
+
+.PostListing .author a {
+  color: #000000;
+}
+
+.PostListing .tags a {  
+  display: inline-block;
+  background-color: #333355;
+  color: #ffffff;
+  font-size: 0.8em;
+  padding: 1px 6px 1px 6px;
+  margin-right: 4px;
+  border-radius: 5px;
+}
+
+.PostListing .tags a:hover {
+  color: #eeee00;
+}
+```
+
+As well as `index.css`:
+
+```css
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0;
+  display: flex;
+}
+
+a:visited, a:link {
+  text-decoration: none;
+}
+```
+
+After all that we have something that resembles a proper website:
+
+![Screenshot](images/sqlite-rwt-screenshot-1.png)
+
+None of the links works for now. We'll get to that.
+
+## Implementing infinite scroll
+
+To load more content when the visitor gets near the bottom of the page, we use an
+[IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)
+to observe an empty div placed at the bottom of the list:
+
+```jsx
+function PostList({ posts, onBottomReached }) {
+  posts = isPromise(posts) ? use(posts) : posts;
+  const bottom = useRef();
+  useEffect(() => {
+    const callback = (entries) => {
+      if (entries[0].isIntersecting) {
+        onBottomReached?.();
+      }
+    };
+    const observer = new IntersectionObserver(callback, { rootMargin: '0px 0px 1000px 0px' });
+    observer.observe(bottom.current);
+    return () => observer.disconnect();
+  }, [ onBottomReached ]);
+  return (
+    <ul className="PostList">
+      {posts.map((p, i) => <PostListing key={i} post={p} />)}
+      <div ref={bottom} />
+    </ul>
+  );
+}
+```
+
+In `MainPage.jsx`, we respond to an `onBottomReached` event by apending the list with more objects:
+
+```jsx
+function MainPage({ api, onAsyncLoad }) {
+  const [ posts, setPosts ] = useState(() => api.getPosts(0, 20));
+  const more = async () => {
+    const existing = await posts;
+    const extra = await api.getPosts(existing.length, 20);
+    setPosts([ ...existing, ...extra ]);
+  };
+  return (
+    <div className="Page">
+      <Suspense fallback={<Loading onUnmount={onAsyncLoad}/>}>
+        <PostList posts={posts} onBottomReached={more} />
+      </Suspense>
+    </div>
+  );
+}
+```
+
+That works pretty well. Since the other pages are going to need the same logic, let us encapsulate 
+it in a custom hook in `utils.js`:
+
+```js
+export function usePagination(cb, count = 20) {
+  const [ objects, setObjects ] = useState(() => cb(0, count));
+  const more = async () => {
+    const existing = await objects;
+    const extra = await cb(existing.length, count);
+    if (extra.length > 0) {
+      setObjects([ ...existing, ...extra ]);
+    }
+  };
+  return [ objects, more ];
+}
+```
+
+And `MainPage` becomes:
+
+```jsx
+function MainPage({ api, onAsyncLoad }) {
+  const [ posts, more ] = usePagination((offset, limit) => api.getPosts(offset, limit));
+  return (
+    <div className="Page">
+      <Suspense fallback={<Loading onUnmount={onAsyncLoad}/>}>
+        <PostList posts={posts} onBottomReached={more} />
+      </Suspense>
+    </div>
+  );
+}
+```
+
+## Transition to synchronous operation
+
+Let us implement the switch to usingg the full file. First we need to import the `database` 
+namespace, which has our synchronous functions:
+
+```jsx
+import { __zigar, database, remote } from '../zig/backend.zig';
+```
+
+Then we add a callback that downloads the file and reopens the database:
+
+```jsx
+function App() {
+  const [ api, setApi ] = useState(() => remote);
+  let Page = MainPage;
+
+  let started = false;
+  const transition = useCallback(async () => {
+    if (started) return;
+    // download the file
+    const response = await fetch(rwt);
+    const buffer = await response.arrayBuffer();
+    localFile = new Uint8Array(buffer);
+    // close the database and shut down the web worker
+    await remote.close();  
+    remote.shutdown();  
+    // reopen it using the cache file and set the API
+    database.open('/local.db');
+    setApi(() => database);
+  }, [ database, remote ]);
+  return (
+    <div className="App">
+      <TopNav api={api} />
+      <Page api={api} onAsyncLoad={transition}/>
+    </div>
+  );
+}
+```
+
+From now on, data retrieval will be near instantaneous. You wouldn't notice that scrolling down the
+page though, since the infinite scroll mechanism is designed to mask loading time. It'll be more 
+apparent when you navigate to a new page. So let us get to that part.
+
+## Routing
+
+We're not going to employ any fancy routing scheme. Simple conditional statements are good enough.
+The first thing we'll do is create placeholder components for the site's other pages: 
+`ArticlePage`, `AuthorPage`, `CategoryPage`, `SearchPage`, and `TagPage`. Just an 
+"Under constructor" statement for the time being:
+
+```jsx
+function TagPage({ api, route }) {
+  return <h1>Under construction</h1>;
+}
+
+export default TagPage;
+```
+
+Then we add a function in `utils.js` that parses a 
+[location](https://developer.mozilla.org/en-US/docs/Web/API/Location) or 
+[anchor](https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement):
+
+```js
+export function parseRoute(location) {
+  const url = new URL(location);
+  const parts = url.pathname.split('/').filter(p => !!p);
+  const query = {};
+  for (const [ name, value ] of url.searchParams) {
+    query[name] = value;
+  }
+  return { parts, query };
+}
+```
+
+In `App.jsx`, we add the state `route` and use it to control which page gets rendered:
+
+```jsx
+  const [ route, setRoute ] = useState(() => parseRoute(window.location));
+  let Page;
+  if (route.query.search) {
+    Page = SearchPage;
+  } else {
+    switch (route.parts[0]) {
+      case undefined: Page = MainPage; break;
+      case 'authors': Page = AuthorPage; break;
+      case 'tags': Page = TagPage; break;
+      default: Page = (route.parts[1]) ? ArticlePage : CategoryPage; break;
+    }
+  }
+```
+
+We use a `useEffect` hook to install listeners that trap clicks on links and usage of the 
+back/forward buttons:
+
+```jsx
+  useEffect(() => {
+    const onLinkClick = (evt) => {
+      const { location, history } = window;
+      const { target, button, defaultPrevented } = evt;
+      if (button === 0 && !defaultPrevented) {
+        const link = target.closest('A');
+        if (link && !link.target && !link.download && link.origin === location.origin) {
+          if (link.pathname !== location.pathname || link.search !== location.search) {
+            history.pushState({}, 'undefined', link);
+            setRoute(parseRoute(link));
+          }
+          evt.preventDefault();
+        }
+      }
+    };
+    const onPopState = (evt) => {
+      const { location } = window;
+      setRoute(parseRoute(location));
+    };
+    window.addEventListener('click', onLinkClick, true);
+    window.addEventListener('popstate', onPopState, true);
+    return () => {
+      window.removeEventListener('click', onLinkClick, true);
+      window.removeEventListener('popstate', onPopState, true);
+    };    
+  }, []); 
+```
+
+Finally, we pass the route into the top nav and the page component:
+
+```jsx
+    <div className="App">
+      <TopNav api={api} route={route} />
+      <Page api={api} route={route} onAsyncLoad={transition}/>
+    </div>
+```
+
+## Loading an article
+
