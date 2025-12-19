@@ -459,7 +459,7 @@ const Post = struct {
 pub fn getPosts(allocator: std.mem.Allocator, offset: usize, limit: usize) ![]Post {
     var stmt = try SQL("sql/get-posts.sql").prepare();
     defer stmt.reset();
-    return stmt.all(Post, allocator, .{}, .{ limit, offset });
+    return try stmt.all(Post, allocator, .{}, .{ limit, offset });
 }
 ```
 
@@ -560,10 +560,10 @@ Then `TopNav.jsx`:
 function TopNav({}) {
   return (
     <div className="TopNav">            
-      <div className="search">
+      <form className="search">
         <input type="text" placeholder="Search"/>
-      </div>
-      <h2>Client-side database demo</h2>
+      </form>
+      <h2><a href="/">Client-side database demo</a></h2>
     </div>
   );
 }
@@ -752,6 +752,11 @@ And update `App.css`:
   margin-bottom: .5em;
 }
 
+.TopNav a:link,
+.TopNav a:visited {
+  color: #000000;
+}
+
 .TopNav .search {
   float: right;
 }
@@ -937,7 +942,7 @@ function App() {
   let Page = MainPage;
 
   let started = false;
-  const transition = useCallback(async () => {
+  const onTransition = useCallback(async () => {
     if (started) return;
     // download the file
     const response = await fetch(rwt);
@@ -953,7 +958,7 @@ function App() {
   return (
     <div className="App">
       <TopNav api={api} />
-      <Page api={api} onAsyncLoad={transition}/>
+      <Page api={api} onAsyncLoad={onTransition}/>
     </div>
   );
 }
@@ -1023,7 +1028,7 @@ back/forward buttons:
         const link = target.closest('A');
         if (link && !link.target && !link.download && link.origin === location.origin) {
           if (link.pathname !== location.pathname || link.search !== location.search) {
-            history.pushState({}, 'undefined', link);
+            history.pushState({}, '', link);
             setRoute(parseRoute(link));
           }
           evt.preventDefault();
@@ -1048,9 +1053,196 @@ Finally, we pass the route into the top nav and the page component:
 ```jsx
     <div className="App">
       <TopNav api={api} route={route} />
-      <Page api={api} route={route} onAsyncLoad={transition}/>
+      <Page api={api} route={route} onAsyncLoad={onTransition}/>
     </div>
 ```
 
 ## Loading an article
+
+Returning our gaze to the backend, we'll add a function that retrieve an article from the database.
+First, we need a SQL query. In `zig/sql`, create `get-post.sql`:
+
+```sql
+SELECT
+  a.slug, 
+  a.date, 
+  a.title, 
+  a.excerpt,
+  a.content,
+  b.name || '|' || b.slug AS author, 
+  (
+	SELECT group_concat(d.name || '|' || d.slug, ',') 
+	FROM post_tags c 
+	INNER JOIN tags d ON c.tag_id = d.id 
+	WHERE c.post_id = a.id
+  ) AS tags,
+  (
+	SELECT group_concat(d.name || '|' || d.slug, ',') 
+	FROM post_categories c 
+	INNER JOIN categories d ON c.category_id = d.id 
+	WHERE c.post_id = a.id
+  ) AS categories
+FROM posts a 
+INNER JOIN users b ON a.author_id = b.id
+WHERE a.slug = ?;
+```
+
+It's largely similar to our previous query. We've swapped in a `WHERE` clause and are using now
+the table with contents.
+
+In `database.zig`, we add the function that runs it:
+
+```zig
+pub fn getPost(allocator: std.mem.Allocator, slug: []const u8) !Post {
+    var stmt = try SQL("sql/get-post.sql").prepare();
+    defer stmt.reset();
+    return try stmt.oneAlloc(Post, allocator, .{}, .{slug}) orelse error.NotFound;
+}
+```
+
+It's also similar to what we had written before. `oneAlloc()` returns `null` when there is no 
+match. When that happens we choose to return an error instead.
+
+Go to `backend.zig` and add the async version of the function:
+
+```zig
+    pub const getPost = work_queue.promisify(database.getPost);
+```
+
+And that's it--the backend portion is done. Now return to the JavaScript side and build out the 
+page. `ArticlePage` has the same basic structure as `MainPage`:
+
+```jsx
+import { Suspense, use } from "react";
+import { isPromise } from "../utils";
+import Html from "../widgets/Html";
+import Loading from "../widgets/Loading";
+
+function ArticlePage({ api, route, onAsyncLoad }) {
+  const slug = route.parts[1];
+  const post = api.getPost(slug);
+  return (
+    <div className="Page">
+      <Suspense fallback={<Loading onUnmount={onAsyncLoad}/>}>
+        <Article post={post} />
+      </Suspense>
+    </div>
+  );
+}
+
+function Article({ post }) {
+  post = isPromise(post) ? use(post) : post;
+  const tags = post.tags.split(',').filter(t => !!t);
+  const [ authorName, authorSlug ] = post.author.split('|');
+  const authorUrl = `/authors/${authorSlug}/`;
+  const date = new Date(post.date).toLocaleDateString();
+  return (
+    <div className="Article">
+      <div className="title"><Html content={post.title} /></div>
+      <div className="author-date">
+        by <a href={authorUrl}>{authorName}</a> <span className="date">({date})</span>
+      </div>
+      <div className="tags">
+        {
+          tags.map((t, i) => {
+            const [ name, slug ] = t.split('|');
+            const url = `/tags/${slug}/`;
+            return <a key={i} href={url}>{name}</a>;
+          })
+        }
+      </div>
+      <div className="content"><Html content={post.content} /></div>
+    </div>
+  );
+}
+
+export default ArticlePage;
+```
+
+`ArticlePage` makes the API call and pass the result to `Article`, which would draw itself if data
+is immediately available. Otherwise it'd suspend itself until the promise is fulfilled. 
+
+Finally we need some extra CSS:
+
+```css
+.PostListing .tags a,
+.Article .tags a {  
+  display: inline-block;
+  background-color: #333355;
+  color: #ffffff;
+  font-size: 0.8em;
+  padding: 1px 6px 1px 6px;
+  margin-right: 4px;
+  border-radius: 5px;
+}
+
+.PostListing .tags a:hover,
+.Article .tags a:hover {
+  color: #eeee00;
+}
+
+.Article .title {
+  font-size: 2em;
+  font-weight: bold;
+}
+
+.Article .author-date {
+  float: left;
+}
+
+.Article .date {
+  margin-left: .5em;
+}
+
+.Article .tags {
+  float: right;
+}
+
+.Article .content {  
+  clear: both;
+  padding-top: 1em;
+}
+```
+
+And the result:
+
+![Screenshot](images/sqlite-rwt-screenshot-2.png)
+
+The site's speediness is much more apparent now. When you on a link, the contents appear 
+immediately. There's no perceivable delay. 
+
+## Implementing search
+
+So far, we haven't done anything that we couldn't do with static HTML files. Modern web servers can 
+serve static files blazingly fast without requiring much computational resources. Stuff gets sent 
+straight from the kernel. The one feature that justifies the existence of this tutorial is 
+full-text search. That's what we're going to tackle next.
+
+Our `TopNav` component is just a placeholder currently. Nothing happens if you type something into
+the search box. The first thing we're going to do is to wire it up so that it'd send what the user
+has entered to the parent component (i.e. `App`) once he's stopped typing:
+
+```jsx
+import { useCallback, useEffect, useState } from "react";
+
+function TopNav({ route, onSearch }) {
+  const [ search, setSearch ] = useState('');
+  const onChange = useCallback((evt) => setSearch(evt.target.value), []);
+  const onSubmit = useCallback(() => onSearch?.(search), [ search, onSearch ]);
+  useEffect(() => {
+    const timeout = setTimeout(onSubmit, 250);
+    return () => clearTimeout(timeout);
+  }, [ onSubmit ]);
+  return (
+    <div className="TopNav">            
+      <form className="search" onSubmit={onSubmit}>
+        <input type="text" value={search} placeholder="Search" onChange={onChange} />
+      </form>
+      <h2><a href="/">Client-side database demo</a></h2>
+    </div>
+  );
+}
+
+export default TopNav;
+```
 
