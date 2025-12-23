@@ -61,7 +61,7 @@ Missing from the diagram above is the
 table. It's a [FTS5](https://sqlite.org/fts5.html) virtual table. It functions basically as an 
 full-text index for the table `posts`. It's an 
 [external content table](https://sqlite.org/fts5.html#external_content_tables), so it's also like a
-view.
+view in a way.
 
 ## Getting started
 
@@ -991,11 +991,11 @@ Then we add a function in `utils.js` that parses a
 export function parseRoute(location) {
   const url = new URL(location);
   const parts = url.pathname.split('/').filter(p => !!p);
-  const query = {};
+  const params = {};
   for (const [ name, value ] of url.searchParams) {
-    query[name] = value;
+    params[name] = value;
   }
-  return { parts, query };
+  return { parts, params };
 }
 ```
 
@@ -1003,15 +1003,33 @@ In `App.jsx`, we add the state `route` and use it to control which page gets ren
 
 ```jsx
   const [ route, setRoute ] = useState(() => parseRoute(window.location));
-  let Page;
-  if (route.query.search) {
+  let Page, key;
+  if (route.params.search) {
     Page = SearchPage;
+    key = route.params.search;
   } else {
     switch (route.parts[0]) {
-      case undefined: Page = MainPage; break;
-      case 'authors': Page = AuthorPage; break;
-      case 'tags': Page = TagPage; break;
-      default: Page = (route.parts[1]) ? ArticlePage : CategoryPage; break;
+      case undefined: 
+        Page = MainPage; 
+        key = '';
+        break;
+      case 'authors': 
+        Page = AuthorPage; 
+        key = route.parts[1];
+        break;
+      case 'tags': 
+        Page = TagPage; 
+        key = route.parts[1];
+        break;
+      default:
+        if (route.parts[1]) {
+          Page = ArticlePage
+          key = route.parts[1];
+        } else {
+          Page = CategoryPage; 
+          key = route.parts[0];
+        }
+        break;
     }
   }
 ```
@@ -1053,7 +1071,7 @@ Finally, we pass the route into the top nav and the page component:
 ```jsx
     <div className="App">
       <TopNav api={api} route={route} />
-      <Page api={api} route={route} onAsyncLoad={onTransition}/>
+      <Page key={key} api={api} route={route} onAsyncLoad={onTransition}/>
     </div>
 ```
 
@@ -1109,7 +1127,7 @@ Go to `backend.zig` and add the async version of the function:
     pub const getPost = work_queue.promisify(database.getPost);
 ```
 
-And that's it--the backend portion is done. Now return to the JavaScript side and build out the 
+And that's it--the backend portion is done. We now return to the JavaScript side and build out the
 page. `ArticlePage` has the same basic structure as `MainPage`:
 
 ```jsx
@@ -1209,12 +1227,53 @@ And the result:
 ![Screenshot](images/sqlite-rwt-screenshot-2.png)
 
 The site's speediness is much more apparent now. When you on a link, the contents appear 
-immediately. There's no perceivable delay. 
+immediately. There's no perceivable delay.
+
+## Adding error boundary
+
+At this point, let us put an 
+[error boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) 
+around the page component so that we'd see what happened when an error occurs (for instance, an 
+article does not actually exist).
+
+Create `ErrorBoundary.jsx` in `widgets`:
+
+```jsx
+import { Component } from "react";
+
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return <h1>{this.state.error.message}</h1>;
+    }
+    return this.props.children; 
+  }
+}
+
+export default ErrorBoundary;
+```
+
+Then in `App.jsx`:
+
+```jsx
+      <ErrorBoundary key={key}>
+        <Page api={api} route={route} onAsyncLoad={onTransition}/>
+      </ErrorBoundary>
+```
 
 ## Implementing search
 
 So far, we haven't done anything that we couldn't do with static HTML files. Modern web servers can 
-serve static files blazingly fast without requiring much computational resources. Stuff gets sent 
+serve static files blazingly fast without requiring much computational resources. Data gets sent 
 straight from the kernel. The one feature that justifies the existence of this tutorial is 
 full-text search. That's what we're going to tackle next.
 
@@ -1225,18 +1284,25 @@ has entered to the parent component (i.e. `App`) once he's stopped typing:
 ```jsx
 import { useCallback, useEffect, useState } from "react";
 
-function TopNav({ route, onSearch }) {
-  const [ search, setSearch ] = useState('');
-  const onChange = useCallback((evt) => setSearch(evt.target.value), []);
-  const onSubmit = useCallback(() => onSearch?.(search), [ search, onSearch ]);
+function TopNav({ api, route, onSearch }) {
+  const { search: currentSearch = '' } = route.params;
+  const [ search, setSearch ] = useState(currentSearch);
+  const onChange = useCallback(evt => setSearch(evt.target.value), []);
+  const onAction = useCallback(() => {
+    if (search !== currentSearch) {
+      onSearch?.({ search });
+    }
+  }, [ search, currentSearch ]);
   useEffect(() => {
-    const timeout = setTimeout(onSubmit, 250);
+    const timeout = setTimeout(onAction, 500);
     return () => clearTimeout(timeout);
-  }, [ onSubmit ]);
+  }, [ onAction ]);
+  useEffect(() => setSearch(currentSearch), [ currentSearch ]);
   return (
     <div className="TopNav">            
-      <form className="search" onSubmit={onSubmit}>
-        <input type="text" value={search} placeholder="Search" onChange={onChange} />
+      <form className="search" action={onAction}>
+        <input type="text" value={search} placeholder="Search" onChange={onChange}
+        />
       </form>
       <h2><a href="/">Client-side database demo</a></h2>
     </div>
@@ -1245,4 +1311,177 @@ function TopNav({ route, onSearch }) {
 
 export default TopNav;
 ```
+
+The in `App.jsx`, we add a callback function:
+
+```jsx
+  const onSearch = useCallback(({ search }) => {
+    const { location, history } = window;
+    const url = new URL(location);
+    const wasSearching = !!url.searchParams.get('search');
+    if (search) {
+      url.searchParams.set('search', search);
+    } else {
+      url.searchParams.delete('search');
+    }
+    if (wasSearching) {
+      history.replaceState({}, '', url);
+    } else {
+      history.pushState({}, '', url);
+    }
+    setRoute(parseRoute(url, true));
+  }, []);
+```
+
+And pass it to `TopNav`:
+
+```jsx
+      <TopNav api={api} route={route} onSearch={onSearch}/>
+```
+
+Now we need to write a SQL query for performing the actual search. In the sub-directory `zig/sql`,
+add `find-posts.sql`:
+
+```sql
+SELECT 
+  a.slug,
+  a.date,
+  highlight(search, 0, '<mark>', '</mark>') as title,
+  highlight(search, 1, '<mark>', '</mark>') as excerpt,
+  NULL as content,
+  b.name || '|' || b.slug AS author, 
+  (
+	SELECT group_concat(d.name || '|' || d.slug, ',') 
+	FROM post_tags c 
+	INNER JOIN tags d ON c.tag_id = d.id 
+	WHERE c.post_id = a.rowid
+  ) AS tags,
+  (
+	SELECT group_concat(d.name || '|' || d.slug, ',') 
+	FROM post_categories c 
+	INNER JOIN categories d ON c.category_id = d.id 
+	WHERE c.post_id = a.rowid
+  ) AS categories
+FROM search a 
+INNER JOIN users b ON a.author_id = b.id
+WHERE a.search MATCH ?
+ORDER BY {s}
+LIMIT ?
+OFFSET ?;
+```
+
+Here we query the virtual table `search`, which mirrors the contents of `posts`. We use 
+FTS5's [highlight](https://sqlite.org/fts5.html#the_highlight_function) function to put 
+`<mark>` tags around matching words. For the sort order, we'll insert different text into 
+`{s}` using `comptimePrint()`.
+
+We also need a second query that returns the number of search results. `find-post-count.sql` is 
+very simple:
+
+```sql
+SELECT 
+  COUNT(*) AS count
+FROM search
+WHERE search MATCH ?
+```
+
+Having written the SQL statements, we can now create the functions. In `database.zig`, first 
+modify `SQL()` so that it accepts parameters for `comptimePrint()`:
+
+```zig
+fn SQL(comptime path: []const u8, comptime params: anytype) type {
+    return struct {
+        const sql_templ = @embedFile(path);
+        const sql = std.fmt.comptimePrint(sql_templ, params);
+```
+
+Make necessary adjustments to `getPosts()` and `getPost()`. Then add an enum for the possible sort
+orders: 
+
+```zig
+const Order = enum { rank, @"date asc", @"date desc" };
+```
+
+Visitors will be able to choose between sort by relavance and by date, ascending or descending. 
+
+We make use of this enum in `findPosts()`:
+
+```zig
+pub fn findPosts(allocator: std.mem.Allocator, search: []const u8, order: Order, offset: usize, limit: usize) ![]Post {
+    switch (order) {
+        inline else => |o| {
+            var stmt = try SQL("sql/find-posts.sql", .{@tagName(o)}).prepare();
+            defer stmt.reset();
+            return try stmt.all(Post, allocator, .{}, .{ search, limit, offset });
+        },
+    }
+}
+```
+
+We also add `findPostCount()`:
+
+```zig
+const Count = struct { count: u32 };
+
+pub fn findPostCount(search: []const u8) !u32 {
+    var stmt = try SQL("sql/find-post-count.sql", .{}).prepare();
+    defer stmt.reset();
+    const result = try stmt.one(Count, .{}, .{search}) orelse unreachable;
+    return result.count;
+}
+```
+
+And add both of them to the `remote` namespace in `backend.zig`:
+
+```zig
+    pub const findPosts = work_queue.promisify(database.findPosts);
+    pub const findPostCount = work_queue.promisify(database.findPostCount);
+```
+
+After writing the backend functions, we go back onto the JavaScript side and create the search 
+page:
+
+```jsx
+import { Suspense, use, useCallback } from "react";
+import { isPromise, usePagination } from "../utils";
+import Loading from "../widgets/Loading";
+import PostList from "../widgets/PostList";
+
+function SearchPage({ api, route, onAsyncLoad }) {
+  const { search, sort = 'rank' } = route.params;
+  const [ posts, more ] = usePagination((offset, limit) => api.findPosts(search, sort, offset, limit));
+  const count = api.findPostCount(search);
+  return (
+    <div className="Page">
+      <Suspense fallback={<Loading onUnmount={onAsyncLoad}/>}>
+        <PostCount count={count} />
+        <PostList posts={posts} onBottomReached={more} />
+      </Suspense>
+    </div>
+  );
+}
+
+function PostCount({ count }) {
+  count = isPromise(count) ? use(count) : count;
+  const s = (count !== 1) ? 's' : '';
+  return (
+    <div className="PostCount">
+      {count} result{s}
+    </div>
+  );
+}
+```
+
+And a CSS class in `App.css`:
+
+```css
+.PostCount {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+```
+
+If we type "Intel Apple" into the search box, we get the following result:
+
+![Screenshot](images/sqlite-rwt-screenshot-3.png)
 
