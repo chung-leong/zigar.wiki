@@ -1315,16 +1315,15 @@ export default TopNav;
 The in `App.jsx`, we add a callback function:
 
 ```jsx
-  const onSearch = useCallback(({ search }) => {
+  const onSearch = useCallback(({ search, replace = false }) => {
     const { location, history } = window;
     const url = new URL(location);
-    const wasSearching = !!url.searchParams.get('search');
     if (search) {
       url.searchParams.set('search', search);
     } else {
       url.searchParams.delete('search');
     }
-    if (wasSearching) {
+    if (replace) {
       history.replaceState({}, '', url);
     } else {
       history.pushState({}, '', url);
@@ -1485,3 +1484,122 @@ If we type "Intel Apple" into the search box, we get the following result:
 
 ![Screenshot](images/sqlite-rwt-screenshot-3.png)
 
+## Changing sort order
+
+We're still missing a drop-down for controlling the sort order. Let us add that to the search page:
+
+```jsx
+function SearchPage({ api, route, onAsyncLoad, onSearch }) {
+  const { search, sort = 'rank' } = route.params;
+  const [ posts, more ] = usePagination((offset, limit) => api.findPosts(search, sort, offset, limit));
+  const count = api.findPostCount(search);
+  const onOrderChange = useCallback((evt) => {
+    const sort = evt.target.value;
+    onSearch?.({ search, sort, replace: true });
+  }, [ search, onSearch ]);
+  return (
+    <div className="Page">
+      <Suspense fallback={<Loading onUnmount={onAsyncLoad}/>}>
+        <PageOrder order={sort} onChange={onOrderChange} />
+        <PostCount count={count} />
+        <PostList posts={posts} onBottomReached={more} />
+      </Suspense>
+    </div>
+  );
+}
+```
+```jsx
+function PageOrder({ order, onChange }) {
+  return (
+    <div className="PostOrder">
+      <select onChange={onChange} value={order}>
+        <option value="rank">Relevance</option>
+        <option value="date desc">Date</option>
+        <option value="date asc">Date (ascending)</option>
+      </select>
+    </div>
+  );
+}
+```
+```
+.PostOrder {
+  float: right;
+}
+```
+
+In `App.jsx`, we have to adjust the key:
+
+```jsx
+    key = `${route.params.search}-${route.params.sort}`;
+```
+
+And the callback:
+
+```jsx
+  const onSearch = useCallback(({ search, sort, replace = false }) => {
+    const { location, history } = window;
+    const url = new URL(location);
+    if (search) {
+      url.searchParams.set('search', search);
+      if (sort) {
+        url.searchParams.set('sort', sort);
+      }
+    } else {
+      url.searchParams.delete('search');
+      url.searchParams.delete('sort');
+    }
+    if (replace) {
+      history.replaceState({}, '', url);
+    } else {
+      history.pushState({}, '', url);
+    }
+    setRoute(parseRoute(url, true));
+  }, []);
+```
+
+Which needs to be passed into the page component:
+
+```jsx
+        <Page api={api} route={route} onAsyncLoad={onTransition} onSearch={onSearch}/>
+```
+
+## Checking for syntax error
+
+SQLite's FTS5 extension let you use boolean operator to refine a search. For example, the query 
+"Intel NOT AMD" would return articles containing "Intel" but not "AMD". The phrase needs to 
+comply with FTS5's [syntax rule](https://sqlite.org/fts5.html#full_text_query_syntax). If you type
+in "Intel NOT", you would get an error. Obviously, this is not user-friendly behavior. We don't 
+want the timer to trigger the search when it wouldn't work.
+
+In `TopNav.jsx`, we insert a try-catch block that calls `findPosts()`:
+
+```jsx
+  const [ status, setStatus ] = useState('ok');
+  const onAction = useCallback(() => {
+    let status = 'ok';
+    if (search !== currentSearch) {
+      try {
+        api.findPosts(search, 'rank', 0, 1);
+        const replace = search.startsWith(currentSearch);
+        onSearch?.({ search, replace });
+      } catch {
+        status = 'faulty';
+      }
+    }
+    setStatus(status);
+  }, [ search, currentSearch ]);
+```  
+
+We set the `input`'s class name to `status:
+
+```jsx
+        <input className={status} type="text" value={search} placeholder="Search" onChange={onChange}/>
+```
+
+And color it red when it's faulty:
+
+```css
+.TopNav input.faulty {
+  background-color: #ffdddd;
+}
+```
