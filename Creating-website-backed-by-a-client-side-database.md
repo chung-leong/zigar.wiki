@@ -714,6 +714,7 @@ And update `App.css`:
   max-width: 1280px;
   margin: 0 auto;
   flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .Loading {
@@ -744,12 +745,19 @@ And update `App.css`:
 .TopNav {
   width: 100%;
   background-color: #ccccee;
-  padding: .5em 1em .5em 2em;
 }
 
 .TopNav h2 {
-  margin-top: .5em;
-  margin-bottom: .5em;
+  margin-left: .5em;
+}
+
+.TopNav input.faulty {
+  background-color: #ffdddd;
+}
+
+.TopNav h2 {
+  margin: 0;
+  padding: 0.5em;
 }
 
 .TopNav a:link,
@@ -759,6 +767,7 @@ And update `App.css`:
 
 .TopNav .search {
   float: right;
+  padding: .5em;
 }
 
 .PostList {
@@ -835,6 +844,11 @@ body {
 
 a:visited, a:link {
   text-decoration: none;
+}
+
+img {
+  max-width: 90vw;
+  height: auto;
 }
 ```
 
@@ -1590,7 +1604,7 @@ In `TopNav.jsx`, we insert a try-catch block that calls `findPosts()`:
   }, [ search, currentSearch ]);
 ```  
 
-We set the `input`'s class name to `status:
+We set our `input`'s class name to `status`:
 
 ```jsx
         <input className={status} type="text" value={search} placeholder="Search" onChange={onChange}/>
@@ -1603,3 +1617,87 @@ And color it red when it's faulty:
   background-color: #ffdddd;
 }
 ```
+
+## Adding other pages
+
+The other pages of the site largely resemble `MainPage`. Each runs a query that retrieves a list 
+of articles based on a specific criterion and list them using the `PostList` component. Instead of
+explaining them I'm just going to provide links to the JavaScript code and SQL statements used:
+
+* [AuthorPage.jsx](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/pages/AuthorPage.jsx) 
+ ([get-post-by-author.sql](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/zig/sql/get-posts-by-author.sql))
+* [TagPage.jsx](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/pages/TagPage.jsx) 
+ ([get-post-by-tag.sql](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/zig/sql/get-posts-by-tag.sql))
+* [CategoryPage.jsx](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/pages/CategoryPage.jsx) 
+ ([get-post-by-category.sql](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/zig/sql/get-posts-by-category.sql))
+
+The menu bar is also implemented using the same exact technique already described:
+
+* [TopNav.jsx](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/widgets/TopNav.jsx#L41) 
+ ([get-categories.sql](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/zig/sql/get-categories.sql))
+
+## Fixing issues related to scrolling
+
+Our website still suffers from issues related to scrolling. The most glaring is how the page 
+doesn't scroll back to the top when we navigate to an article. We can fix this easily. In 
+`utils.js`, add a second argument to `parseRoute` indicating whether a page transition is forward 
+or backward:
+
+```js
+export function parseRoute(location, forward = false) {
+  const url = new URL(location);
+  const parts = url.pathname.split('/').filter(p => !!p);
+  const params = {};
+  for (const [ name, value ] of url.searchParams) {
+    params[name] = value;
+  }
+  return { parts, params, forward };
+}
+```
+
+In `onLinkClick` in `App.jsx`, passed `true` as this second argument:
+
+```js
+            setRoute(parseRoute(link, true));
+```
+
+Then add a `useEffect()` hook that acts upon it:
+
+```jsx
+  useEffect(() => {
+    if (route.forward) {
+      window.scroll(0, 0);
+    }
+  }, [ route ]);
+```
+
+Another noticable (and quite annoying) problem is the misbehavior of the back button. After 
+navigating to an article, clicking the back button would not restore the original scroll position
+if the article in question is further down the list, outside the initial 20 that get retrieved. 
+The page is simply not tall enough yet.
+
+Again, we can fix this easily. We just need to store the already-retrieved count in the URL:
+
+```js
+export function usePagination(cb, count = 20) {
+  const [ objects, setObjects ] = useState(() => {
+    const { hash } = window.location;
+    const initialCount = /^#\d+$/.test(hash) ? parseInt(hash.slice(1)) : count;
+    return cb(0, initialCount)
+  });
+  const more = async () => {
+
+    const existing = await objects;
+    const extra = await cb(existing.length, count);
+    if (extra.length > 0) {
+      const list = [ ...existing, ...extra ];
+      setObjects(list);
+      const url = new URL(window.location);
+      url.hash = `#${list.length}`;
+      window.history.replaceState({}, '', url);
+    }
+  };
+  return [ objects, more ];
+}
+```
+
