@@ -9,7 +9,8 @@ hackers defacing your site either. Static files are, for the most part, invulner
 
 From a visitor's perspective the experience is excellent. As the database is local, data queries
 will finish nearly instantaneously. No waiting for pages to load. Requested information will 
-simply appear.
+simply appear. And the site will continue to function even after he's gone offline (after boarding 
+a plane, for example).
 
 Of course, only certain type of websites can work with a client-side database. You're limited to 
 read-only access. For something like a CMS, that's sufficient.
@@ -17,17 +18,23 @@ read-only access. For something like a CMS, that's sufficient.
 For this exercise we're going to use the contents from a real website. 
 [Real World Tech](https://www.realworldtech.com/), ran by 
 [David Kanter](https://www.linkedin.com/in/kanterd/), was an online publication that provided 
-in-depth articles about CPU architecture. Currently, the site is dormant, kept alive mainly for 
+in-depth articles about CPU architectures. Currently, the site is dormant, kept alive mainly for
 historic record. The data set covers a timespan of two decades, with 374 articles in total. 
+
+## Finished product
+
+Since this tutorial is fairly long, you might want to have a look at 
+[the resulting web site](https://zigar.net/demos/rollup-plugin-zigar/sqlite-rwt/) first to get a
+sense of what we're building.
 
 ## Basic approach
 
-The database in question is around 14 MB in size--or 5 MB after compression. On sub-par internet
-connection it could a few seconds to download. In order to avoid long delay prior to the first 
-contentful paint, we're going to handle the initial page load differently. When SQLite performs
-a read operation, instead of returning the data immediaitely we'll send a HTTP range request to the
-server for that chunk. Only a small portion of the database file will be retrieved as a result of 
-the initial queries.
+The database containg the site contents is around 14 MB in size--or 5 MB after compression. On a 
+sub-par internet connection it could take a few seconds to download. In order to avoid long delay 
+prior to the first contentful paint, we're going to handle the initial page load differently. When 
+SQLite performs a read operation, instead of returning the data immediaitely we'll send a HTTP 
+range request to the server for that chunk. Only a small portion of the database file will be 
+retrieved as a result of the initial queries.
 
 After the page has rendered, we initiate the full download. When that finishes, we close the 
 database and reopen it using the in-memory object as the virtual file. 
@@ -185,6 +192,16 @@ Multithreading in turn requires shared memory, which is available only when cert
 are present. We instruct Vite's test server to provide these. When we deploy the app, we'll need
 to configure the production server to do the same.
 
+## Patching the standard library
+
+As of version 0.15.2, Zig doesn't properly support threads in WebAssembly out of the work. You
+need to [patch the standard library](Patching-WebAssembly-thread-implementation) if you haven't
+done so already. Simply run the following command:
+
+```sh
+npx zigar patch
+```
+
 ## First database functions
 
 With the project set up, it's time to start coding. In the `zig` sub-directory create 
@@ -216,8 +233,8 @@ pub fn close() void {
 ```
 
 So we import [zig-sqlite](https://github.com/vrischmann/zig-sqlite#zig-sqlite) and use its 
-functions to open and close a SQLite database. Nothing complicate. We increment a counter when we
-open the file. We'll use that later to detect stale prepared statements.
+functions to open and close a SQLite database. Nothing complicated. When we open the file we 
+increment a counter. We'll use this number later to detect stale prepared statements.
 
 We are not going to import `database.zig` into JavaScript directly. We're going to use a second
 file `backend.zig`, which contains the following:
@@ -358,15 +375,15 @@ await remote.close();
 ```
 
 Before you can start up Vite you'll of course need `rwt.db`. Download the file from 
-[here](https://github.com/chung-leong/zigar/tree/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/assets/rwt.db)
+[here](https://github.com/chung-leong/zigar/raw/refs/heads/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/assets/rwt.db)
 and move it into `src/assets`. Earlier, we've set up Vite to recognize `.db` file as an asset. So 
 importing the file yields an URL to the file.
 
 Once that's done, run `npm run dev` and open the test link. Initial compilation of SQLite might 
 take a while so be patient. If you eventually see the Vite boilerplate, that no errors occurred. 
-Open the development console to see what see went wrong if you get a blank screen.
+Open the development console to see what went wrong if you get a blank screen.
 
-## The first database query
+## First database query
 
 The SQL statement below is used to retrieve a list of posts in reverse chronological order for use
 in the main page: 
@@ -403,7 +420,7 @@ retrieve tags attached to a post and another to retrieve the categories it falls
 concatenate these lists into comma-delimited strings. 
 
 With SQLite, sub-queries typically yield better performance than the equivalent operation through
-with the help of table joints. That's why we're using them here.
+table joints. That's why we're using them here.
 
 As our SQL statements are going to be fairly long, it's more manageable to keep each of them in a 
 separate file (as opposed to embedded them in our source code). Create the sub-directory `sql` in 
@@ -563,7 +580,7 @@ function TopNav({}) {
       <form className="search">
         <input type="text" placeholder="Search"/>
       </form>
-      <h2><a href="/">Client-side database demo</a></h2>
+      <h2><a href="">Client-side database demo</a></h2>
     </div>
   );
 }
@@ -582,28 +599,25 @@ function PostListing({ post }) {
   const categories = post.categories.split(',');
   const tags = post.tags.split(',').filter(t => !!t);
   const [ catName, catSlug ] = categories[0].split('|');
-  const url = `/${catSlug}/${post.slug}/`;
   const date = new Date(post.date).toLocaleDateString();
   const [ authorName, authorSlug ] = post.author.split('|');
-  const authorUrl = `/authors/${authorSlug}/`;
   return (
     <li className="PostListing">
       <div className="date">{date}</div>
       <div className="title">
-        <a href={url}><Html content={post.title} /></a>
+        <a href={`${catSlug}/${post.slug}/`}><Html content={post.title} /></a>
       </div>
       <div className="excerpt">
         <Html content={post.excerpt} />
       </div>
       <div className="author">
-        by <a href={authorUrl}>{authorName}</a>
+        by <a href={`authors/${authorSlug}/`}>{authorName}</a>
       </div>
       <div className="tags">
         {
           tags.map((t, i) => {
             const [ name, slug ] = t.split('|');
-            const url = `/tags/${slug}/`;
-            return <a key={i} href={url}>{name}</a>;
+            return <a key={i} href={`tags/${slug}/`}>{name}</a>;
           })
         }
       </div>
@@ -624,8 +638,8 @@ export default PostList;
 ```
 
 `PostList` can receive either an array of post objects or a promise of one. If it's the latter, 
-we call React's [use](https://react.dev/reference/react/use). When promise is unresolved, React 
-would suspend the component until it's fulfilled. At a higher level a 
+we call React's [use](https://react.dev/reference/react/use) function. If the promise is 
+unresolved, React would suspend the component until it's fulfilled. At a higher level a 
 [suspense boundary](https://react.dev/reference/react/Suspense) would display a fallback in the
 meantime.
 
@@ -650,8 +664,8 @@ function MainPage({ api, onAsyncLoad }) {
 export default MainPage;
 ```
 
-There's where we have the aforementioned suspense boundary. When the fallback component is
-unmounted, we know the page is ready. This will the best time to initiate the download of the full
+Here's where we have the aforementioned suspense boundary. When the fallback component is
+unmounted, we know the page is ready. This is the best time to initiate the download of the full
 database. We'll do this later.
 
 In `App.jsx`, we remove all the boilerplate stuff and change the code to the following: 
@@ -749,10 +763,6 @@ And update `App.css`:
 
 .TopNav h2 {
   margin-left: .5em;
-}
-
-.TopNav input.faulty {
-  background-color: #ffdddd;
 }
 
 .TopNav h2 {
@@ -941,7 +951,7 @@ function MainPage({ api, onAsyncLoad }) {
 
 ## Transition to synchronous operation
 
-Let us implement the switch to usingg the full file. First we need to import the `database` 
+Let us implement the switch to using the full file. First we need to import the `database` 
 namespace, which has our synchronous functions:
 
 ```jsx
@@ -954,7 +964,6 @@ Then we add a callback that downloads the file and reopens the database:
 function App() {
   const [ api, setApi ] = useState(() => remote);
   let Page = MainPage;
-
   let started = false;
   const onTransition = useCallback(async () => {
     if (started) return;
@@ -965,7 +974,7 @@ function App() {
     // close the database and shut down the web worker
     await remote.close();  
     remote.shutdown();  
-    // reopen it using the cache file and set the API
+    // reopen it using the cached file and set the API
     database.open('/local.db');
     setApi(() => database);
   }, [ database, remote ]);
@@ -986,7 +995,7 @@ apparent when you navigate to a new page. So let us get to that part.
 
 We're not going to employ any fancy routing scheme. Simple conditional statements are good enough.
 The first thing we'll do is create placeholder components for the site's other pages: 
-`ArticlePage`, `AuthorPage`, `CategoryPage`, `SearchPage`, and `TagPage`. Just an 
+`ArticlePage`, `AuthorPage`, `CategoryPage`, `SearchPage`, and `TagPage`. With just an 
 "Under constructor" statement for the time being:
 
 ```jsx
@@ -1004,7 +1013,8 @@ Then we add a function in `utils.js` that parses a
 ```js
 export function parseRoute(location) {
   const url = new URL(location);
-  const parts = url.pathname.split('/').filter(p => !!p);
+  const path = url.pathname.slice(import.meta.env.BASE_URL.length);
+  const parts = path.split('/').filter(p => !!p);
   const params = {};
   for (const [ name, value ] of url.searchParams) {
     params[name] = value;
@@ -1084,10 +1094,13 @@ Finally, we pass the route into the top nav and the page component:
 
 ```jsx
     <div className="App">
+      <base href={import.meta.env.BASE_URL} />
       <TopNav api={api} route={route} />
       <Page key={key} api={api} route={route} onAsyncLoad={onTransition}/>
     </div>
 ```
+
+We also add a `<base>` tag here so the site would work when deployed to a sub-directory.
 
 ## Loading an article
 
@@ -1119,7 +1132,7 @@ INNER JOIN users b ON a.author_id = b.id
 WHERE a.slug = ?;
 ```
 
-It's largely similar to our previous query. We've swapped in a `WHERE` clause and are using now
+It's largely similar to our previous query. We've swapped in a `WHERE` clause and are reading now
 the table with contents.
 
 In `database.zig`, we add the function that runs it:
@@ -1166,20 +1179,18 @@ function Article({ post }) {
   post = isPromise(post) ? use(post) : post;
   const tags = post.tags.split(',').filter(t => !!t);
   const [ authorName, authorSlug ] = post.author.split('|');
-  const authorUrl = `/authors/${authorSlug}/`;
   const date = new Date(post.date).toLocaleDateString();
   return (
     <div className="Article">
       <div className="title"><Html content={post.title} /></div>
       <div className="author-date">
-        by <a href={authorUrl}>{authorName}</a> <span className="date">({date})</span>
+        by <a href={`authors/${authorSlug}/`}>{authorName}</a> <span className="date">({date})</span>
       </div>
       <div className="tags">
         {
           tags.map((t, i) => {
             const [ name, slug ] = t.split('|');
-            const url = `/tags/${slug}/`;
-            return <a key={i} href={url}>{name}</a>;
+            return <a key={i} href={`tags/${slug}/`}>{name}</a>;
           })
         }
       </div>
@@ -1318,7 +1329,7 @@ function TopNav({ api, route, onSearch }) {
         <input type="text" value={search} placeholder="Search" onChange={onChange}
         />
       </form>
-      <h2><a href="/">Client-side database demo</a></h2>
+      <h2><a href="">Client-side database demo</a></h2>
     </div>
   );
 }
@@ -1415,7 +1426,7 @@ orders:
 const Order = enum { rank, @"date asc", @"date desc" };
 ```
 
-Visitors will be able to choose between sort by relavance and by date, ascending or descending. 
+Visitors will be able to choose between sort by relavance and by date (ascending or descending). 
 
 We make use of this enum in `findPosts()`:
 
@@ -1621,7 +1632,7 @@ And color it red when it's faulty:
 ## Adding other pages
 
 The other pages of the site largely resemble `MainPage`. Each runs a query that retrieves a list 
-of articles based on a specific criterion and list them using the `PostList` component. Instead of
+of articles based on specific critera and list them using the `PostList` component. Instead of
 explaining them I'm just going to provide links to the JavaScript code and SQL statements used:
 
 * [AuthorPage.jsx](https://github.com/chung-leong/zigar/blob/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/src/pages/AuthorPage.jsx) 
@@ -1646,7 +1657,8 @@ or backward:
 ```js
 export function parseRoute(location, forward = false) {
   const url = new URL(location);
-  const parts = url.pathname.split('/').filter(p => !!p);
+  const path = url.pathname.slice(import.meta.env.BASE_URL.length);
+  const parts = path.split('/').filter(p => !!p);
   const params = {};
   for (const [ name, value ] of url.searchParams) {
     params[name] = value;
@@ -1686,7 +1698,6 @@ export function usePagination(cb, count = 20) {
     return cb(0, initialCount)
   });
   const more = async () => {
-
     const existing = await objects;
     const extra = await cb(existing.length, count);
     if (extra.length > 0) {
@@ -1700,4 +1711,89 @@ export function usePagination(cb, count = 20) {
   return [ objects, more ];
 }
 ```
+
+## Fixing compatibility issues
+
+In `web-file.js`, we're using 
+[bytes()](https://developer.mozilla.org/en-US/docs/Web/API/Response/bytes) to obtain data from the
+HTTP response. As the documentation points out, the function is a recent addition. It's no
+available in older browsers. We should use the widely available 
+[arrayBuffer()](https://developer.mozilla.org/en-US/docs/Web/API/Response/arrayBuffer) instead.
+
+Another problem occurs in Chrome when the database file exists in the browser cache. Instead of
+performing an actual range request Chrome would stimulate it using the cached copy. Since its
+contents are compressed, the length we obtain from the `content-range` header would be wrong.
+What we want to do is retrieve the whole file when we detect the presence of a 
+`content-encoding` header.
+
+Here's `WebFile`'s `create` function with the fixes applied:  
+
+```js
+  static async create(url, prefetch = 16384) {
+    let resp = await fetch(url, {
+      headers: {
+        Range: `bytes=0-16383`,
+      },
+    });
+    let size;
+    if (resp.status === 206) {
+      const encoding = resp.headers.get("content-encoding");
+      if (encoding) {
+        resp = await fetch(url);
+      } else {
+        const range = resp.headers.get("content-range");
+        size = parseInt(range.slice(range.indexOf('/') + 1));   // e.g. "bytes 0-16384/1261568"
+      }
+    }
+    const buffer = await resp.arrayBuffer();
+    if (size === undefined) {
+      size = buffer.byteLength;
+    }
+    const self = new WebFile();
+    self.url = url;
+    self.size = size;
+    self.pos = 0;
+    self.cache = new Uint8Array(buffer);
+    return self;
+  }
+```
+
+## Lowering First Contentful Paint (FCP)
+
+By default, Zigar uses top level await to wait for the download and compilation of the 
+WebAssembly code. This ensures that synchronous Zig functions are immediately available for use
+upon import. Since the first function that gets called is asynchronous, we don't need this. 
+Setting `topLevelAwait` to `false` allows our app to draw the top nav more quickly, making it
+feels more responsive.  
+
+Add the option in `vite.config.js`:
+
+```js
+    zigar({ optimize: 'ReleaseSmall', multithreaded: true, topLevelAwait: false }),
+```
+
+## Deployment
+
+The [demo site](https://zigar.net/demos/rollup-plugin-zigar/sqlite-rwt/) for this tutorial is 
+hosted at Cloudflare. By default, Cloudflare doesn't know how to handle a `.db` file. We need to 
+add a cache rule to enable range requests:
+
+![Cloudfare console](images/sqlite-rwt-cloudflare-cache.png)
+
+And a compression rule to enable compression:
+
+![Cloudfare console](images/sqlite-rwt-cloudflare-compress.png)
+
+## Conclusion
+
+To test the demo site under challenging conditions, I went to the Krakow Central Train Station
+and accessed it using McDonald's free wifi. I got the following performance metrics: 
+
+![Screenshot](images/sqlite-rwt-screenshot-4.png)
+
+Not great but tolerable. The full database file took about 8 seconds to download.
+
+In term of compatibility, the site works well on my old iPhone 8. It also works on Safari running 
+on a 2014 Mac Mini with Monterey. The latest version of Chrome and Firefox, of course, have no 
+problems.
 
