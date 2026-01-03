@@ -1810,7 +1810,7 @@ In term of compatibility, the site works well on my old iPhone 8. It also works 
 on a 2014 Mac Mini with Monterey. The latest versions of Chrome and Firefox, of course, have no 
 problems. To my surprise, it works on a really old Android phone runing Oreo.
 
-So while the technologies used to built our website aren't commonly used, they're widely 
+So while the technologies used to built our website are somewhat esoteric, they're widely 
 supported. Using a client-side SQL database for a web app is entirely viable. I hope this tutorial
 has inspired you to try out the technique yourself.
 
