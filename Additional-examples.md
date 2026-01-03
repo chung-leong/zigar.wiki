@@ -40,3 +40,6 @@
 * [Client-side SQLite with remote file](Client-side-SQLite-with-remote-file)  
   Using HTTP range requests to read a remote file.  
   `vite` `wasm` `package` `multithread` `vfs`
+* [Creating website backed by a client side database](Creating-website-backed-by-a-client-side-database)  
+  Using SQLite on the client side to power a content-rich website with full-text searchable.  
+  `vite` `wasm` `package` `multithread` `vfs`

@@ -235,4 +235,4 @@ Scroll down further and replace the code in the `.detached` case with the follow
                 free(ptr, arg.thread.memory, std.mem.Alignment.@"1", 0);
 ```
 
-That's it! Hopefully by Zig 0.15.0, we will have all these teething issues fully ironed out.
+That's it! Hopefully by Zig 0.16.0, we will have all these teething issues fully ironed out.

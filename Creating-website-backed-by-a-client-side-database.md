@@ -1,9 +1,9 @@
 In this exercise, we're going to create a website backed by a client-side SQL database. The 
 browser is going to download the database file and run queries against it. For this purpose, 
-we're using [SQlite](https://sqlite.org/).
+we're using [SQLite](https://sqlite.org/).
 
 Building a site this way has a number of benefits. Since you no longer need a server instance to
-run a RDBMS, your hosting cost would be significantly lower--possibly zero even. You don't have to
+run a RDBMS, your hosting cost would be significantly lower--possibly zero. You don't have to
 worry about scaling as all computation occurs on your visitors' machines. No worries about 
 hackers defacing your site either. Static files are, for the most part, invulnerable to attacks. 
 
@@ -18,23 +18,23 @@ read-only access. For something like a CMS, that's sufficient.
 For this exercise we're going to use the contents from a real website. 
 [Real World Tech](https://www.realworldtech.com/), ran by 
 [David Kanter](https://www.linkedin.com/in/kanterd/), was an online publication that provided 
-in-depth articles about CPU architectures. Currently, the site is dormant, kept alive mainly for
-historic record. The data set covers a timespan of two decades, with 374 articles in total. 
+in-depth articles about CPU architectures. Currently, the site is dormant. It's kept alive mainly 
+for historic record. The data set covers a timespan of two decades, with 374 articles in total. 
 
 ## Finished product
 
 Since this tutorial is fairly long, you might want to have a look at 
-[the resulting web site](https://zigar.net/demos/rollup-plugin-zigar/sqlite-rwt/) first to get a
+[the resulting website](https://zigar.net/demos/rollup-plugin-zigar/sqlite-rwt/) first to get a
 sense of what we're building.
 
 ## Basic approach
 
 The database containg the site contents is around 14 MB in size--or 5 MB after compression. On a 
 sub-par internet connection it could take a few seconds to download. In order to avoid long delay 
-prior to the first contentful paint, we're going to handle the initial page load differently. When 
-SQLite performs a read operation, instead of returning the data immediaitely we'll send a HTTP 
-range request to the server for that chunk. Only a small portion of the database file will be 
-retrieved as a result of the initial queries.
+prior to the Largest Contentful Paint (LCP), we're going to handle the initial page load 
+differently. When SQLite performs a read operation, instead of returning the data immediaitely 
+we'll send a HTTP range request to the server for that chunk. Only a small portion of the database 
+file will be retrieved as a result of the initial queries.
 
 After the page has rendered, we initiate the full download. When that finishes, we close the 
 database and reopen it using the in-memory object as the virtual file. 
@@ -1254,12 +1254,16 @@ And the result:
 The site's speediness is much more apparent now. When you on a link, the contents appear 
 immediately. There's no perceivable delay.
 
+Articles in the database links to images. If you want to see these, download the 
+[tarball](https://github.com/chung-leong/zigar/raw/refs/heads/main/rollup-plugin-zigar/demos/vite/sqlite-rwt/public/includes.tar.gz)
+and extract the files to `public/includes`.
+
 ## Adding error boundary
 
 At this point, let us put an 
 [error boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) 
-around the page component so that we'd see what happened when an error occurs (for instance, an 
-article does not actually exist).
+around the page component so that we'd see what happened when an error occurs--for instance, when an 
+article does not exist.
 
 Create `ErrorBoundary.jsx` in `widgets`:
 
@@ -1784,6 +1788,15 @@ And a compression rule to enable compression:
 
 ![Cloudfare console](images/sqlite-rwt-cloudflare-compress.png)
 
+Also needed is a `_headers` file at the site's root level, providing the HTTP headers
+needed for multithreading:
+
+```http
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+```
+
 ## Conclusion
 
 To test the demo site under challenging conditions, I went to the Krakow Central Train Station
@@ -1794,6 +1807,12 @@ and accessed it using McDonald's free wifi. I got the following performance metr
 Not great but tolerable. The full database file took about 8 seconds to download.
 
 In term of compatibility, the site works well on my old iPhone 8. It also works on Safari running 
-on a 2014 Mac Mini with Monterey. The latest version of Chrome and Firefox, of course, have no 
-problems.
+on a 2014 Mac Mini with Monterey. The latest versions of Chrome and Firefox, of course, have no 
+problems. To my surprise, it works on a really old Android phone runing Oreo.
 
+So while the technologies used to built our website aren't commonly used, they're widely 
+supported. Using a client-side SQL database for a web app is entirely viable. I hope this tutorial
+has inspired you to try out the technique yourself.
+
+Feel free to leave a comment in the project's 
+[discussion section](https://github.com/chung-leong/zigar/discussions). Feedbacks are most welcomed.
