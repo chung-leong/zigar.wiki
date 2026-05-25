@@ -1,1 +1,1 @@
-pub const Undefined = undefined;
+pub const undefined_value = undefined;

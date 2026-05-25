@@ -49,7 +49,7 @@ try {
 not null (zig)
 ```
 
-`void` can also appear in [structs](struct):
+`void` can also appear in [structs](struct-ᴾᴴᴾ):
 
 ```zig
 const Sound = struct {

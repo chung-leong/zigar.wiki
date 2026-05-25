@@ -5,9 +5,9 @@ encounter it if you explicitly export `undefined`.
 pub const Undefined = undefined;
 ```
 ```js
-import { Undefined } from './undefined-example-1.zig';
+import { undefined_value } from './undefined-example-1.zig';
 
-console.log(Undefined);
+console.log(undefined_value);
 ```
 ```
 undefined
@@ -41,6 +41,9 @@ import { NumberAndUnknown } from './undefined-example-3.zig';
 
 const struct = new NumberAndUnknown({ number: 1234 });
 console.log(struct.valueOf());
+```
+```
+{ number: 1234, unknown: undefined }
 ```
 
 It's different from [void](Type-‣-Void), which is a runtime type.

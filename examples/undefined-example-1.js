@@ -1,3 +1,3 @@
-import { Undefined } from './undefined-example-1.zig';
+import { undefined_value } from './undefined-example-1.zig';
 
-console.log(Undefined);
+console.log(undefined_value);
