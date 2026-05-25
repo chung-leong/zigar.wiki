@@ -1,0 +1,3 @@
+#!/bin/bash
+NAME=`basename "$1".php`
+php -d extension=../../zigar/php-zigar/modules/php_zigar.so $NAME
