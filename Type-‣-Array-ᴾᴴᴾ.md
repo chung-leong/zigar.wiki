@@ -163,4 +163,4 @@ As can be seen in the above example, changing the typed array also changes the d
 object. 
 
 ---
-[Types](Types) | [Vector](Type-‣-Vector) | [Pointer](Type-‣-Pointer)
+[Types](Types-ᴾᴴᴾ) | [Vector](Type-‣-Vector-ᴾᴴᴾ) | [Pointer](Type-‣-Pointer-ᴾᴴᴾ)

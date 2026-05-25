@@ -57,7 +57,7 @@ pub fn print8(number: i8) void {
     std.debug.print("number = {d}\n", .{number});
 }
 ```
-```
+```js
 import { print8 } from './int-example-3.zig&optimize=Debug';
 
 try {
@@ -70,9 +70,9 @@ try {
 args[0]: Int8 cannot represent the value given: 128
 ```
 
-When runtime safety is off, an integer overflow would not cause an error. Te value would simply wrap around.
+When runtime safety is off, an integer overflow would not cause an error. The value would simply wrap around:
 
-```
+```js
 import { print8 } from './int-example-3.zig&optimize=ReleaseSmall';
 
 print8(128);

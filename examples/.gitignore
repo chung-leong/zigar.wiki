@@ -93,4 +93,3 @@ webpack.debug.js
 coverage
 
 .DS_Store
-lib/*
