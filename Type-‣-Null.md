@@ -2,12 +2,12 @@ The literal **null** in Zig is represented as `null` in JavaScript. You will onl
 you explicitly export `null`.
 
 ```zig
-pub const Null = null;
+pub const null_value = null;
 ```
 ```js
-import { Null } from './null-example-1.zig';
+import { null_value } from './null-example-1.zig';
 
-console.log(Null);
+console.log(null_value);
 ```
 ```
 null
@@ -27,6 +27,9 @@ import { NumberAndNothing } from './null-example-2.zig';
 
 const struct = new NumberAndNothing({ number: 1234 });
 console.log(struct.valueOf());
+```
+```
+{ number: 1234, nothing: null }
 ```
 
 ---

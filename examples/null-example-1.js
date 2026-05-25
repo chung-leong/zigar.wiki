@@ -1,3 +1,3 @@
-import { Null } from './null-example-1.zig';
+import { null_value } from './null-example-1.zig';
 
-console.log(Null);
+console.log(null_value);

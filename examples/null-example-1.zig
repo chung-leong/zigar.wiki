@@ -1,1 +1,1 @@
-pub const Null = null;
+pub const null_value = null;
