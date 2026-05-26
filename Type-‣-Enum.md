@@ -19,15 +19,15 @@ print(Pet.cat);
 ```
 ```
 object
-dog
-cat
+pet = dog
+pet = cat
 ```
 
 ## Type conversion 
 
-`string` and `number` are casted automatically to enums with the corresponding name or value.
+`string` and `int` are casted automatically to enums with the corresponding name or value.
 
-```js
+```php
 import { print } from './enum-example-1.zig';
 
 print('dog');
@@ -117,8 +117,7 @@ junk = @enumFromInt(101)
 ## In packed struct
 
 Enums can appear inside [packed structs](Struct#packed-struct) when they're declared with explicit
-integer types (new requirement in Zig 0.12.0). An enum with 4 items would need an `u2`, while an
-enum with 8 items would need `u3`.
+integer types An enum with 4 items would need an `u2`, while an enum with 8 items would need `u3`.
 
 ```zig
 pub const Pet = enum(u2) { dog, cat, dragon, kangaroo };
