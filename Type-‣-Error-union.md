@@ -2,10 +2,9 @@ An **error union** holds either a value or an error. In normal usage you'll not 
 standalone error-union objects. Upon access they would be resolved automatically, either producing
 their assigned values or causing errors to be thrown:
 ```zig
-const MathError = error{negative_number};
-pub fn getSquareRoot(number: f64) MathError!f64 {
+pub fn getSquareRoot(number: f64) !f64 {
     if (number < 0) {
-        return MathError.negative_number;
+        return error.NegativeNumber;
     }
     return @sqrt(number);
 }
