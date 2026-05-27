@@ -80,7 +80,7 @@ console.log(c.integer ?? c.big_integer ?? c.decimal);
 0.12345
 ```
 
-Assignment to an active field would trigger an error:
+Assignment to an inactive field would trigger an error:
 
 ```js
 import module from './tagged-union-example-1.zig';
@@ -249,12 +249,18 @@ pub const c: Number = .{ .decimal = 0.12345 };
 pub const d: Number = .{ .complex = .{ .re = 1, .im = 2 } };
 ```
 ```js
-import { a, b, c, d } from './tagged-union-example-2.zig';
+import { a, b, c, d } from './bare-union-example-1.zig';
 
 console.log(a.integer);
 console.log(b.big_integer);
 console.log(c.decimal);
 console.log(d.complex.valueOf());
+```
+```
+123
+1234567890n
+0.12345
+{ re: 1, im: 2 }
 ```
 
 In the example above, we know which field is active for each union only by looking at the source 
@@ -265,7 +271,7 @@ bare union to enable runtime safety checks. Zigar also uses this information to 
 code accesses invalid data:
 
 ```js
-import { b } from './tagged-union-example-2.zig';
+import { b } from './bare-union-example-1.zig';
 
 try {
     console.log(b.big_integer);
@@ -283,7 +289,7 @@ This check is turned off when `optimize` is set to `ReleaseFast` or `ReleaseSmal
 
 ```js
 // using a query variable to set the optimization level ---v
-import { b } from './tagged-union-example-2.zig?optimize=ReleaseSmall';
+import { b } from './bare-union-example-1.zig?optimize=ReleaseSmall';
 
 try {
     console.log(b.big_integer);
@@ -305,13 +311,34 @@ returns entries of all fields. Calls to a bare union's `valueOf` method and
 will always yield invalid data:
 
 ```js
-import { b } from './tagged-union-example-2.zig';
+import { b } from './bare-union-example-1.zig';
 
 for (const [ tag, value ] of b) {
     console.log(`${tag} => ${value}`);
 }
 console.log(b.valueOf());
 console.log(JSON.stringify(b, undefined, 4));
+```
+```
+integer => 1234567890
+big_integer => 1234567890
+decimal => 6.09957582e-315
+complex => [object S0]
+{
+  integer: 1234567890,
+  big_integer: 1234567890n,
+  decimal: 6.09957582e-315,
+  complex: { re: 6.09957582e-315, im: 0 }
+}
+{
+    "integer": 1234567890,
+    "big_integer": 1234567890,
+    "decimal": 6.09957582e-315,
+    "complex": {
+        "re": 6.09957582e-315,
+        "im": 0
+    }
+}
 ```
 
 Another major shortcoming of bare unions is that pointers within them are not accessible:
