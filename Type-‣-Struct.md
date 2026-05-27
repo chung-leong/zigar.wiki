@@ -36,7 +36,7 @@ null
 -1n
 ```
 
-Analogous to the syntax of Zig, you can assign an object literal to a struct field:
+Analogous to the syntax of Zig, you can assign an object literal to a struct:
 
 ```zig
 const std = @import("std");
