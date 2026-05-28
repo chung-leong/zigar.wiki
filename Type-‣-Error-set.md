@@ -6,20 +6,20 @@ objects. Typically they form part of an [error union](Type-‣-Error-union) retu
 
 ```zig
 pub const FileOpenError = error{
-    access_denied,
-    out_of_memory,
-    file_not_found,
+    AccessDenied,
+    OutOfMemory,
+    FileNotFound,
 };
 
 pub const AllocationError = error{
-    out_of_memory,
+    OutOfMemory,
 };
 
 pub fn fail(reason: u32) !bool {
     return switch (reason) {
-        1 => FileOpenError.access_denied,
-        2 => FileOpenError.out_of_memory,
-        3 => FileOpenError.file_not_found,
+        1 => FileOpenError.AccessDenied,
+        2 => FileOpenError.OutOfMemory,
+        3 => FileOpenError.FileNotFound,
         else => false,
     };
 }
@@ -31,7 +31,7 @@ try {
     fail(2);
 } catch (err) {
     console.log(err.message);
-    console.log(err === FileOpenError.out_of_memory);
+    console.log(err === FileOpenError.OutOfMemory);
 }
 ```
 ```
@@ -85,10 +85,10 @@ You can obtain the numeric value of an error through casting:
 ```js
 import { AllocationError, FileOpenError } from './error-set-example-1.zig';
 
-console.log(Number(FileOpenError.access_denied));
-console.log(Number(FileOpenError.out_of_memory));
-console.log(Number(FileOpenError.file_not_found));
-console.log(Number(AllocationError.out_of_memory));
+console.log(Number(FileOpenError.AccessDenied));
+console.log(Number(FileOpenError.OutOfMemory));
+console.log(Number(FileOpenError.FileNotFound));
+console.log(Number(AllocationError.OutOfMemory));
 ```
 ```
 169
@@ -97,7 +97,7 @@ console.log(Number(AllocationError.out_of_memory));
 170
 ```
 
-Note how `FileOpenError.out_of_memory` and `AllocationError.out_of_memory` give us the same number.
+Note how `FileOpenError.OutOfMemory` and `AllocationError.OutOfMemory` give us the same number.
 This is because they are the same object.
 
 Errors can be casted into strings as well:
@@ -105,10 +105,10 @@ Errors can be casted into strings as well:
 ```js
 import { AllocationError, FileOpenError } from './error-set-example-1.zig';
 
-console.log(String(FileOpenError.access_denied));
-console.log(String(FileOpenError.out_of_memory));
-console.log(String(FileOpenError.file_not_found));
-console.log(String(AllocationError.out_of_memory));
+console.log(String(FileOpenError.AccessDenied));
+console.log(String(FileOpenError.OutOfMemory));
+console.log(String(FileOpenError.FileNotFound));
+console.log(String(AllocationError.OutOfMemory));
 ```
 ```
 Error: Access denied
@@ -124,7 +124,7 @@ import { FileOpenError } from './error-set-example-1.zig';
 
 console.log(FileOpenError(169));
 console.log(FileOpenError('Error: Access denied'));
-console.log(FileOpenError('access_denied'));
+console.log(FileOpenError('AccessDenied'));
 console.log(FileOpenError(42));
 ```
 ```
@@ -174,16 +174,16 @@ it would give you a mean to access all *public* errors:
 
 ```zig
 pub const FileOpenError = error{
-    access_denied,
-    out_of_memory,
-    file_not_found,
+    AccessDenied,
+    OutOfMemory,
+    FileNotFound,
 };
 
 pub const HumanError = error{
-    got_into_crypto_currencies,
-    ran_out_of_beer,
-    did_not_know_how_to_use_a_condom,
-    hung_out_with_clifford_banes,
+    GotIntoCryptoCurrencies,
+    RanOutOfBeer,
+    DidNotKnowHowToUseACondom,
+    HungOutWithCliffordBanes,
 };
 
 pub const AnyError = anyerror;

@@ -4,5 +4,5 @@ try {
     fail(2);
 } catch (err) {
     console.log(err.message);
-    console.log(err === FileOpenError.out_of_memory);
+    console.log(err === FileOpenError.OutOfMemory);
 }
