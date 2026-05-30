@@ -279,7 +279,7 @@ root/
   README (11)
   images/
     cat.jpg (8000)
-    lobster.jpg (16000)
+    dog.jpg (16000)
   src/
     index.js (31)
     empty/
@@ -405,9 +405,9 @@ You can change the length of a slice pointer:
 
 ```zig
 var numbers = [_]u32{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-pub const ptr: []u32 = &numbers;
+pub var ptr: []u32 = &numbers;
 ```
-```
+```js
 import { ptr } from './pointer-example-6.zig';
 
 console.log('Before:', [ ...ptr ]);
@@ -430,7 +430,7 @@ Restored: [
 
 Changing the length of a pointer changes its target:
 
-```
+```js
 import { ptr } from './pointer-example-6.zig';
 
 const before = ptr['*'];
@@ -449,7 +449,7 @@ before === restored: true
 
 You cannot expand a slice pointer to beyond its target's original length:
 
-```
+```js
 import { ptr } from './pointer-example-6.zig';
 
 try {
@@ -518,7 +518,8 @@ When a many-item pointer has a sentinel value, Zigar uses it to determine the in
 var numbers = [_]u32{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 pub var ptr: [*:5]u32 = @ptrCast(&numbers);
 
-// export a function so Zigar would link the module
+// export a function so Zigar would produce a executable file when the example is compiled
+// for WebAssembly
 pub fn dummy() void {}
 ```
 ```js
@@ -529,6 +530,9 @@ console.log([ ...module.ptr ]);
 ```
 [ 0, 1, 2, 3, 4, 5 ]
 ```
+
+A sentinel value of 5 is, of course, highly unlikely. Zero is generally used in real world 
+scenarios.
 
 ## C pointers
 
@@ -554,12 +558,12 @@ pub fn print(ptr: [*c]Point) callconv(.c) void {
 import { print } from './c-pointer-example-1.zig';
 
 print({ x: 123, y: 456 });
-print([ { x: 123, y: 456 }, { x: 200, y: 300 } ]);
+print([ { x: 200, y: 300 }, { x: 400, y: 500 } ]);
 print(null);
 ```
 ```
 .{ .x = 123, .y = 456 }
-.{ .x = 123, .y = 456 }
+.{ .x = 200, .y = 300 }
 c-pointer-example-1.Point@0
 ```
 
