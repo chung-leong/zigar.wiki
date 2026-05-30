@@ -1,4 +1,5 @@
 In the Zig language, a **comptime field** is basically a constant masquerading as a struct field:
+
 ```zig
 const std = @import("std");
 
@@ -31,6 +32,7 @@ Size: 16
 In the above example, only `id`, `flags`, and `offset` are actually in the struct. `size` is not
 a real field. We can access it as though it is, however. And it appears as a field when we print it
 using `std.debug.print()`. The same thing happens on the JavaScript side:
+
 ```js
 import { Header } from './comptime-field-example-1.zig';
 
@@ -43,6 +45,7 @@ console.log(header.valueOf())
 
 Comptime-only values like [types](Type-‣-Type) and [enum literals](Type-‣-Enum-literal) can be stored in 
 comptime fields:
+
 ```zig
 pub const DataSection = struct {
     comptime type: @TypeOf(.enum_literal) = .data,
