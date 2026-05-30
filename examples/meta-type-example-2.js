@@ -1,3 +1,3 @@
-import { string, typedArray } from './meta-type-example-2.zig';
+import { string, typed_array } from './meta-type-example-2.zig';
 
-console.log({ string, typedArray });
+console.log({ string, typed_array });

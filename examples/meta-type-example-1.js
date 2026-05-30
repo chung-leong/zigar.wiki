@@ -1,3 +1,3 @@
-import { clampedArray, plain, string, typedArray } from './meta-type-example-1.zig';
+import { clamped_array, plain, string, typed_array } from './meta-type-example-1.zig';
 
-console.log({ string, clampedArray, typedArray, plain });
+console.log({ string, clamped_array, typed_array, plain });

@@ -12,7 +12,7 @@ By default, Zigar gives you a [Zig data object](Zig-data-structures-in-javascrip
 [speical properties](Special-properties) and [methods](Special-methods), you can obtain the right
 form for a given situation:
 
-```
+```js
 slice.string => "Hello"
 slice.typeArray => Uint8Array(5) [ 104, 101, 108, 108, 111 ]
 slice.clampedArray => Uint8ClampedArray(5) [ 104, 101, 108, 108, 111 ]
@@ -27,8 +27,8 @@ namespace under a special name:
 const std = @import("std");
 
 pub const string: []const u8 = "Hello";
-pub const typedArray = string;
-pub const clampedArray = string;
+pub const typed_array = string;
+pub const clamped_array = string;
 pub const plain = string;
 
 const module = @This();
@@ -38,11 +38,11 @@ pub const @"meta(zigar)" = struct {
     }
 
     pub fn isDeclClampedArray(comptime T: type, comptime name: std.meta.DeclEnum(T)) bool {
-        return T == module and name == .clampedArray;
+        return T == module and name == .clamped_array;
     }
 
     pub fn isDeclTypedArray(comptime T: type, comptime name: std.meta.DeclEnum(T)) bool {
-        return T == module and name == .typedArray;
+        return T == module and name == .typed_array;
     }
 
     pub fn isDeclPlain(comptime T: type, comptime name: std.meta.DeclEnum(T)) bool {
@@ -58,8 +58,8 @@ console.log({ string, clampedArray, typedArray, plain });
 ```
 {
   string: 'Hello',
-  clampedArray: Uint8ClampedArray(5) [ 72, 101, 108, 108, 111 ],
-  typedArray: Uint8Array(5) [ 72, 101, 108, 108, 111 ],
+  clamped_array: Uint8ClampedArray(5) [ 72, 101, 108, 108, 111 ],
+  typed_array: Uint8Array(5) [ 72, 101, 108, 108, 111 ],
   plain: [ 72, 101, 108, 108, 111 ]
 }
 ```
@@ -77,12 +77,12 @@ example above and below. The first to return `true` determines the meta type:
 const std = @import("std");
 
 pub const string: []const u8 = "Hello";
-pub const typedArray: []const f32 = &.{ 1, 2, 3, 4 };
+pub const typed_array: []const f32 = &.{ 1, 2, 3, 4 };
 
 const module = @This();
 pub const @"meta(zigar)" = struct {
     pub fn isDeclString(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
-        return true;
+        return false;
     }
 
     pub fn isDeclClampedArray(comptime T: type, comptime _: std.meta.DeclEnum(T)) bool {
@@ -99,13 +99,21 @@ pub const @"meta(zigar)" = struct {
 };
 ```
 ```js
-import { string, typedArray } from './meta-type-example-2.zig';
+import { string, typed_array } from './meta-type-example-2.zig';
 
-console.log({ string, typedArray });
+console.log({ string, typed_array });
 ```
 ```
-{ string: 'Hello', typedArray: Float32Array(4) [ 1, 2, 3, 4 ] }
+{
+  string: Uint8ClampedArray(5) [ 72, 101, 108, 108, 111 ],
+  typed_array: Float32Array(4) [ 1, 2, 3, 4 ]
+}
 ```
+
+In the example above, because `isDeclString()` returns false, `string` becomes a 
+`Uint8ClampedArray` as that's another possible way to representing a slice of `u8` and 
+`isDeclClampedArray()` return true. The first function that is called for an `f32` slice is 
+`isDeclTypedArray()` on the other hand so `typed_array` becomes a `Float32Array`.
 
 The `isFieldXXX` and `isArgumentXXX` sets of functions operate in an analogous manner for assigning
 meta-type to fields and callback arguments.
