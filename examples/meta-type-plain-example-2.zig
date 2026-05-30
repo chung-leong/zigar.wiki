@@ -5,7 +5,6 @@ const Struct = struct {
 };
 pub const structure: Struct = .{};
 
-const module = @This();
 pub const @"meta(zigar)" = struct {
     pub fn isFieldPlain(comptime T: type, comptime name: std.meta.FieldEnum(T)) bool {
         return T == Struct and name == .field;
