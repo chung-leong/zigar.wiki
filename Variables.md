@@ -29,8 +29,8 @@ From Zig: 777
 ## Limitations
 
 A pointer that exist in the Zig memory space can only point to objects living in the same space. It
-cannot point to an object in JavaScript memory, where objects be garbage-collected at any time. An 
-error would occur if you attempt to assign such an object to a pointer variable in a module:
+cannot point to an object in JavaScript memory where objects can be garbage-collected at any time. 
+An error would occur if you attempt to assign such an object to a pointer variable in a module:
 
 ```zig
 const std = @import("std");
