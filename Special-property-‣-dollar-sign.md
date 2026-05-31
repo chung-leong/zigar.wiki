@@ -4,9 +4,9 @@ following struct:
 
 ```zig
 pub const Hello = struct {
-    number1: i32 = 0,
-    number2: i32 = 0,
-    number3: i32 = 0,
+    number1: i32 = 1,
+    number2: i32 = 2,
+    number3: i32 = 3,
 };
 ```
 
@@ -21,9 +21,11 @@ hello.$ = { number3: 3000 };
 console.log(hello.valueOf());
 ```
 ```
-{ number1: 1000, number2: 2000, number3: 0 }
-{ number1: 0, number2: 0, number3: 3000 }
+{ number1: 1000, number2: 2000, number3: 3 }
+{ number1: 1, number2: 2, number3: 3000 }
 ```
+
+Note how the fields `number1` and `number2` reverted to their default values after the assignment.
 
 The dollar sign is also the mean by which you can access the value of a standalone scalar:
 

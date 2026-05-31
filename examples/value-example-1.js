@@ -1,4 +1,4 @@
-import { Hello } from './dollar-sign-example-1.zig';
+import { Hello } from './value-example-1.zig';
 
 const hello = new Hello({ number1: 1000, number2: 2000 });
 console.log(hello.valueOf());
