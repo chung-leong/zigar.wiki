@@ -17,7 +17,7 @@ Return the type of a Zig data structure.
 * `function`
 
 ```zig
-pub const Error = error { fell_victim_to_micro_aggression };
+pub const Error = error{FellVictimToMicroaggression};
 
 pub const Struct = struct {
     number1: i32,
