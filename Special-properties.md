@@ -1,10 +1,10 @@
 Each Zig object has a set of special properties: 
 
-* [dataView](Special-property-‣-dataView)
 * [base64](Special-property-‣-base64)
-* [typedArray](Special-property-‣-typedArray)
 * [clampedArray](Special-property-‣-clampedArray)
+* [dataView](Special-property-‣-dataView)
 * [string](Special-property-‣-string)
+* [typedArray](Special-property-‣-typedArray)
 * [$](Special-property-‣-dollar-sign)
 
 ---
