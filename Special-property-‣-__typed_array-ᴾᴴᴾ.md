@@ -14,11 +14,11 @@ $m = zigar_use(__DIR__ . '/typed-array-example-1.zig');
 $array = new $m->Int32Array4([ 1, 2, 3, 4 ]);
 print_r($array->__typed_array);
 
-$list = [];
-for ($i = 0; $i < 10; $i++) {
-    $list[] = M_PI * $i;
-}
-$slice = new $m->Float32Slice($list);
+$slice = new $m->Float32Slice((function() {
+    for ($i = 0; $i < 10; $i++) {
+        yield M_PI * $i;
+    }
+})());
 print_r($slice->__typed_array);
 ```
 ```
@@ -119,11 +119,11 @@ pub const Float32Vector3Slice = []@Vector(3, f32);
 
 $m = zigar_use(__DIR__ . '/typed-array-example-3.zig');
 
-$list = [];
-for ($i = 1; $i <= 4; $i++) {
-    $list[] = [ 1 * $i, 2 * $i, 3 * $i ];
-}
-$slice = new $m->Float32Vector3Slice($list);
+$slice = new $m->Float32Vector3Slice((function() {
+    for ($i = 1; $i <= 4; $i++) {
+        yield [ 1 * $i, 2 * $i, 3 * $i ];
+    }
+})());
 print_r($slice);
 print_r($slice->__typed_array); 
 ```
