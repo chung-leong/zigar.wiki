@@ -1,0 +1,21 @@
+## What do I need?
+
+First of all, you need to install the php-zigar extension. Download the latest package from the 
+project's [release page](https://github.com/chung-leong/zigar/releases) then follow the 
+[installation instructions](Installation-ᴾᴴᴾ).
+
+You also need the Zig compiler. [ZVM](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm)
+is the recommended method of obtaining it. For the purpose of this tutorial, you should use version
+0.15.2 of the compiler.
+
+If you use VS Code as a code editor, you will want to install the Zig Language extension.
+
+## Examples
+
+This tutorial consists of three examples. Starting from minimal functionality, we'll create apps
+that perform increasingly sophisticated tasks. 
+
+* [Hello world](Hello-world-ᴾᴴᴾ)
+* [CityHash](CityHash-ᴾᴴᴾ)
+* [Image filter](Image-filter-ᴾᴴᴾ)
+* [SQLite database](SQLite-database-ᴾᴴᴾ)

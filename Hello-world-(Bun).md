@@ -175,7 +175,7 @@ You can find the complete source code for this example [here](../tree/main/bun-z
 
 ## Conclusion
 
-You have just learned the basic of using bun-zigar in server-side applications. The app we created
+You have just learned the basics of using bun-zigar in server-side applications. The app we created
 doesn't do much. In the next example we're going to create an app that actually does something
 useful.
 
