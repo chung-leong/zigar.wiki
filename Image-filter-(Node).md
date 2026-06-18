@@ -2,7 +2,7 @@ In this example we're going to build a server-side app that apply a filter on an
 a real server this time, one that accepts requests from the browser and sends different images
 based on parameters in the URL.
 
-## Creating the app
+## Creating the sample app
 
 First, we initialize the project and add in the necessary modules:
 
@@ -561,5 +561,6 @@ The image filter employed for this example is very rudimentary. Check out
 [pb2zig](https://github.com/chung-leong/pb2zig#readme)'s project page to see more advanced code.
 
 That's it for now. I hope this tutorial is enough to get you started with using Zigar.
+
 ---
-[Additional examples](Additional-examples).
+[Additional examples](Additional-examples)

@@ -517,4 +517,4 @@ dependency on bun-zigar, allowing it to run on other JavaScript runtimes such as
 Consult the [tarball server](Tarball-server) demo to learn how to use this feature.  
 
 ---
-[Additional examples](Additional-examples).
+[Additional examples](Additional-examples)

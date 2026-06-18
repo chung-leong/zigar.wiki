@@ -778,4 +778,4 @@ The image filter employed for this example is very rudimentary. Check out
 That's it for now. I hope this tutorial is enough to get you started with using Zigar.
 
 ---
-[Additional examples](Additional-examples).
+[Additional examples](Additional-examples)

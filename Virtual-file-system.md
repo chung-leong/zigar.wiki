@@ -1,8 +1,8 @@
 Zigar's virtual file system is a mechanism that redirects system calls to JavaScript handlers. Its
 main purpose is allowing you to use C libraries that uses stdio or POSIX functions for 
 input/output. While desktop applications typically save their results to files, server applications
-generally their results to remote clients over the network. Persisting data temporarily on disk is 
-inefficient and can create security issues. 
+generally send their results to remote clients over the network. Persisting data temporarily on 
+disk is inefficient and can create security issues. 
 
 When WebAssembly code runs in the web browser, it has no access to the file system at all--at
 least not without the user manually selecting a file first.
