@@ -197,5 +197,7 @@ You can find the complete source code for this example
 Finally, we have an actual server-side app. And it does something cool! A major advantage of using
 Zig for a task like image processing is that the same code can be deployed on the browser too.
 
+In the next lesson, you're going to learn how to make use of third-party packages.
+
 ---
 [SQLite](SQLite-ᴾᴴᴾ)
