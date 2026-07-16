@@ -71,7 +71,7 @@
     * [Pthread emulation in WebAssembly](Pthread-emulation-in-WebAssembly)
   * [Cross-langauge memory access](Cross-langauge-memory-access)
   * [Zig data structures in JavaScript](Zig-data-structures-in-javascript)
-  * [Output stream redirection](Output-stream-redirection)
+  * [IO redirection](IO-redirection)
   * [Limitations](Limitations)
 * [Compatibility](Compatibility)
 * [Troubleshooting](Troubleshooting)
