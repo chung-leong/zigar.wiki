@@ -6,7 +6,7 @@ const { on } = __zigar;
 let ext;
 switch (platform()) {
   case 'win32': ext = 'dll'; break;
-  case 'darwin': ext = 'dynlib'; break;
+  case 'darwin': ext = 'dylib'; break;
   default: ext = 'so'; break;
 }
 on('log', (evt) => {
