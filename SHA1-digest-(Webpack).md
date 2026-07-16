@@ -158,10 +158,10 @@ npm run dev
 
 ## Making return value more JS-friendly
 
-In the example, `sha1()` returns an array of `u8`. On the JavaScript side it's represented by a
+In the example, `sha1()` returns an array of `u8`. On the JavaScript side it's represented by an
 object. To get a string, you need to access its `string` property. 
 
-Zigar lets you to flag certain functions as returning strings. To do so, you declare a `struct` 
+Zigar lets you flag certain functions as returning strings. To do so, you declare a `struct` 
 type with a particular name at the root level:
 
 ```zig
