@@ -21,7 +21,7 @@ When [zigar.event_loop](Option-‣-recompile.md-ᴾᴴᴾ) is set to "temporary"
 [PHP fiber](https://www.php.net/manual/en/language.fibers.php) is spun up to handle redirected 
 system calls and callback functions while the main fiber waits for the promise to resolve.
 
-When it set to "revolt", execution of the calling fiber is suspended, allowing 
+When it's set to "revolt", execution of the calling fiber is suspended, allowing 
 [Revolt](https://revolt.run/) to schedule other active fibers to run.
 
 ---
