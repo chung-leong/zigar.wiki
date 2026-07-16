@@ -30,17 +30,30 @@ fn generateStrings(generator: Generator) void {
 }
 ```
 ```js
-import { getStrings, start, stop } from './generator-example-1.zig';
+<?php
+
+$m = zigar_use(__DIR__ . '/generator-example-1.zig');
 
 try {
-    start();
-    for await (const s of getStrings()) {
-        console.log(s.string);
-        await new Promise(r => setTimeout(r, 100));
+    $m->start();
+    foreach ($m->getStrings() as $s) {
+        echo "$s\n";
     }
 } finally {
-    stop();
+    $m->stop();
 }
+```
+```
+string 0
+string 1
+string 2
+string 3
+string 4
+string 5
+string 6
+string 7
+string 8
+string 9
 ```
 
 **Arguments:**

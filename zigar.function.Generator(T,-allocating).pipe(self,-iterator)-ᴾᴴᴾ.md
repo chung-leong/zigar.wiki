@@ -1,5 +1,4 @@
-Obtain contents from an [iterator](Interface-struct-‣-Iterator) and send them to the JavaScript 
-side.
+Obtain contents from an [iterator](Interface-struct-‣-Iterator-ᴾᴴᴾ) and send them to the PHP side.
 
 **Usage:**
 
@@ -34,16 +33,18 @@ fn generateSequence(text: []const u8, delimiter: []const u8, generator: Generato
     generator.pipe(iter);
 }
 ```
-```js
-import { splitSequence, start, stop } from './generator-example-4.zig';
+```php
+<?php
+
+$m = zigar_use(__DIR__ . '/generator-example-4.zig');
 
 try {
-    start();
-    for await (const s of splitSequence('hello||world||123||chicken', '||')) {
-        console.log(s.string);
+    $m->start();
+    foreach ($m->splitSequence('hello||world||123||chicken', '||') as $s) {
+        echo "$s\n";
     }
 } finally {
-    stop();
+    $m->stop();
 }
 ```
 ```
@@ -64,4 +65,4 @@ chicken
 `void`
 
 ---
-[Generator(T, allocating)](zigar.function.Generator(T,-allocating))
+[Generator(T, allocating)](zigar.function.Generator(T,-allocating)-ᴾᴴᴾ)

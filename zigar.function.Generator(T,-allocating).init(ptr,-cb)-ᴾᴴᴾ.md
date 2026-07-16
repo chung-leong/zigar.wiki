@@ -32,17 +32,19 @@ pub fn call(cb: *const fn (Generator) void) !void {
     cb(generator);
 }
 ```
-```js
-import { call } from './generator-example-9.zig';
+```php
+<?php
 
-call(async function*() {
-    const catchphrases = [
-        'Eat My Shorts!',
-        'Don\'t Have a Cow, Man!',
+$m = zigar_use(__DIR__ . '/generator-example-9.zig');
+
+$m->call(function() {
+    $catchphrases = [
+        'Eat my shorts!',
+        'Don\'t have a cow, man!',
         '¡Ay, caramba!',
     ];
-    for (const catchphrase of catchphrases) {
-        yield catchphrase;
+    foreach ($catchphrases as $catchphrase) {
+        yield $catchphrase;
     }
 });
 ```

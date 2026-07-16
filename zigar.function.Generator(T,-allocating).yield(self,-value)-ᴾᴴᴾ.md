@@ -1,6 +1,6 @@
-Send a value or error to the JavaScript side through the async generator interface. A value of 
+Send a value or error to the PHP side through the async generator interface. A value of 
 `null` indicates the end of content generation. If the function returns `false`, the 
-`for async (...)` loop on the JavaScript been interrupted and no more values should be sent.
+`foreach (...)` loop on the PHP side been interrupted and no more values should be sent.
 
 **Usage:**
 
@@ -30,24 +30,25 @@ fn generateStrings(a: std.mem.Allocator, generator: Generator) void {
     } else generator.end();
 }
 ```
-```js
-import { getStrings, start, stop } from './generator-example-2.zig';
+```php
+<?php
+
+$m = zigar_use(__DIR__ . '/generator-example-2.zig');
 
 try {
-    start();
-    for await (const s of getStrings()) {
-        console.log(s.string);
+    $m->start();
+    foreach ($m->getStrings() as $s) {
+        echo "$s\n";
         break;
     }
 } finally {
-    console.log('finally');
-    stop();
+    echo "finally\n";
+    $m->stop();
 }
 ```
 ```
 generating item 0
 string 0
-generating item 1
 finally
 ```
 
@@ -61,4 +62,4 @@ finally
 `bool`
 
 ---
-[Generator(T, allocating)](zigar.function.Generator(T,-allocating))
+[Generator(T, allocating)](zigar.function.Generator(T,-allocating)-ᴾᴴᴾ)

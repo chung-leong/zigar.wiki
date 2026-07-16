@@ -1,4 +1,5 @@
-Return the first [generator type](Interface-struct-‣-Generator) in the argument list of `function`.
+Return the first [generator type](Interface-struct-‣-Generator-ᴾᴴᴾ) in the argument list of 
+`function`.
 
 **Example:**
 
@@ -25,5 +26,5 @@ comptime {
 `Generator(T, allocating)`
 
 ---
-[Generator(T, allocating)](zigar.function.Generator(T,-allocating)) | 
-[GeneratorOf(function)](zigar.function.GeneratorOf(function))
+[Generator(T, allocating)](zigar.function.Generator(T,-allocating)-ᴾᴴᴾ) | 
+[GeneratorOf(function)](zigar.function.GeneratorOf(function)-ᴾᴴᴾ)

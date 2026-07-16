@@ -1,4 +1,4 @@
-Struct that acts as an interface to a JavaScript `AbortSignal` object.
+Struct that acts as an interface to an `AbortSignal` object.
 
 **Usage**
 
@@ -26,23 +26,37 @@ pub fn spin(promise: Promise, signal: zigar.function.AbortSignal) void {
     promise.resolve(error.Aborted);
 }
 ```
-```js
-import { idle, start, stop } from './abort-signal-example-1.zig';
+```php
+<?php
 
-try {
-    start();
-    const controller = new AbortController();
-    const { signal } = controller;
-    setTimeout(() => controller.abort(), 200);
-    await idle({ signal });
-} catch (err) {
-    console.log(err);
-} finally {
-    stop();
-}
+require __DIR__ . '/vendor/autoload.php';
+
+use Revolt\EventLoop;
+
+ini_set('zigar.event_loop', 'revolt');
+
+EventLoop::defer(function() {
+    $m = zigar_use(__DIR__ . '/abort-signal-example-1.zig');
+    try {
+        $m->start();
+        $signal = new AbortSignal();
+        EventLoop::delay(0.2, function() use($signal) {
+            $signal->abort();
+        });
+        $m->idle(signal: $signal);
+    } catch (Exception $e) {
+        print_r($e);
+    } finally {
+        $m->stop();
+    }
+});
+EventLoop::run();
 ```
 ```
-[Error: Aborted] { number: 169 }
+ZigException Object
+(
+    [error] => aborted
+)
 ```
 
 **Struct fields:**
