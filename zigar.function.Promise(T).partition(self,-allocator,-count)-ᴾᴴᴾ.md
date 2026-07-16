@@ -34,14 +34,17 @@ pub fn get2(promise: Promise) !void {
     }
 }
 ```
-```js
-import { get1, get2 } from './promise-example-9.zig';
+```php
+<?php
 
-console.log(await get1());
+$m = zigar_use(__DIR__ . '/promise-example-9.zig');
+
+$result1 = $m->get1();
+echo "$result1\n";
 try {
-    await get2();
-} catch (err) {
-    console.log(err.message);
+    $m->get2();
+} catch (Exception $e) {
+    echo $e->getMessage(), "\n";
 }
 ```
 ```
@@ -63,4 +66,4 @@ Salt in coffee
 * `error{OutOfMemory}|Promise(T)`
 
 ---
-[Promise(T)](zigar.function.Promise(T))
+[Promise(T)](zigar.function.Promise(T)-ᴾᴴᴾ)

@@ -7,4 +7,4 @@ debug_zval_dump("{$m->int_ptr}");
 debug_zval_dump($m->int_ptr == 123);
 debug_zval_dump($m->int_ptr + 7);
 debug_zval_dump($m->int_ptr - $m->int_ptr);
-debug_zval_dump((double) $m->int_ptr);
+debug_zval_dump((float) $m->int_ptr);

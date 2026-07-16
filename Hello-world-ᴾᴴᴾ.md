@@ -4,7 +4,7 @@ php-zigar and the steps for deploying an app in different server environments.
 
 Make sure you have activate the php-zigar extension in php.ini before you begin.
 
-## Creating the app
+## Creating the sample app
 
 First, create an new directory for the project:
 
@@ -158,7 +158,7 @@ After `build.php` is done running, the directory structure of `hello` should loo
 ```
 
 The module is now ready to be used in nearly any production environment. Provided, of course, 
-that php-zigar is installed. 
+that php-zigar is installed on the server. 
 
 The server's copy of `php.ini` should contain the following:
 

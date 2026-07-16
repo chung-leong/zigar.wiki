@@ -13,11 +13,13 @@ pub fn getText(a: std.mem.Allocator, promise: Promise) void {
     promise.resolve(a.dupe(u8, "Hello world"));
 }
 ```
-```js
-import { getText } from './promise-example-1.zig';
+```php
+<?php
 
-const text = await getText();
-console.log(text.string);
+$m = zigar_use(__DIR__ . '/promise-example-1.zig');
+
+$text = $m->getText();
+echo "$text\n";
 ```
 ```
 Hello world
@@ -33,4 +35,4 @@ Hello world
 `void`
 
 ---
-[Promise(T)](zigar.function.Promise(T))
+[Promise(T)](zigar.function.Promise(T)-ᴾᴴᴾ)

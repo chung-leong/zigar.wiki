@@ -17,5 +17,5 @@ that perform increasingly sophisticated tasks.
 
 * [Hello world](Hello-world-ᴾᴴᴾ)
 * [CityHash](CityHash-ᴾᴴᴾ)
-* [Image filter](Image-filter-ᴾᴴᴾ)
+* [Image processing](Image-processing-ᴾᴴᴾ)
 * [SQLite database](SQLite-database-ᴾᴴᴾ)

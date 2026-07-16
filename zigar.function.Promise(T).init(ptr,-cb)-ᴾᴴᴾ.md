@@ -27,10 +27,14 @@ pub fn call(cb: *const fn (Promise) void) !void {
     cb(promise);
 }
 ```
-```js
-import { call } from './promise-example-8.zig';
+```php
+<?php
 
-call(async () => 'Eat my shorts!');
+$m = zigar_use(__DIR__ . '/promise-example-8.zig');
+
+$m->call(function() {
+    return 'Eat my shorts!';
+});
 ```
 ```
 Bart: Eat my shorts!

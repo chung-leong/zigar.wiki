@@ -1,4 +1,4 @@
-Return the first [promise type](Interface-struct-‣-Promise) in the argument list of `function`. 
+Return the first [promise type](Interface-struct-‣-Promise-ᴾᴴᴾ) in the argument list of `function`.
 
 **Example:**
 
@@ -25,5 +25,5 @@ comptime {
 * `Promise(T)`
 
 ---
-[Promise(T)](zigar.function.Promise(T)) |
-[PromiseArgOf(function)](zigar.function.PromiseArgOf(function))
+[Promise(T)](zigar.function.Promise(T)-ᴾᴴᴾ) |
+[PromiseArgOf(function)](zigar.function.PromiseArgOf(function)-ᴾᴴᴾ)
