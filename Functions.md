@@ -28,7 +28,7 @@ console.log(toUpperCase('Hello world').string);
 HELLO WORLD
 ```
 
-The allocator Memory from  comes from the JavaScript language engine, which employs
+The allocator gets its memory from the JavaScript language engine, which employs
 [garbage collection](https://developer.mozilla.org/en-US/docs/Glossary/Garbage_collection). There
 is never a need to manually free up memory.
 
@@ -99,6 +99,80 @@ console.log(Rectangle.size({ left: 5, right: 10, width: 30, height: 15 }));
 [Union](Type-‣-Union), [Enum](Type-‣-Enum), and [Opaque](Type-‣-Opaque) can also have 
 methods attached to them.
 
+## Optional argument
+
+When the last argument to a function is a struct and all its fields have default values, that 
+argument can be omitted. This feature can be used to provide default values to function options:
+
+```zig
+const std = @import("std");
+
+const Options = struct {
+    version: i32 = 2,
+    uppercase: bool = true,
+};
+
+pub fn sha(allocator: std.mem.Allocator, bytes: []const u8, options: Options) ![]const u8 {
+    return inline for (.{
+        std.crypto.hash.Sha1,
+        std.crypto.hash.sha2.Sha256,
+        std.crypto.hash.sha3.Sha3_256,
+    }, 0..) |Algo, index| {
+        if (options.version == index + 1) {
+            var digest: [Algo.digest_length]u8 = undefined;
+            Algo.hash(bytes, &digest, .{});
+            const case: std.fmt.Case = if (options.uppercase) .upper else .lower;
+            const hex = std.fmt.bytesToHex(digest, case);
+            return try allocator.dupe(u8, &hex);
+        }
+    } else error.UnrecognizedVersion;
+}
+```
+```js
+import { sha } from './function-example-4.zig';
+
+const text = "My hovercraft is full of eels";
+
+console.log(sha(text).string);
+console.log(sha(text, { version: 2 }).string);
+console.log(sha(text, { version: 1 }).string);
+console.log(sha(text, { version: 3, uppercase: true }).string);
+```
+```
+5CBEF059C701BE06315EA9B38CCE126081A84E2A1CC5AC9C43DBB3C1E6A985C4
+5CBEF059C701BE06315EA9B38CCE126081A84E2A1CC5AC9C43DBB3C1E6A985C4
+10F0F962DCFBF9E5765181055AA11A5F4A3F6ECF
+74474BF0B57D67A82BC41BD24912687EC2B60308AA3BA1110B8C053ADC5D361D
+```
+
+## Returning errors 
+
+When a function returning an [error union](Type-‣-Error-union) returns an error (instead of
+a value), an error gets thrown:
+
+```zig
+const std = @import("std");
+
+pub fn buy(_: []const u8) !void {
+    return error.ItIsScratched;
+}
+```
+```js
+import { buy } from './function-example-5.zig';
+
+try {
+    buy("record");
+} catch (err) {
+    console.log(err.message);
+}
+```
+```
+It is scratched
+```
+
+The error object's message is formed by "decamelizing" the name of the error in Zig (which 
+should be camel-case per convention).
+
 ## Variadic functions
 
 Variable arguments passed to a C-style variadic function need to be explicitly typed:
@@ -131,7 +205,7 @@ string: Hello world
 ```
 
 [printf](https://cplusplus.com/reference/cstdio/printf/) has one fixed argument--the format string.
-This does not need explicit typing, since Zigar knows what's expected. Arguments after the format
+This does not need explicit typing since Zigar knows what's expected. Arguments after the format
 string must be Zigar data object.
 
 It's possible to write variadic functions in Zig:
