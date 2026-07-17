@@ -1,28 +1,14 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
-var gpa = std.heap.DebugAllocator(.{}).init;
-const allocator = gpa.allocator();
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
-pub fn start(threads: usize) !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = threads,
-    });
-}
+pub const startup = work_queue.promisify(.startup);
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const calcFactorial = work_queue.promisify(worker.calcFactorial);
 
-pub fn stop(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
-
-const Promise = zigar.function.PromiseOf(thread_ns.calcFactorial);
-
-pub fn calcFactorial(n: u32, promise: Promise) !void {
-    try work_queue.push(thread_ns.calcFactorial, .{n}, promise);
-}
-
-const thread_ns = struct {
+const worker = struct {
     pub fn calcFactorial(n: u32) !u4096 {
         if (n == 0) return 1;
         var f: u4096 = n;

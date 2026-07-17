@@ -144,4 +144,4 @@ a virtual file will crash on Linux on non-x86 platforms due to the use of
 [direct syscalls](Virtual-file-system-ᴾᴴᴾ#limitations).
 
 ---
-[Interface structs](Interface-structs-ᴾᴴᴾ) | [File interface](File-interface-ᴾᴴᴾ)
+[Interface structs](Interface-structs-ᴾᴴᴾ)

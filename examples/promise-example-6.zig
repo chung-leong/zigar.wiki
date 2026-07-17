@@ -1,4 +1,5 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
@@ -8,14 +9,15 @@ const ErrorSet = error{ OutOfMemory, Unexpected };
 const Promise = zigar.function.Promise(ErrorSet![]const u8);
 
 pub fn call(cb: *const fn (std.mem.Allocator, Promise) void) void {
-    const promise = Promise.init(&allocator, callback);
+    const promise = Promise.init(&gpa, callback);
     cb(allocator, promise);
 }
 
-fn callback(a: *std.mem.Allocator, payload: Promise.payload) void {
+fn callback(ptr: *@TypeOf(gpa), payload: Promise.payload) void {
+    std.debug.assert(ptr == &gpa);
     if (payload) |s| {
         std.debug.print("received = {s}\n", .{s});
-        a.free(s);
+        allocator.free(s);
     } else |err| {
         std.debug.print("error = {s}\n", .{@errorName(err)});
     }

@@ -281,7 +281,7 @@ received = Hello world
 In this example, we're using [Promise.init()](zigar.function.Promise(T).init(ptr,-cb)) to create
 the promise object. This function will conviniently cast any function with a compatible signature 
 to  `*const fn (?*anyopaque, T)` so you don't need to unbox the optional and perform a cast 
-yourself. For demonstrative purpose we're passing a pointer to `allocator` here.
+yourself. For demonstration purpose we're passing a pointer to `allocator` here.
 
 We're also using `Promise.payload` as the payload type, which is now an error union. In the
 previous example, if an error occurs on the JavaScript side, the result is a panic since there's
@@ -300,3 +300,6 @@ error = Unexpected
 
 `Unexpected` is the "catch-all" error. Having it as part of the error set ensures that our code
 would never panic.
+
+---
+[Interface structs](Interface-structs) | [Generator](Interface-struct-‣-Generator)
