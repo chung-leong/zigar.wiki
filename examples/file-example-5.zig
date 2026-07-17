@@ -1,5 +1,7 @@
 const std = @import("std");
 
+var copy: std.fs.File = undefined;
+
 pub fn print(file: std.fs.File) !void {
     defer file.close();
     var write_buffer: [1024]u8 = undefined;
@@ -13,3 +15,4 @@ pub fn print(file: std.fs.File) !void {
     }
     try stdout.flush();
 }
+

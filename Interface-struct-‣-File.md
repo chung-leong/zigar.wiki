@@ -124,7 +124,7 @@ Four score and seven years ago ...
 **Note:**
 
 Calling [std.fs.File.stat()](https://ziglang.org/documentation/0.15.2/std/#std.fs.File.stat) with
-a virtual file will crash on Linux on certain platforms due the use of 
+a virtual file will crash on Linux on non-x86 platforms due to the use of 
 [direct syscalls](Virtual-file-system#limitations).
 
 ---
