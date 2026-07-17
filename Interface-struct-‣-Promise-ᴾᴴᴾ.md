@@ -1,4 +1,4 @@
-The [zigar.function.Promise](zigar.function.Promise(T)) parametric struct provides an interface 
+The [zigar.function.Promise](zigar.function.Promise(T)-ᴾᴴᴾ) parametric struct provides an interface
 to a promise object on the PHP side. Since modern PHP employs a non-coloring async model, this 
 object isn't exposed to the your code. Zigar creates it automatically when you call a Zig function
 that expects a promise and automatically performs the await operation. The current fiber gets 
@@ -34,7 +34,7 @@ echo "$text\n";
 Hello world
 ```
 
-Like [Allocator](Allocator), `Promise` is automatically provided by Zigar. On the JavaScript
+Like [Allocator](Allocator-ᴾᴴᴾ), `Promise` is automatically provided by Zigar. On the PHP
 side `getText()` therefore has zero required arguments. 
 
 ### Using threads
@@ -44,9 +44,9 @@ immediately. Their entire purpose is to allow time-consuming tasks to be offload
 threads. 
 
 In a order to resolve a promise from a different thread, you need to call 
-[zigar.thread.use()](zigar.thread.use()) to make the main thread listen for function call requests
-from outside it. At the end of your program, you need to call 
-[zigar.thread.end()](zigar.thread.end()) to allow the event loop to terminate.
+[zigar.thread.use()](zigar.thread.use()-ᴾᴴᴾ) to make the main thread listen for function call 
+requests from outside it. At the end of your program, you need to call 
+[zigar.thread.end()](zigar.thread.end()-ᴾᴴᴾ) to allow the event loop to terminate.
 
 ```zig
 const std = @import("std");
@@ -89,8 +89,8 @@ Hello world
 ```
 
 In the PHP code above, you don't see an event loop being used. By default, php-zigar is set to use 
-a temporary event loop. This temporary event loop is active only when a promise or 
-[generator](Interface-struct-‣-Generatorᴾᴴᴾ) is active. Once the promise resolves or the generator
+a temporary event loop. This temporary event loop is active only when a promise or a
+[generator](Interface-struct-‣-Generator-ᴾᴴᴾ) is active. Once the promise resolves or the generator
 finishes, the loop becomes inactive again. It's designed to allow async code to work in both async 
 and non-async PHP applications.
 
@@ -133,7 +133,7 @@ the result `getText()`.
 
 ### Using a work queue
 
-You can use [zigar.thread.WorkQueue](zigar.thread.WorkQueue(ns)), a parametric struct that 
+You can use [zigar.thread.WorkQueue](zigar.thread.WorkQueue(ns)-ᴾᴴᴾ), a parametric struct that
 contains a queue and a thread pool, to handle the dispatching of asynchronous tasks:
 
 ```zig
@@ -192,8 +192,8 @@ try {
 ```
 
 `WorkQueue()` expects a namespace. Its 
-[promisify](zigar.thread.WorkQueue(ns).promisify(self,-func)) method generates an async version of 
-the given function. The special arguments `.startup` and `.shutdown` instruct it to generate 
+[promisify](zigar.thread.WorkQueue(ns).promisify(self,-func)-ᴾᴴᴾ) method generates an async version 
+of the given function. The special arguments `.startup` and `.shutdown` instruct it to generate 
 start-up and shut-down functions for the work queue. 
 
 Calling `startup()` isn't required. The work queue would automatically start up itself with a 
@@ -329,10 +329,10 @@ error = error.SomeoneFartedInYourGeneralDirection
 
 The argument is passed by name, so it must be `$callback`.
 
-Unlike with synchronous calls, you can return JavaScript memory to Zig code with an async call
+Unlike with synchronous calls, you can return PHP memory to Zig code with an async call
 since it involves a callback function. Zigar can guarantee the memory will remain valid in the
 duration of the call. In situations where the memory need to persist beyond the call, you may
-choose to pass an [Allocator](Allocator) to the JavaScript side:
+choose to pass an [allocator](Allocator-ᴾᴴᴾ) to the PHP side:
 
 ```zig
 const std = @import("std");
@@ -377,10 +377,10 @@ received = Hello world
 received = Hello world
 ```
 
-In this example, we're using [Promise.init()](zigar.function.Promise(T).init(ptr,-cb)) to create
-the promise object. This function will conviniently cast any function with a compatible signature 
-to  `*const fn (?*anyopaque, T)` so you don't need to unbox the optional and perform a cast 
-yourself. For demonstration purpose we're passing a pointer to `gpa` here.
+In this example, we're using [Promise.init()](zigar.function.Promise(T).init(ptr,-cb)-ᴾᴴᴾ) to 
+create the promise object. This function will conviniently cast any function with a compatible 
+signature to  `*const fn (?*anyopaque, T)` so you don't need to unbox the optional and perform a 
+cast yourself. For demonstration purpose we're passing a pointer to `gpa` here.
 
 We're also using `Promise.payload` as the payload type to avoid typing it again. 
 

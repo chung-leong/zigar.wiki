@@ -243,7 +243,7 @@ Zig error union) or you can pass them separately (Node.js convention).
 Unlike with synchronous calls, you can return JavaScript memory to Zig code with an async call
 since it involves a callback function. Zigar can guarantee the memory will remain valid in the
 duration of the call. In situations where the memory need to persist beyond the call, you may
-choose to pass an [Allocator](Allocator) to the JavaScript side:
+choose to pass an [allocator](Allocator) to the JavaScript side:
 
 ```zig
 const std = @import("std");
