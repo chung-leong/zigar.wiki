@@ -20,14 +20,15 @@ const ErrorSet = error{Unexpected};
 const Generator = zigar.function.Generator(?ErrorSet!*const Avenger, false);
 
 pub fn call(cb: *const fn (std.mem.Allocator, Generator) void) void {
-    const generator = Generator.init(&allocator, callback);
+    const generator = Generator.init(&gpa, callback);
     cb(allocator, generator);
 }
 
-fn callback(a: *std.mem.Allocator, payload: Generator.payload) bool {
+fn callback(ptr: *@TypeOf(gpa), payload: Generator.payload) bool {
+    std.debug.assert(ptr == &gpa);
     if (payload == null) return false;
     if (payload.?) |avenger| {
-        defer avenger.deinit(a.*);
+        defer avenger.deinit(allocator);
         std.debug.print("real_name = {s}, superhero_name = {s}, age = {d}\n", .{
             avenger.real_name,
             avenger.superhero_name,
@@ -35,7 +36,7 @@ fn callback(a: *std.mem.Allocator, payload: Generator.payload) bool {
         });
         return true;
     } else |err| {
-        std.debug.print("error = {s}", .{@errorName(err)});
+        std.debug.print("error = {s}\n", .{@errorName(err)});
         return false;
     }
 }

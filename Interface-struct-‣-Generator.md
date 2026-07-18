@@ -62,7 +62,7 @@ string 9
 ```
 
 The code above spawns a thread which sends strings to the JavaScript side, one after another.
-Generation would pause when result previously sent hasn't been processed yet.
+Generation would pause when the result sent previously hasn't been processed yet.
 
 The second argument to `zigar.function.Generator()` determines whether the generator has
 an allocator attached to it. This allocator allocates JavaScript memory. It works differently 
@@ -332,7 +332,7 @@ received = string 4
 
 As in the case of [Promise](Interface-struct-‣-Promise), you can use callback instead:
 
-```
+```js
 import { call } from './generator-example-6.zig';
 
 call(function({ callback }) {
@@ -406,6 +406,7 @@ when it converts regular JavaScript values to Zig objects:
 
 ```zig
 const std = @import("std");
+
 const zigar = @import("zigar");
 
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
@@ -426,14 +427,15 @@ const ErrorSet = error{Unexpected};
 const Generator = zigar.function.Generator(?ErrorSet!*const Avenger, false);
 
 pub fn call(cb: *const fn (std.mem.Allocator, Generator) void) void {
-    const generator = Generator.init(&allocator, callback);
+    const generator = Generator.init(&gpa, callback);
     cb(allocator, generator);
 }
 
-fn callback(a: *std.mem.Allocator, payload: Generator.payload) bool {
+fn callback(ptr: *@TypeOf(gpa), payload: Generator.payload) bool {
+    std.debug.assert(ptr == &gpa);
     if (payload == null) return false;
     if (payload.?) |avenger| {
-        defer avenger.deinit(a.*);
+        defer avenger.deinit(allocator);
         std.debug.print("real_name = {s}, superhero_name = {s}, age = {d}\n", .{
             avenger.real_name,
             avenger.superhero_name,
@@ -441,7 +443,7 @@ fn callback(a: *std.mem.Allocator, payload: Generator.payload) bool {
         });
         return true;
     } else |err| {
-        std.debug.print("error = {s}", .{@errorName(err)});
+        std.debug.print("error = {s}\n", .{@errorName(err)});
         return false;
     }
 }
@@ -477,6 +479,9 @@ error = Unexpected
 [init()](zigar.function.Generator(T,-allocating).init(ptr,-cb)) of `Generator`, like its 
 counterpart in `Promise`, will cast any compatible callback function to the required type. 
 Instead of `?*anyopaque`, for convenience's sake we want the first argument to be
-`*std.mem.Allocator`.
+the actual pointer type--`std.heap.GeneralPurposeAllocator(.{}){}` in this case.
 
 `error{Unexpected}` is used here to capture all possible errors.
+
+---
+[Interface structs](Interface-structs) | [Iterator](Interface-struct-‣-Iterator)

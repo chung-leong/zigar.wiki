@@ -1,28 +1,14 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
-var gpa = std.heap.DebugAllocator(.{}).init;
-const allocator = gpa.allocator();
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
-pub fn start(threads: usize) !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = threads,
-    });
-}
+pub const startup = work_queue.promisify(.startup);
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const scanDir = work_queue.asyncify(worker.scanDir);
 
-pub fn stop(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
-
-const Generator = zigar.function.GeneratorOf(thread_ns.scanDir);
-
-pub fn scanDir(path: []const u8, generator: Generator) !void {
-    try work_queue.push(thread_ns.scanDir, .{path}, generator);
-}
-
-const thread_ns = struct {
+const worker = struct {
     pub fn scanDir(path: []const u8) !std.fs.Dir.Iterator {
         const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
         return dir.iterate();
