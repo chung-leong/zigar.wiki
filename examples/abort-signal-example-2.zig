@@ -1,4 +1,5 @@
 const std = @import("std");
+
 const zigar = @import("zigar");
 
 var gpa = std.heap.DebugAllocator(.{}).init;
@@ -29,7 +30,8 @@ pub fn pointless(a: std.mem.Allocator, promise: Promise, signal: zigar.function.
 
 const thread_ns = struct {
     pub fn pointless(slice: []u32, index: usize, signal: zigar.function.AbortSignal) []u32 {
-        while (signal.off()) slice[index] += 1;
+        // allowing the value to wrap around
+        while (signal.off()) slice[index] +%= 1;
         return slice;
     }
 };
