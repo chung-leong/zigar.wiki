@@ -451,5 +451,21 @@ S0 Object
 The fields of an anonymous struct are all [comptime fields](Comptime-fields-ᴾᴴᴾ). These can hold
 comptime-only types such as [enum literal](Type-‣-Enum-literal-ᴾᴴᴾ) (as seen in example above).
 
+## Limitations
+
+Zigar is currently unable to handle non-byte-aligned fields that aren't primitives. The pointer in 
+the following code, for example, is not accessible:
+
+```zig
+const WeirdStruct = packed struct {
+    good: bool = false,
+    bad: bool = false,
+    ugly: bool = false,
+    ptr: *anyopaque,
+};
+```
+
+The plan is to fix this eventually, even though such a struct is entirely pathological.
+
 ---
 [Types](Types-ᴾᴴᴾ) | [Tuple](Type-‣-Tuple-ᴾᴴᴾ)

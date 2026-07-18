@@ -68,4 +68,3 @@
   * [IO redirection](IO-redirection-ᴾᴴᴾ)
   * [Limitations](Limitations-ᴾᴴᴾ)
 * [Compatibility](Compatibility-ᴾᴴᴾ)
-* [Troubleshooting](Troubleshooting-ᴾᴴᴾ)
