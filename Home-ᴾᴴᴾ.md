@@ -1,3 +1,6 @@
+[JavaScript](Home) | PHP
+
+---
 * [Getting started](Getting-started-ᴾᴴᴾ)
   * [Introduction](Introduction-ᴾᴴᴾ)
   * [A simple tutorial](A-simple-tutorial-ᴾᴴᴾ)
