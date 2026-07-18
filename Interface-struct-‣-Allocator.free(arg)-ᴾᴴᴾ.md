@@ -26,7 +26,7 @@ $m->allocator->free($point);
 **Arguments:**
 
 * `arg`  
-  A `DataView` returned by `alloc()` or a Zig object created using the allocator.
+  An `ArrayBuffer` or typed array returned by `alloc()` or a Zig object created using the allocator.
 
 **Return value:**
 

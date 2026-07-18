@@ -83,7 +83,7 @@ pub fn call(cb: *const fn (std.mem.Allocator) []const u8) void {
     allocator.free(str);
 }
 ```
-```
+```js
 import { call } from './allocator-example-3.zig';
 
 call(() => 'Hello world');
@@ -119,7 +119,7 @@ ZigMemoryTargetRequired [TypeError]: Pointers in Zig memory cannot point to garb
 
 In this case no memory is allocated for the return value, since Zigar believes that you want to
 point to the memory in the `DataView`. And as that's JavaScript memory, the operation fails and
-a panic in Zig ensures.
+a panic in Zig ensues.
 
 A manual request to duplicate the memory is necessary here:
 
@@ -179,7 +179,7 @@ pub fn call(cb: *const fn (std.mem.Allocator) Avenger) void {
     allocator.free(avenger.superhero_name);
 }
 ```
-```
+```js
 import { call } from './allocator-example-4.zig';
 
 call(() => ({
@@ -220,7 +220,7 @@ pub fn call(cb: *const fn (std.mem.Allocator) *const Avenger) void {
     allocator.destroy(avenger);
 }
 ```
-```
+```js
 import { call } from './allocator-example-5.zig';
 
 call(() => ({
@@ -255,4 +255,4 @@ for brevity sake. They are not meant to represent realistic usage scenarios. Pas
 function to the Zig side and calling it immediately is almost never useful.
 
 ---
-[Allocator (JavaScript interface)](Interface-struct-‣-Allocator-(JavaScript-interface))
+[Interface structs](Interface-structs) | [Allocator (JavaScript interface)](Interface-struct-‣-Allocator-(JavaScript-interface))
