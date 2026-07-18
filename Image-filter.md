@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This example demonstrates how to use Zigar to apply a sepia filter on an image. It utilizes sample
 code written original for [Adobe Flash](https://en.wikipedia.org/wiki/Adobe_Flash_Player) that has
 been translated into Zig using [pb2zig](https://github.com/chung-leong/pb2zig#readme).

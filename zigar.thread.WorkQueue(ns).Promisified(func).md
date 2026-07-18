@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).Promisified(func)-ᴾᴴᴾ)
+
+---
 Return a function type that has same arguments as the given function with the addition of
 either a [Promise](zigar.function.Promise(T)).
 

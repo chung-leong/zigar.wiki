@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Error-union-ᴾᴴᴾ)
+
+---
 An **error union** holds either a value or an error. In normal usage you'll not encounter 
 standalone error-union objects. Upon access they would be resolved automatically, either producing
 their assigned values or causing errors to be thrown:

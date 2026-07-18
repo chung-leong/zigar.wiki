@@ -1,3 +1,6 @@
+[JavaScript](Language-references) | PHP
+
+---
 * [Modules](Modules-ᴾᴴᴾ)
 * [Variables](Variables-ᴾᴴᴾ)
 * [Functions](Functions-ᴾᴴᴾ)

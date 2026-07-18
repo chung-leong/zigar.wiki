@@ -1,3 +1,6 @@
+JavaScript | [PHP](__zigar->redirect(name,-stream)-ᴾᴴᴾ)
+
+---
 Redirect a standard stream to another stream.
 
 **Possible values for `name`:**

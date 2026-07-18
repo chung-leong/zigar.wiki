@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).waitAsync(self,-promise)-ᴾᴴᴾ)
+
+---
 Resolve the given promise when all threads have started and called `ns.onThreadStart()` (if 
 present). Reject the promise if any error is encountered any of the threads.
 

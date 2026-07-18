@@ -1,4 +1,4 @@
-[JavaScript](Getting-started) | PHP
+[JavaScript](Installation) | PHP
 
 ---
 ## Zig compiler

@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).Options-ᴾᴴᴾ)
+
+---
 Struct containing options for `WorkQueue`.
 
 **Struct fields:**

@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Error-set) | PHP
+
+---
 **Error sets** are used by Zig functions to indicate they've failed to perform an operation for one
 reason or another. They are like [enums](Type-‣-Enum), unique integers with assigned meanings. In
 JavaScript, they are represented as unique

@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to explore the use of [Raylib](https://www.raylib.com/) with Zigar. 
 Initially, the instructions will only cover Windows, as Raylib works "out of the box" on that 
 platform. I'll add instructions for Linux and MacOS once I've figured out how to install the 

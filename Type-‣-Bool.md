@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Bool-ᴾᴴᴾ)
+
+---
 The **bool** type in Zig corresponds exactly to `boolean` in JavaScript. It's used for storing 
 variables that can be either true or false. 
 

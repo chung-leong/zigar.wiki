@@ -1,3 +1,6 @@
+JavaScript | [PHP](Variables-ᴾᴴᴾ)
+
+---
 Variables declared in a Zig module are accessible in JavaScript provided they're public. Unlike
 constants, variables cannot be imported individually. You must access them through the module,
 represented by the default export:

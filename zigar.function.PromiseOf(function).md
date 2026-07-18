@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.function.PromiseOf(function)-ᴾᴴᴾ)
+
+---
 Define a [promise type](Interface-struct-‣-Promise) with the return value type of `function` as the
 payload. 
 

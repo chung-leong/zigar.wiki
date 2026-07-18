@@ -1,3 +1,6 @@
+[JavaScript](Comptime-fields) | PHP
+
+---
 In the Zig language, a **comptime field** is basically a constant masquerading as a struct field:
 
 ```zig

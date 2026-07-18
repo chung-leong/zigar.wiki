@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/streamwrapper.url-stat.php)
+
+---
 Occurs when a system call is made to obtain a file's size and other information.
 
 **Usage**

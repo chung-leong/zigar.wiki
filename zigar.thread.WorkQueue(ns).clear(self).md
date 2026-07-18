@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).clear(self)-ᴾᴴᴾ)
+
+---
 Remove all work items that are currently in the queue.
 
 **Arguments:**

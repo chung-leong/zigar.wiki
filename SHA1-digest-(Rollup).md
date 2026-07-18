@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to export a function for calculating SHA-1 digests.
 
 ## Creating the project

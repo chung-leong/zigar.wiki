@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Bool) | PHP
+
+---
 The **bool** type in Zig corresponds exactly to `bool` in PHP. It's used for storing 
 variables that can be either true or false. 
 

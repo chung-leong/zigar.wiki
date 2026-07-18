@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Generator(T,-allocating).pipe(self,-iterator)) | PHP
+
+---
 Obtain contents from an [iterator](Interface-struct-‣-Iterator-ᴾᴴᴾ) and send them to the PHP side.
 
 **Usage:**

@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Promise(T).init(ptr,-cb)) | PHP
+
+---
 Initialize a promise struct using the given pointer and function reference.
 
 **Usage**

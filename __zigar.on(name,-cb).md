@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 Set listener for one of Zigar's events.
 
 **Possible values for `name`:**

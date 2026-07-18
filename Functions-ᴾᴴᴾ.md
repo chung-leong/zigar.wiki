@@ -1,3 +1,6 @@
+[JavaScript](Functions) | PHP
+
+---
 A function written in Zig can be made available for use in PHP provided that it does not:
 
 * accept any comptime argument

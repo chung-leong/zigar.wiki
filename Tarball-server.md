@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 *This tutorial is not up-to-date. In Zig 0.15.2, `std.compress.flate.Compress`'s `drain` 
 function contains a `@panic("TODO")`.*
 

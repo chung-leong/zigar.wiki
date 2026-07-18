@@ -1,3 +1,6 @@
+[JavaScript](zigar.io.redirect(fn_ptr)) | PHP
+
+---
 Apply IO redirection to the dynamically linked library that contains the function referenced by
 `fn_ptr`. 
 

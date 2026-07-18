@@ -1,3 +1,6 @@
+[JavaScript](Special-property-‣-dollar-sign) | PHP
+
+---
 The value of the object itself. The main purpose of this property is to allow you to
 change the object as a whole. For example, suppose you have an instance of the 
 following struct:

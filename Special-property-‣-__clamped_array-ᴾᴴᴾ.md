@@ -1,3 +1,6 @@
+[JavaScript](Special-property-‣-clampedArray) | PHP
+
+---
 When a `typedArray` yields a `Uint8Array`, the property `clampedArray` will also be available,
 providing a [Uint8ClampedArray](JavaScript-compatibility-polyfills-ᴾᴴᴾ) view of the data:
 

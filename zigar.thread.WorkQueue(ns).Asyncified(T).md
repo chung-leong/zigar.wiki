@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).Asyncified(T)-ᴾᴴᴾ)
+
+---
 Return a function type that has same arguments as the given function type with the addition of
 either a [Promise](zigar.function.Promise(T)) or a 
 [Generator](zigar.function.Generator(T,-allocating)) depending on whether the original function

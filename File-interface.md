@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/book.stream.php)
+
+---
 Interface implemented by objects representing files in the 
 [virtual file system](Virtual-file-system). It contains methods for reading, writing, and 
 changing file position. Methods can be either synchronous or asynchronous, with the latter case 

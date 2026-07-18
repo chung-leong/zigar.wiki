@@ -1,3 +1,6 @@
+JavaScript | [PHP](IO-redirection-ᴾᴴᴾ)
+
+---
 When Zig code is compiled for native execution, hooks are install on the system functions listed 
 below. Upon being called, a hook checks if the given file descriptor/handle points to a virtual 
 file. If so, the call is redirected to JavaScript for handling. Otherwise it gets passed to the 

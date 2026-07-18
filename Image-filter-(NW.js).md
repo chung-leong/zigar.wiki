@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to build a dekstop app that apply a filter on an image. We'll first
 implement just the user interface and with the image loading/saving functionalities. After getting
 the basics working, we'll bring in our Zig-powered image filter.

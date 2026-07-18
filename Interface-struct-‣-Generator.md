@@ -1,3 +1,6 @@
+JavaScript | [PHP](Interface-struct-‣-Generator-ᴾᴴᴾ)
+
+---
 The `zigar.function.Generator` parametric struct provides an interface to a JavaScript
 [Async Generator object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator).
 It's analogous to a [Promise](Interface-struct-‣-Promise) except that it yields data multiple 

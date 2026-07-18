@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to create a server-side app that calculates SHA-1 digests,
 using a built-in function of Zig's standard library.
 

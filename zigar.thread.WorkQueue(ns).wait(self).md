@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).wait(self)-ᴾᴴᴾ)
+
+---
 Wait until all threads have started and called `ns.onThreadStart()` (if present). Return any error 
 encountered by any of the threads.
 

@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).deinitAsync(self,-promise)-ᴾᴴᴾ)
+
+---
 Shutdown the work queue, terminating worker threads and freeing memory used. Resolve the given
 promise when the process is complete. 
 

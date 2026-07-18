@@ -1,3 +1,6 @@
+JavaScript | [PHP](Cross-langauge-memory-access-ᴾᴴᴾ)
+
+---
 In a hybrid JavaScript-Zig application, each language has its own pool of memory. One is structured
 to meet the needs of a dynamic language; the other meanwhile employs a scheme common to low-level,
 programming languages:

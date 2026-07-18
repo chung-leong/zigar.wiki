@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This example shows how you can use `snprintf()`, a function from the C standard library,
 in Javascript. "Why on earth would I want to do that?" might be your immediate question. The
 answer is "because it's there". This example is meant to demonstrate the power of Zig, how it

@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Comptime-float-ᴾᴴᴾ)
+
+---
 In the Zig language, **comptime float** is the type used for numeric literals with decimal places. 
 In JavaScript, it's represented as `number` like all float types. Floating pointer numbers with 
 greater precision than `f64` will experience precision loss.

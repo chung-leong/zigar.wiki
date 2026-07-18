@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 ## Creating the app
 
 First, we'll create the project:

@@ -1,3 +1,6 @@
+[JavaScript](zigar.thread.end()) | PHP
+
+---
 Discontinue the handling of call requests from other threads, allowing for normal shutdown of 
 the event loop on the PHP side.
 

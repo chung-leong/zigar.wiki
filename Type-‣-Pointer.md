@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Pointer-ᴾᴴᴾ)
+
+---
 A **pointer** is a variable that points to other variables. It holds a memory address. It also
 holds a length if it's a [slice pointer](https://ziglang.org/documentation/0.15.2/#Slices).
 

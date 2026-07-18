@@ -1,3 +1,6 @@
+[JavaScript](zigar.thread.use()) | PHP
+
+---
 Enable calling of PHP functions from other threads. The event loop will continue 
 to await call requests until [end()](zigar.thread.end()) is called.
 

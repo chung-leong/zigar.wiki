@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 Occurs when data gets written to stdout or stderr.
 
 **Usage**

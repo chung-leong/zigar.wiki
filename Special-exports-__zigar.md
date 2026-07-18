@@ -1,3 +1,6 @@
+JavaScript | [PHP](Special-exports-__zigar-ᴾᴴᴾ)
+
+---
 Zigar exposes certain utility functions through the symbol `__zigar`:
 
 * [abandon()](__zigar.abandon())

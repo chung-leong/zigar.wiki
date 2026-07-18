@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.use()-ᴾᴴᴾ)
+
+---
 Enable calling of JavaScript functions from other threads. Node.js event loop will continue 
 to await call requests until [end()](zigar.thread.end()) is called.
 

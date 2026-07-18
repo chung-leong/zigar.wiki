@@ -1,3 +1,6 @@
+JavaScript | [PHP](Special-property-‣-__plain-ᴾᴴᴾ)
+
+---
 This method creates a "JavaScript version" of a Zig data object. [Structs](Type-‣-Struct) become 
 regular JavaScript objects. [Arrays](Type-‣-Array) and [vectors](Type-‣-Vector) become regular 
 JavaScript arrays. [Enums](Type-‣-Enum) become strings. [Pointers](Type-‣-Pointer) become the 

@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.function.Promise(T).any(self)-ᴾᴴᴾ)
+
+---
 Convert the promise to one whose `yield()` method accepts `anyerror`.
 
 **Example:**

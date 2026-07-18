@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to build a server-side app that apply a filter on an image. It'll be
 a real server this time, one that accepts requests from the browser and sends different images
 based on parameters in the URL.

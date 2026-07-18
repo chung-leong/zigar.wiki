@@ -1,3 +1,6 @@
+[JavaScript](Interface-struct-‣-Promise) | PHP
+
+---
 The [zigar.function.Promise](zigar.function.Promise(T)-ᴾᴴᴾ) parametric struct provides an interface
 to a promise object on the PHP side. Since modern PHP employs a non-coloring async model, this 
 object isn't exposed to the your code. Zigar creates it automatically when you call a Zig function

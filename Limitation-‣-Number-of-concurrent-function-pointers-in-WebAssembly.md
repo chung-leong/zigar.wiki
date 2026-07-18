@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 When [multithreaded](Option-‣-multithreaded) is set, there can only be 16 active instances of 
 each type of function pointer. This limitation is due to the lack of shared 
 [tables](https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Table)

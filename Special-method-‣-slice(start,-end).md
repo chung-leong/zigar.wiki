@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/function.array-slice.php)
+
+---
 This method creates a copy of a particular portion of the pointer's target, indicated by `start`
 and `end` (not inclusive). Negative indices are counted from the end of the parent slice. Example:
 

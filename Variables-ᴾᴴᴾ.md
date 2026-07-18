@@ -1,3 +1,6 @@
+[JavaScript](Variables) | PHP
+
+---
 Variables declared in a Zig module are accessible in PHP provided they're public.
 
 ```zig

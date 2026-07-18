@@ -1,3 +1,6 @@
+JavaScript | [PHP](Meta-type-‣-Typed-array-ᴾᴴᴾ)
+
+---
 The **typed array** meta type indicates that a Zig type should become a 
 [typed array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray)
 on the JavaScript side. It's assigned using the following functions:

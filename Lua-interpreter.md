@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to build a
 [Lua](https://en.wikipedia.org/wiki/Lua_(programming_language)) interpreter. The main purpose is to
 demonstrate how to use the Zig package manager to include third-party code in a project. Electron

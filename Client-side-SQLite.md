@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to create an app that retrieves data from a SQLite database, 
 handling the operation entirely on the client side. We're going to compile SQLite for WebAssembly
 and use it to query a downloaded copy of the database. It's a demonstration of Zigar's 

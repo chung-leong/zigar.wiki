@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).ThreadEndParams-ᴾᴴᴾ)
+
+---
 Tuple type holding arguments for `ns.onThreadEnd()` when the function is present.
 `void` when it is not.
 

@@ -1,3 +1,6 @@
+[JavaScript](Special-property-‣-typedArray) | PHP
+
+---
 [TypedArray](JavaScript-compatibility-polyfills-ᴾᴴᴾ) view of the object's underlying bytes.
 
 Arrays and slices of numeric types have this property:

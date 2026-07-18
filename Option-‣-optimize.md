@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-optimize-ᴾᴴᴾ)
+
+---
 The optimization level used to compile Zig code.
 
 **Possible values:**

@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/function.json-encode.php)
+
+---
 This method is called when
 [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
 is used on an object. It behaves mostly like [valueOf()](#valueof) except for treatment of error

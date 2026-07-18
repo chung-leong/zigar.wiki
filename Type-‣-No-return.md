@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-No-return-ᴾᴴᴾ)
+
+---
 **noreturn** is not a real type in Zig, as it's logically impossible to create an actual instance.
 It is used to indicate that a function never returns.
 [std.process.exit()](https://ziglang.org/documentation/0.15.2/std/#std.process.exit) for example:

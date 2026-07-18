@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-topLevelAwait-ᴾᴴᴾ)
+
+---
 When enabled, top-level await will be used to wait for compilation of WASM code.
 
 **Default:**

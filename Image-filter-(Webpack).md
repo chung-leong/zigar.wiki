@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to build a web app that apply a filter on an image. We'll create two
 versions: one that processes the image in the UI thread and another which offloads the task to web
 workers.

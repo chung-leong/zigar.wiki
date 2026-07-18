@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 Use the CLI utility to run unit tests embedded in your Zig files:
 
 ```sh

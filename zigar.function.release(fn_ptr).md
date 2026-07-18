@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.function.release(fn_ptr)-ᴾᴴᴾ)
+
+---
 Release a [Zig-to-JavaScript function bridge](JavaScript-to-Zig-function-conversion), freeing memory 
 allocated for the Zig function and allowing the JavaScript function to be garbage-collected.  
 

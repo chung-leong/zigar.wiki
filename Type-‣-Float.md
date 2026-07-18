@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Float-ᴾᴴᴾ)
+
+---
 A **float** is a data type used to store numbers with decimal parts. There are five types in Zig: 
 `f16` (half-precision), `f32` (single-precision), `f64` (double-precision), `f80` (extended 
 precision), and `f128` (quadruple-precision). They are all represented in JavaScript as `number`.

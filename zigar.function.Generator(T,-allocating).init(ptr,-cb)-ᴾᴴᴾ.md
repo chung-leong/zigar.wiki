@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Generator(T,-allocating).init(ptr,-cb)) | PHP
+
+---
 Initialize a generator struct using the given pointer and function reference.
 
 **Usage**

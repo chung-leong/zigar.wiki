@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Promise(T).partition(self,-allocator,-count)) | PHP
+
+---
 Create a new promise that is fulfilled only after its `resolve()` method has been called a number 
 of times. In effect, this function splits a promise into multiple parts. 
 

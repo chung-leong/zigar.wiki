@@ -1,3 +1,6 @@
+[JavaScript](Configuration) | PHP
+
+---
 ## Configuration file for node-zigar and bun-zigar
 
 Node-zigar looks for `node-zigar.config.json` in the parent directories of a Zig file. The config

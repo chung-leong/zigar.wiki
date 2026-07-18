@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-buildDirSize-ᴾᴴᴾ)
+
+---
 Limit in bytes on the size of the parent directory holding temporary build directories. When 
 exceeded, Zigar will start purging old files.
 

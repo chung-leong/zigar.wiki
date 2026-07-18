@@ -1,3 +1,6 @@
+JavaScript | [PHP](Additional-examples-ᴾᴴᴾ)
+
+---
 * [HTTP server](HTTP-server)  
   Creating a simple HTTP server that serves static contents.  
   `node` `native` `multithread`

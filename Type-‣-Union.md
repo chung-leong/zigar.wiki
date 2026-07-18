@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Union-ᴾᴴᴾ)
+
+---
 A **union** in the Zig language is a data type that can hold one of multiple variables, typically 
 of different types. In JavaScript, it behaves like an
 [object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object)

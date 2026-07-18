@@ -1,3 +1,6 @@
+JavaScript | [PHP](Hello-world-(Vite)-ᴾᴴᴾ)
+
+---
 In this example we're going to create a very simple web app that outputs "Hello world!" to the
 console through Zig. It demonstrates the basics of working with rollup-plugin-zigar.
 

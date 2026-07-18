@@ -1,3 +1,6 @@
+[JavaScript](Interface-struct-‣-Generator) | PHP
+
+---
 The `zigar.function.Generator` parametric struct provides an interface to a PHP generator object. 
 It's analogous to a [Promise](Interface-struct-‣-Promise-ᴾᴴᴾ) except that it yields data multiple 
 times.

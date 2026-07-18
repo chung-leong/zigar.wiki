@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Int) | PHP
+
+---
 In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and is used when a variable is always positive. Integers in Zig have arbitrary bit-size (up to 65535). Ones that are 64-bit or smaller are represented in PHP as `int`. Those larger than 64-bit are represented as [GMP objects](https://www.php.net/manual/en/book.gmp.php) provided the extension is active.
 
 ```zig

@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This example demonstrates how to use the following Zig code to calculate the SHA-1 digest of a
 file:
 ```zig

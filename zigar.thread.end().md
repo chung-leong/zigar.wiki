@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.end()-ᴾᴴᴾ)
+
+---
 Discontinue the handling of call requests from other threads, allowing for normal shutdown of 
 Node.js event loop.
 

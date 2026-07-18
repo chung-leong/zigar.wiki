@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this exercise, we're going to create a website backed by a client-side SQL database. The 
 browser is going to download the database file and run queries against it. For this purpose, 
 we're using [SQLite](https://sqlite.org/).

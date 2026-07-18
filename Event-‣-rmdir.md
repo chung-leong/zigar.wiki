@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/streamwrapper.rmdir.php)
+
+---
 Occurs when a system call is made to remove a directory.
 
 **Usage**

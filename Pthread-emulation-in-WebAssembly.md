@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 When the option [usePthreadEmulation](Option-‣-usePthreadEmulation) is set the `true`, Zigar links 
 in code that emulates pthread functions using Zig's standard library. 
 [std.Thread](https://ziglang.org/documentation/0.15.2/std/#std.Thread) is used to create threads, 

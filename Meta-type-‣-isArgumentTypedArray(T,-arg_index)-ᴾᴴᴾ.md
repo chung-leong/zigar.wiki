@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isArgumentTypedArray(T,-arg_index)) | PHP
+
+---
 Determine whether an argument to a callback function should be a typed array.
 
 **Usage:**

@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Generator(T,-allocating).yield(self,-value)) | PHP
+
+---
 Send a value or error to the PHP side through the async generator interface. A value of 
 `null` indicates the end of content generation. If the function returns `false`, the 
 `foreach (...)` loop on the PHP side been interrupted and no more values should be sent.

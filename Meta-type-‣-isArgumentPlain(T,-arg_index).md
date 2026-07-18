@@ -1,3 +1,6 @@
+JavaScript | [PHP](Meta-type-‣-isArgumentPlain(T,-arg_index)-ᴾᴴᴾ)
+
+---
 Determine whether an argument to a callback function should be a plain JavaScript object.
 
 **Usage:**

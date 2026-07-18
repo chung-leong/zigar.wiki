@@ -1,3 +1,6 @@
+JavaScript | [PHP](Interface-struct-‣-Allocator.alloc(len[,-align-=-1])-ᴾᴴᴾ)
+
+---
 Allocate the specified amount of memory at the specified alignment.
 
 **Usage**

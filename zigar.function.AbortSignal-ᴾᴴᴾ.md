@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.AbortSignal) | PHP
+
+---
 Struct that acts as an interface to an `AbortSignal` object.
 
 **Usage**

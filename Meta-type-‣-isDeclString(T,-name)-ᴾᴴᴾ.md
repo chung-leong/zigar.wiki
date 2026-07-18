@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isDeclString(T,-name)) | PHP
+
+---
 Determine whether a decl should be a text string.
 
 **Usage:**

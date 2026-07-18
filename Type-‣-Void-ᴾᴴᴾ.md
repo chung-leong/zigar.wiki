@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Void) | PHP
+
+---
 In the Zig language, a function returns `void` when it has no useful information to return. `void`
 is a 0-byte type (akin to an empty `struct`). It's represented as `null` in PHP.
 

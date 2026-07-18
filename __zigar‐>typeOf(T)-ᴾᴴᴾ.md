@@ -1,3 +1,6 @@
+[JavaScript](__zigar‐>typeOf(T)) | PHP
+
+---
 Return the type of a Zig data structure.
 
 **Possible values:**

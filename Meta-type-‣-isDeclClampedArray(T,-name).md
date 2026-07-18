@@ -1,3 +1,6 @@
+JavaScript | [PHP](Meta-type-‣-isDeclClampedArray(T,-name)-ᴾᴴᴾ)
+
+---
 Determine whether a decl should be a `U8ClampedArray`.
 
 **Usage:**

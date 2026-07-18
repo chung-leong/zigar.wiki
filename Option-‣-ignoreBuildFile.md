@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-ignoreBuildFile-ᴾᴴᴾ)
+
+---
 Whether `build.zig` found alongside the target Zig file should be ignored in favor of Zigar's 
 default build file.
 

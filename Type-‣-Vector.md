@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Vector-ᴾᴴᴾ)
+
+---
 A **vector** in Zig is a special kind of array compatible with SIMD instructions of modern CPUs.
 It has a higher memory alignment requirement. For example, `@Vector(4, f32)` aligns to 16-byte
 boundary (128-bit), whereas `[4]f32` only aligns to a 4-byte boundary (32-bit).

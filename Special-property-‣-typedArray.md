@@ -1,3 +1,6 @@
+JavaScript | [PHP](Special-property-‣-__typed_array-ᴾᴴᴾ)
+
+---
 [TypedArray](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray) 
 view the object's underlying bytes. Should be consider volatile as well. 
 

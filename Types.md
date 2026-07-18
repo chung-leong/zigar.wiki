@@ -1,3 +1,6 @@
+JavaScript | [PHP](Types-ᴾᴴᴾ)
+
+---
 * [Array](Type-‣-Array)
 * [Bool](Type-‣-Bool)
 * [Comptime float](Type-‣-Comptime-float)

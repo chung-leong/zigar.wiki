@@ -1,3 +1,6 @@
+[JavaScript](Interface-struct-‣-Allocator-(PHP-interface)) | PHP
+
+---
 [std.mem.Allocator](https://ziglang.org/documentation/0.15.2/std/#std.mem.Allocator)'s functions 
 are not available in PHP. You have to use the following instead:
 

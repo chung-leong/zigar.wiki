@@ -1,3 +1,6 @@
+[JavaScript](Interface-struct-‣-Directory) | PHP
+
+---
 The [std.fs.Dir](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir) struct
 provides an interface to a directory in Zig. When used as an argument to function exported to PHP, it
 accepts a PHP stream [resource](https://www.php.net/manual/en/language.types.resource.php). During

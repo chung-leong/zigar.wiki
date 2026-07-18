@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Int-ᴾᴴᴾ)
+
+---
 In Zig, there are two varieties of integers: signed and unsigned. The former has the prefix `i` and is used when negative values are possible. The latter has the prefix `u` and is used when a variable is always positive. Integers in Zig have arbitrary bit-size (up to 65535). Ones that are 32-bit or smaller are represented in JavaScript as `number`. Those larger than 32-bit are represented as `bigint`.
 
 ```zig

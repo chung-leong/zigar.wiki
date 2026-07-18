@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).asyncify(self,-func)-ᴾᴴᴾ)
+
+---
 Define a function that call the given function in a worker thread. On the JavaScript side, the 
 resulting function will return either a 
 [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)

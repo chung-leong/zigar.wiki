@@ -1,3 +1,6 @@
+[JavaScript](Customizing-build) | PHP
+
+---
 Zigar uses its built-in `build.zig` when compiling your Zig files. There are occasions when you
 might need to customize the build settings. For instance, when you're employing third-party 
 packages.

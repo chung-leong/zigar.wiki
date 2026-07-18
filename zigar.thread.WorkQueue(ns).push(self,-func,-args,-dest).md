@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).push(self,-func,-args,-dest)-ᴾᴴᴾ)
+
+---
 Push a work item onto the queue to be be worked on by the first available worker thread.
 
 If the work queue has not yet been initialized, it'll be initialized with a single thread

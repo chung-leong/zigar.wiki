@@ -1,3 +1,6 @@
+[JavaScript](SQLite) | PHP
+
+---
 This example shows how you can use [zig-sqlite](https://github.com/vrischmann/zig-sqlite) to
 retrieve and store data in a [SQLite database](https://www.sqlite.org/).
 

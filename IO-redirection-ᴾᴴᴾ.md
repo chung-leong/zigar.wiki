@@ -1,3 +1,6 @@
+[JavaScript](IO-redirection) | PHP
+
+---
 Hooks are install on the system functions listed below. Upon being called, a hook checks if the 
 given file descriptor/handle points to a virtual file. If so, the call is redirected to PHP's 
 [stream wrapper](https://www.php.net/manual/en/book.stream.php) sub-system. Otherwise it gets 

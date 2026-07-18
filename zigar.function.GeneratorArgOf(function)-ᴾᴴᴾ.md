@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.GeneratorArgOf(function)) | PHP
+
+---
 Return the first [generator type](Interface-struct-‣-Generator-ᴾᴴᴾ) in the argument list of 
 `function`.
 

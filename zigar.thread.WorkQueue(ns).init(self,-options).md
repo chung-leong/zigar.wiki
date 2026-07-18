@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns).init(self,-options)-ᴾᴴᴾ)
+
+---
 Initialize the work queue, allocating necessary memory and spawning worker threads. 
 
 You can use [promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)) to define a basic

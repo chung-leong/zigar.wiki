@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.thread.WorkQueue(ns)-ᴾᴴᴾ)
+
+---
 Define a work queue for running functions in multiple worker threads. It accepts a namespace (a 
 `struct`, `union`, `enum` or `opaque`) as an argument. Public functions within that namespace 
 can then be invoked asynchronously with the help of

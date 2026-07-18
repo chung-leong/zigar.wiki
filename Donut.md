@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This is another example demonstrating how you can compile C code for running in a web browser.
 Like [our earlier effort](Cowsay), the program in question serves no practical purpose. We're 
 going to use C code that's in the shape of a donut to draw a donut. It's a neat example that has 

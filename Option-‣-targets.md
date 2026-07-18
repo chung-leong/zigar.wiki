@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-targets-ᴾᴴᴾ)
+
+---
 An array listing the platform/archecture combination for which library files will be generated.
 
 **Example:**

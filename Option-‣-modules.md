@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-modules-ᴾᴴᴾ)
+
+---
 A hash table of objects providing information about Zigar modules. 
 
 **Fields**

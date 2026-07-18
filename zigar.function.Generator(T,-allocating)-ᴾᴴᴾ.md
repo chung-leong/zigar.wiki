@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Generator(T,-allocating)) | PHP
+
+---
 Define a [generator type](Interface-struct-‣-Generator-ᴾᴴᴾ) that will act as an interface to a 
 JavaScript async generator object. When `yield()` is called with a value, the generate returns a
 value on the JavaScript side. When the function is given an error instead, then the generator 

@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Type) | PHP
+
+---
 A **type** in the Zig language is a special data type that refers to other data types. It's a 
 comptime-only type. 
 

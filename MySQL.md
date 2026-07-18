@@ -1,3 +1,6 @@
+JavaScript | [PHP](MySQL-ᴾᴴᴾ)
+
+---
 In this example we're going to use the [MyZql](https://github.com/speed2exe/myzql) library to
 store and retrieve data from a MariaDB/MySql database. It demonstrates how to create an async
 API.

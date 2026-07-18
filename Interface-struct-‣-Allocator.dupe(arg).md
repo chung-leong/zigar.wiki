@@ -1,3 +1,6 @@
+JavaScript | [PHP](Interface-struct-‣-Allocator.dupe(arg)-ᴾᴴᴾ)
+
+---
 Allocate memory and copy contents of the given object into it.
 
 **Usage**

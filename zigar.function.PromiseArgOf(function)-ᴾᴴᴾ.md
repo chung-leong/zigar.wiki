@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.PromiseArgOf(function)) | PHP
+
+---
 Return the first [promise type](Interface-struct-‣-Promise-ᴾᴴᴾ) in the argument list of `function`. 
 
 **Example:**

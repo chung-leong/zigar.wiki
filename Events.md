@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/class.streamwrapper.php)
+
+---
 * [log](Event-‣-log)
 * [mkdir](Event-‣-mkdir)
 * [open](Event-‣-open)

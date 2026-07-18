@@ -1,3 +1,6 @@
+[JavaScript](Interface-struct-‣-Iterator) | PHP
+
+---
 When a [struct](Type-‣-Struct-ᴾᴴᴾ) contains a `next` function, it'll be treated as an iterator. 
 Zigar will automatically calls this function when you place the struct in a `foreach` loop:
 

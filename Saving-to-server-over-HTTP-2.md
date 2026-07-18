@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This example demonstrates how you can stream data from a web browser to a HTTP server using Zig. 
 It makes use of WebAssembly threads so be sure that you have first applied the
 [the necessary patch](Patching-WebAssembly-thread-implementation) to the standard library.

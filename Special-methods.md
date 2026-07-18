@@ -1,3 +1,6 @@
+JavaScript | [PHP](Special-methods-ᴾᴴᴾ)
+
+---
 Each Zig object has a number of special methods:
 
 * [valueOf()](Special-method-‣-valueOf())

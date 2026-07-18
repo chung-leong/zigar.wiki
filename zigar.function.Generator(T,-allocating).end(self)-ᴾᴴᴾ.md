@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Generator(T,-allocating).end(self)) | PHP
+
+---
 Indicate the end of content generation by calling 
 [yield()](zigar.function.Generator(T,-allocating).yield(self,-value)-ᴾᴴᴾ) with `null`.
 

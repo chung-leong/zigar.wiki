@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Enum) | PHP
+
+---
 In the Zig language, an **enum** is a set of named integers. They are represented as unique objects
 in PHP.
 

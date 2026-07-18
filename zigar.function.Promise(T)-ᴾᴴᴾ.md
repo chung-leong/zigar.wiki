@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Promise(T)) | PHP
+
+---
 Define a [promise type](Promise-ᴾᴴᴾ) that will act as an interface to a JavaScript promise object. 
 Typically, `T` is going to be an [error union](Type-‣-Error-union-ᴾᴴᴾ). When `resolve()` is called 
 with a value, then the promise will be fulfilled with that value on the JavaScript side. When the 

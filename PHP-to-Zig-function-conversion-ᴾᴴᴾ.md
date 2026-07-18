@@ -1,3 +1,6 @@
+[JavaScript](JavaScript-to-Zig-function-conversion) | PHP
+
+---
 The constructor of a Zig function type can be used to convert a PHP function into a Zig one:
 
 ```zig

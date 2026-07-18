@@ -1,3 +1,6 @@
+JavaScript | [PHP](Interface-struct-‣-Promise-ᴾᴴᴾ)
+
+---
 The [zigar.function.Promise](zigar.function.Promise(T)) parametric struct provides an interface 
 to a JavaScript
 [Promise object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).

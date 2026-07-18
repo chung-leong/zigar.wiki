@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 Unload the module from memory. Afterward, imported functions will no longer work. 
 
 This function is meant mainly for use during automated testing, where a large number of modules 

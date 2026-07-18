@@ -1,3 +1,6 @@
+[JavaScript](zigar.function.Generator(T,-allocating).any(self)) | PHP
+
+---
 Convert the generator to one whose `yield()` method accepts `anyerror`.
 
 **Example:**

@@ -1,3 +1,6 @@
+JavaScript | [PHP](Interface-struct-‣-Abort-signal-ᴾᴴᴾ)
+
+---
 The [zigar.function.AbortSignal](zigar.function.AbortSignal) struct provides an interface to a
 JavaScript [AbortSignal object](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). 
 It gives you the ability to terminate a time-consuming asychronous task. It's always used 

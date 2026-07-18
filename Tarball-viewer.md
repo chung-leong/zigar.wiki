@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this exercise we're going to create a web app that allows the user to view contents stored 
 in a GitHub tarball. It demonstrates how Zig code can read a 
 [web stream](https://developer.mozilla.org/en-US/docs/Web/API/Streams_API) obtained through the 

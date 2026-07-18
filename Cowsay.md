@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This example demonstrates how you can use code written in C in your JavaScript project.
 The code is going to be the famous 
 [cowsay](https://en.wikipedia.org/wiki/Cowsay#:~:text=cowsay%20is%20a%20program%20that,the%20Penguin%2C%20the%20Linux%20mascot.)

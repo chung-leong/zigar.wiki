@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 If a pointer contains an address that does not meet the Zig's alignment requirement, Zigar will
 allocate a new buffer, copy the data there, and pass a correctly aligned pointer to the Zig
 function. Afterward, it'll copy the data back. Consider the following example:

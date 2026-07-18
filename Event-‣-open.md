@@ -1,3 +1,6 @@
+JavaScript | [PHP](https://www.php.net/manual/en/streamwrapper.stream-open.php)
+
+---
 Occurs when a system call is made to open a file or directory.
 
 **Usage**

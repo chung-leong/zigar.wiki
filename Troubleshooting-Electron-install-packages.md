@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 * [Windows install packages die halfway](Windows-install-packages-die-halfway)
 
 ## Windows install packages die halfway

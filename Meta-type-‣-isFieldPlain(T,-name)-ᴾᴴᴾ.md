@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isFieldPlain(T,-name)) | PHP
+
+---
 Determine whether a struct/union field should be a plain JavaScript object.
 
 **Usage:**

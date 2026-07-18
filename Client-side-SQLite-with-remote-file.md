@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This is a follow-up to the earlier [SQLite example](Client-side-SQLite). The app we built previously 
 relies on downloading the whole file in advance. This approach imposes a practical limit on how 
 large the database can be. We are going to try to ovecome that with the help of 

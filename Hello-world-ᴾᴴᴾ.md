@@ -1,3 +1,6 @@
+[JavaScript](Hello-world) | PHP
+
+---
 In this example we're going to create a very simple server-side app that outputs
 "Hello world!" to the console through Zig. It demonstrates the basics of working with
 php-zigar and the steps for deploying an app in different server environments.

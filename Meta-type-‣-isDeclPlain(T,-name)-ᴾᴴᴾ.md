@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isDeclPlain(T,-name)) | PHP
+
+---
 Determine whether a decl should be a plain JavaScript object.
 
 **Usage:**

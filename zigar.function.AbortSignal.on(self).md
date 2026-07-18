@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.function.AbortSignal.on(self)-ᴾᴴᴾ)
+
+---
 Return `true` when the abort signal is on.
 
 **Arguments:**

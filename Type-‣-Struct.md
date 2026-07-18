@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Struct-ᴾᴴᴾ)
+
+---
 In the Zig language, a **struct** is a composite data type that hold multiple variables
 (referred to as "fields"). It's analogous to
 [object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object)

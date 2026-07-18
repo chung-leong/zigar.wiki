@@ -1,3 +1,6 @@
+[JavaScript](Special-properties) | PHP
+
+---
 Each Zig object has a set of special properties: 
 
 * [__base64](Special-property-‣-__base64-ᴾᴴᴾ)

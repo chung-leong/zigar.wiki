@@ -1,7 +1,6 @@
 JavaScript | [PHP](Home-ᴾᴴᴾ)
 
 ---
-
 * [Getting started](Getting-started)
   * [Introduction](Introduction)
   * [A simple tutorial](A-simple-tutorial)

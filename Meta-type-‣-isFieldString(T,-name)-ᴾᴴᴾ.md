@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isFieldString(T,-name)) | PHP
+
+---
 Determine whether a struct/union field should be a text string.
 
 **Usage:**

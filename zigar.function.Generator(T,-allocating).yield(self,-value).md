@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.function.Generator(T,-allocating).yield(self,-value)-ᴾᴴᴾ)
+
+---
 Send a value or error to the JavaScript side through the async generator interface. A value of 
 `null` indicates the end of content generation. If the function returns `false`, the 
 `for async (...)` loop on the JavaScript been interrupted and no more values should be sent.

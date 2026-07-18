@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isDeclTypedArray(T,-name)) | PHP
+
+---
 Determine whether a decl should be a typed array.
 
 **Usage:**

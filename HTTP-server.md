@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to build a simple multi-threaded HTTP server that runs within Node.
 The code makes use of the Zig 0.12.0 API. You'll need that version's compiler.
 

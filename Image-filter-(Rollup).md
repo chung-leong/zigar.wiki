@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 In this example we're going to export an image filter to a JavaScript file that we can link into
 any HTML page.
 

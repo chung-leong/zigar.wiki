@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 This method returns a portion of the pointer's target, indicated by `start`and `end` (not
 inclusive). Negative indices are counted from the end of the parent slice. Example:
 

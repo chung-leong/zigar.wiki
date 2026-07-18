@@ -1,4 +1,4 @@
-JavaScript | [PHP](Getting-started-ᴾᴴᴾ)
+JavaScript | [PHP](Installation-ᴾᴴᴾ)
 
 ---
 ## Zig compiler

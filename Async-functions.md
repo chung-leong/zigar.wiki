@@ -1,3 +1,6 @@
+JavaScript | [PHP](Async-functions-ᴾᴴᴾ)
+
+---
 A Zig function becomes an async function on the JavaScript side when it accepts a 
 [Promise](Interface-struct-‣-Promise) as an argument. Instead of being returned, the return value
 will be passed to the promise struct’s [resolve()](zigar.function.Promise(T).resolve(self,-value))

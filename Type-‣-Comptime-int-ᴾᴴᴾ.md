@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Comptime-int) | PHP
+
+---
 **Comptime int** is the type for integer literals in the Zig language.
 
 ```zig

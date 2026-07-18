@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Opaque-ᴾᴴᴾ)
+
+---
 An **opaque** is a notional type in the Zig language. It's used to create a pointer that points to
 "mystery" data, whose meaning is only known to the code that created it:
 ```zig

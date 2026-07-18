@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.function.Promise(T).resolve(self,-value)-ᴾᴴᴾ)
+
+---
 Resolve the promise by invoking `callback` with the value given as an argument alongside the opaque
 pointer stored in the struct.
 

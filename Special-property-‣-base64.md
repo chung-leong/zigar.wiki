@@ -1,3 +1,6 @@
+JavaScript | [PHP](Special-property-‣-__base64-ᴾᴴᴾ)
+
+---
 A base64 string containing the object's underlying bytes. Can be used to embed the content of a struct 
 into a URL. Example:
 

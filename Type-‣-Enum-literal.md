@@ -1,3 +1,6 @@
+JavaScript | [PHP](Type-‣-Enum-literal-ᴾᴴᴾ)
+
+---
 An **enum literal** is a comptime token that you would typically cast into an 
 [enums](Type-‣-Enum). It can also be explicitly exported. It's represented as `string` in 
 JavaScript.

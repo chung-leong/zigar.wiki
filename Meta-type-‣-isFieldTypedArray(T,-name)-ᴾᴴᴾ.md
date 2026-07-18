@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isFieldTypedArray(T,-name)) | PHP
+
+---
 Determine whether a struct/union field should be a typed array.
 
 **Usage:**

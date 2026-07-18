@@ -1,3 +1,6 @@
+[JavaScript](Type-‣-Array) | PHP
+
+---
 In the Zig language, **arrays** can contain only a single type of values. Their lengths are fixed
 at compile time.
 

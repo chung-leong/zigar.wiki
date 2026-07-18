@@ -1,3 +1,6 @@
+JavaScript | [PHP](zigar.io.redirect(fn_ptr)-ᴾᴴᴾ)
+
+---
 Apply IO redirection to the dynamically linked library that contains the function referenced by
 `fn_ptr`. Not available for WebAssembly.
 

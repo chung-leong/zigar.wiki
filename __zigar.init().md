@@ -1,3 +1,6 @@
+JavaScript | ~~PHP~~
+
+---
 Return a promise that resolves when WebAssembly code finishes compiling and all Zig functions can be 
 called synchronously.
 

@@ -1,3 +1,6 @@
+[JavaScript](Meta-type-‣-isFieldClampedArray(T,-name)) | PHP
+
+---
 Determine whether a struct/union field should be a `U8ClampedArray`.
 
 **Usage:**

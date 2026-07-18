@@ -1,3 +1,6 @@
+~~JavaScript~~ | PHP
+
+---
 In this example we're going to create a function that calculate the CityHash of the given data.
 [CityHash](https://opensource.googleblog.com/2011/04/introducing-cityhash.html) is a 
 non-cryptographic algorithm developed at Google that's designed for speed. Support for it is built

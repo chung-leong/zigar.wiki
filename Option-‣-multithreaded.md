@@ -1,3 +1,6 @@
+JavaScript | [PHP](Option-‣-multithreaded-ᴾᴴᴾ)
+
+---
 When enabled, compile Zig code with multithreading support. 
 
 **Default value:**
