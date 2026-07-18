@@ -118,6 +118,8 @@ const cfg = @import("build.cfg.zig");
 
 It has the following decls:
 
+* `c_header_path`  
+  The full path to `build.extra.h`, a file used to import C header files.
 * `eval_branch_quota`  
   Value provided to 
   [@setEvalBranchQuota()](https://ziglang.org/documentation/0.15.2/#setEvalBranchQuota) during 
