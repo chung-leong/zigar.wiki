@@ -3,7 +3,7 @@ JavaScript | [PHP](zigar.thread.WorkQueue(ns).init(self,-options)-ᴾᴴᴾ)
 ---
 Initialize the work queue, allocating necessary memory and spawning worker threads. 
 
-You can use [promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)) to define a basic
+You can use [promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)-ᴾᴴᴾ) to define a basic
 startup function instead. When you only need a single thread, you can rely on the queue 
 auto-initializing itself.
 
@@ -71,5 +71,5 @@ number = 1234, string = Rats live on no evil star
 If the work queue has already been initialized, nothing happens.
 
 ---
-[WorkQueue(ns)](zigar.thread.WorkQueue(ns)) |
-[Options](zigar.thread.WorkQueue(ns).Options)
+[WorkQueue(ns)](zigar.thread.WorkQueue(ns)-ᴾᴴᴾ) |
+[Options](zigar.thread.WorkQueue(ns).Options-ᴾᴴᴾ)

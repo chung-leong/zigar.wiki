@@ -1,7 +1,7 @@
 [JavaScript](System-object-‣-env) | PHP
 
 ---
-An object containing environment variables overriding those provided by the OS.
+An array containing environment variables overriding those provided by the OS.
 
 **Usage**
 
@@ -19,15 +19,16 @@ pub fn print() !void {
     }
 }
 ```
-```js
-import { __zigar, print } from './system-object-env-example-1.zig';
-const { set } = __zigar;
+```php
+<?php
 
-set('env', {
-    HOME: '/home/fake',
-    USER: 'fake',
-});
-print();
+$m = zigar_use(__DIR__ . '/system-object-env-example-1.zig');
+
+$m->__zigar->set('env', [
+    'HOME' => '/home/fake',
+    'USER' => 'fake',
+]);
+$m->print();
 ```
 ```
 HOME = /home/fake
