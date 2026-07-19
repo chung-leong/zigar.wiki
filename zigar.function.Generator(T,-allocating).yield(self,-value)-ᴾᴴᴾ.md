@@ -52,6 +52,7 @@ try {
 ```
 generating item 0
 string 0
+generating item 1
 finally
 ```
 
