@@ -100,7 +100,10 @@ Hello world
 Hello world
 Hello world
 Hello world
-not open for reading
+ZigException: not open for reading in /home/rwiggum/examples/file-example-6.php:18
+Stack trace:
+#0 /home/rwiggum/examples/file-example-6.php(18): file-example-6->printAgain()
+#1 {main}
 ```
 
 The file descriptor can be used to close the file on the Zig side:

@@ -164,7 +164,10 @@ try {
 }
 ```
 ```
-out of memory
+ZigException: out of memory in /home/rwiggum/examples/generator-example-3.php:7
+Stack trace:
+#0 /home/rwiggum/examples/generator-example-3.php(7): generator-example-3->getStrings()
+#1 {main}
 ```
 
 You can use the [pipe()](zigar.function.Generator(T,-allocating).pipe(self,-iterator)-ᴾᴴᴾ) method 

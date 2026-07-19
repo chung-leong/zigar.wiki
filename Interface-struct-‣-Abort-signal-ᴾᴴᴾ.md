@@ -58,7 +58,7 @@ EventLoop::defer(function() {
         });
         $m->idle(signal: $signal);
     } catch (Exception $e) {
-        print_r($e);
+        echo $e->getMessage(), "\n";
     } finally {
         $m->stop();
     }

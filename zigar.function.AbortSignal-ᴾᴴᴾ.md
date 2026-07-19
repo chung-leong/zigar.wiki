@@ -48,7 +48,7 @@ EventLoop::defer(function() {
         });
         $m->idle(signal: $signal);
     } catch (Exception $e) {
-        print_r($e);
+        echo $e->getMessage(), "\n";
     } finally {
         $m->stop();
     }
@@ -56,10 +56,7 @@ EventLoop::defer(function() {
 EventLoop::run();
 ```
 ```
-ZigException Object
-(
-    [error] => aborted
-)
+aborted
 ```
 
 **Struct fields:**

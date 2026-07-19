@@ -169,13 +169,12 @@ $m = zigar_use(__DIR__ . '/error-set-example-1.zig');
 
 $obj = json_decode('{"error":"file not found"}');
 $e = $m->FileOpenError($obj);
-print_r($e);
+echo "$e\n";
 ```
 ```
-ES0 Object
-(
-    [error] => file not found
-)
+ZigException: file not found in :0
+Stack trace:
+#0 {main}
 ```
 
 ## anyerror

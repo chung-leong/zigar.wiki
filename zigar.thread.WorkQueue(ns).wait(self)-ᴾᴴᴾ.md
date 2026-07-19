@@ -4,9 +4,6 @@
 Wait until all threads have started and called `ns.onThreadStart()` (if present). Return any error 
 encountered by any of the threads.
 
-A deadlock will occur if this function is called in the main thread and `ns.onThreadStart()` calls 
-a JavaScript function.
-
 When this function returns an error, a shutdown of the queue will have already occurred.
 
 **Usage**
@@ -40,11 +37,10 @@ import { startup } from './work-queue-example-4.zig';
 startup(4);
 ```
 ```
-Error: File not found
-    at startup (<anonymous>:1127:26)
-    at file:///home/cleong/zigar.wiki/examples/work-queue-example-4.js:3:1 {
-  number: 55
-}
+ZigException Object
+(
+    [error] => file not found
+)
 ```
 
 **Arguments:**
