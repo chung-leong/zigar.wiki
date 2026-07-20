@@ -1,0 +1,8 @@
+Error: Failure
+    at startup (<anonymous>:1355:26)
+    at file:///home/cleong/zigar.wiki/examples/work-queue-example-4.js:4:11
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  number: 170
+}

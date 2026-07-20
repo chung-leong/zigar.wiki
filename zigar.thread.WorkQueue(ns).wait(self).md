@@ -5,7 +5,7 @@ Wait until all threads have started and called `ns.onThreadStart()` (if present)
 encountered by any of the threads.
 
 A deadlock will occur if this function is called in the main thread and `ns.onThreadStart()` calls 
-a JavaScript function.
+a JavaScript function or try performs an IO operation.
 
 When this function returns an error, a shutdown of the queue will have already occurred.
 
@@ -21,29 +21,34 @@ var work_queue: zigar.thread.WorkQueue(ns) = .{};
 pub fn startup(num_threads: usize) !void {
     try work_queue.init(.{
         .n_jobs = num_threads,
-        .thread_start_params = .{"/tmp/no-where"},
+        .thread_start_params = .{true},
     });
     try work_queue.wait();
 }
 
 const ns = struct {
-    threadlocal var file: ?std.fs.File = null;
-
-    pub fn onThreadStart(path: []const u8) !void {
-        file = try std.fs.openFileAbsolute(path, .{});
+    pub fn onThreadStart(do_the_impossible: bool) !void {
+        if (do_the_impossible) return error.Failure;
     }
 };
 ```
-```
+```js
 import { startup } from './work-queue-example-4.zig';
 
-startup(4);
+try {
+    await startup(4);
+} catch (err) {
+    console.log(err);
+}
 ```
 ```
-Error: File not found
-    at startup (<anonymous>:1127:26)
-    at file:///home/cleong/zigar.wiki/examples/work-queue-example-4.js:3:1 {
-  number: 55
+Error: Failure
+    at startup (<anonymous>:1355:26)
+    at file:///home/rwiggum/examples/work-queue-example-4.js:4:11
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  number: 170
 }
 ```
 

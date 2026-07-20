@@ -40,7 +40,7 @@ thing you need is the Zig compiler. Follow the instruction above and then the fo
 [this project's release page](https://github.com/chung-leong/zigar/releases)
 2. Extract the contents of the Zip file into a directory
 3. In a terminal window, cd to this directory
-4. Type `./build` or `php build.php` and press [ENTER]
+4. Type `php build.php` and press [ENTER]
 
 The [build script](https://github.com/chung-leong/zigar/blob/main/php-zigar/build.php) will 
 download the development package for the version of PHP running on your computer and proceed
@@ -51,7 +51,7 @@ If you're using MacOS or Linux, you can activate the build script's menu screen 
 following command: 
 
 ```sh
-./build menu
+php build.php menu
 ```
 
 ![build.php menu](images/build-php-menu.png)

@@ -1,3 +1,7 @@
 import { startup } from './work-queue-example-4.zig';
 
-await startup(4);
+try {
+    await startup(4);
+} catch (err) {
+    console.log(err);
+}

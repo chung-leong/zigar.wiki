@@ -7,15 +7,13 @@ var work_queue: zigar.thread.WorkQueue(ns) = .{};
 pub fn startup(num_threads: usize) !void {
     try work_queue.init(.{
         .n_jobs = num_threads,
-        .thread_start_params = .{"/tmp/no-where"},
+        .thread_start_params = .{true},
     });
     try work_queue.wait();
 }
 
 const ns = struct {
-    threadlocal var file: ?std.fs.File = null;
-
-    pub fn onThreadStart(path: []const u8) !void {
-        file = try std.fs.openFileAbsolute(path, .{});
+    pub fn onThreadStart(do_the_impossible: bool) !void {
+        if (do_the_impossible) return error.Failure;
     }
 };
