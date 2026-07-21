@@ -1,4 +1,4 @@
-JavaScript | [PHP](__zigar->sizeOf(T)-ᴾᴴᴾ)
+JavaScript | [PHP](__zigar‐>sizeOf(T)-ᴾᴴᴾ)
 
 ---
 Return the size of a Zig data structure in bytes.

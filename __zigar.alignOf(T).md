@@ -1,4 +1,4 @@
-JavaScript | [PHP](__zigar->alignOf(T)-ᴾᴴᴾ)
+JavaScript | [PHP](__zigar‐>alignOf(T)-ᴾᴴᴾ)
 
 ---
 Return the alignment of a Zig data structure.

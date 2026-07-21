@@ -132,3 +132,6 @@ $m->print("/remote/something");
 
 ---
 [Virtual file system](Virtual-file-system-ᴾᴴᴾ) | [VirtualFSStream](./VirtualFSStream.php)
+
+__zigar->sizeOf(T)-ᴾᴴᴾ
+__zigar‐>sizeOf(T)-ᴾᴴᴾ

@@ -1,4 +1,4 @@
-JavaScript | [PHP](__zigar->set(name,-arg)-ᴾᴴᴾ)
+JavaScript | [PHP](__zigar‐>set(name,-arg)-ᴾᴴᴾ)
 
 ---
 Set one of the system objects.

@@ -105,7 +105,7 @@ $m->save("/php://temp", "Sideshow Bob");
 It's basically useless, since you have no way of retrieving the captured data. To actually make 
 use of these two stream types, you need to first create the stream using 
 [fopen()](https://www.php.net/manual/en/function.fopen.php), then use the special export
-[describe()](__zigar->describe(stream[,-is_dir-=-false])-ᴾᴴᴾ) to obtain a virtual file descriptor
+[describe()](__zigar‐>describe(stream[,-is_dir-=-false])-ᴾᴴᴾ) to obtain a virtual file descriptor
 for the stream. This descriptor can then be used to form the path to a 
 [php://fd](https://www.php.net/manual/en/wrappers.php.php#wrappers.php.fd) "file":
 

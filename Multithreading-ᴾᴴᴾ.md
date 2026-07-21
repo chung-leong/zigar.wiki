@@ -1,8 +1,9 @@
 [JavaScript](Multithreading) | PHP
 
 ---
-PHP is single-threaded. The event loop runs in what we refer to as the main thread. In the 
-browser, the main thread is also responsible for the user interface.
+PHP is a single-threaded language. While some form of cooperative multitasking has been possible
+since the introduction of fibers in version 8.1, fundamentally, things do not happen concurrently
+in a PHP application. 
 
 Zig functions, run in the main thread when imported into PHP. You can spawn addition threads using
 [std.Thread.spawn()](https://ziglang.org/documentation/0.15.2/std/#std.Thread.spawn) to avoid
