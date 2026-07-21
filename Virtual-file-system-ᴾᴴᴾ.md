@@ -1,9 +1,21 @@
 [JavaScript](Virtual-file-system) | PHP
 
 ---
-Zigar's virtual file system reroute system calls to PHP's 
-[stream wrapper](https://www.php.net/manual/en/book.stream.php) sub-system. Its main purpose is allowing you
-to use C libraries that uses libc or POSIX functions for input/output. 
+Zigar allows you to access [PHP streams] as though they are regular files in the file system. You
+can use [fread()](https://en.cppreference.com/c/io/fread) from the standard C library to read a 
+HTTP stream, for instance. You can use Win32's 
+[WriteFile()](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-writefile) to
+write to PHP's output stream. This is actually what happens in many of the examples in this manual.
+By default, STDERR is redirected to 
+[php://output](https://www.php.net/manual/en/wrappers.php.php#wrappers.php.output). That's where 
+the text goes whenever we use 
+[std.debug.print](https://ziglang.org/documentation/0.15.2/std/#std.debug.print).
+
+The idea is that many existing libraries are designed with desktop applications in mind. When data
+is generated, it typically gets saved to a file afterward. A server-side application, on the other
+hand, would either send the data to the client or persist it in a database. Without an IO 
+redirection mechanism, you would have to resort to saving the data in a temporary file. This is 
+inefficient and carrys the risk of exposing the data of one user to another.
 
 ## Basic operation
 
@@ -21,79 +33,193 @@ int main(int argc, char* argv[]) {
 }
 ```
 
-To make its functionality available, we import the C file into Zig and write a function that calls
-`main()` with the expected arguments:
+To make it usable in PHP, we have to first tell the Zig compiler to add it as a module to the 
+build. We accomplish this by adding [build.extra.zig](Customizing-build) in the same directory as
+our Zig file:
 
 ```zig
-const c = @cImport({
-    @cInclude("./vfs-example-1.c");
-});
-
-pub fn create(path: [:0]const u8, name: [:0]const u8) !void {
-    var args = [_][*c]const u8{ "", path, name };
-    if (c.main(args.len + 1, @ptrCast(&args)) != 0) return error.Unexpected;
-}
-```
-
-On the JavaScript side, we capture the output by adding a listener for the ['open'](Event-‣-open)
-event using [__zigar.on()](__zigar.on(name,-cb).md):
-
-```js
-import { __zigar, create } from './vfs-example-1.zig';
-
-const array = [];
-__zigar.on('open', ({ path }) => {
-  if (path === 'vfs/file1') return array;
-});
-create('/vfs/file1', 'Ralph Wiggum');
-console.log(array);
-const blob = new Blob(array);
-console.log(await blob.text());
-```
-
-A JavaScript array is ones of the 
-[objects that Zigar can use as a file](File-interface#automatic-conversion). A virtual file 
-descriptor gets assigned to it. When `fprintf` or `fwrite` is used on a `FILE` containing this
-descriptor, the bytes are sent as a `Uint8Array` to a JavaScript handler, which append it
-to the array.
-
-In the browser, you can create a URL using
-[URL.createObjectURL()](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static)
-pointing to the blob created from the array, allowing the user to "download" the file.
-
-The above example relies C-to-Zig translation. This would often not work for more complicate code.
-To compile C code as C, use a [build.extra.zig](Customizing-build) to add the C source files:
-
-```zig
-// build.extra.zig
 const std = @import("std");
 
 const cfg = @import("build.cfg.zig");
 
-pub fn getCSourceFiles(_: *std.Build, args: anytype) []const []const u8 {
-    args.library.addCSourceFile(.{
-        .file = .{ .cwd_relative = cfg.module_dir ++ "main.c" },
-        .flags = &.{"-Dmain=c_main"},
-    });
-    return &.{};
+pub fn getCSourceFiles(_: *std.Build, _: anytype) []const []const u8 {
+    return &.{cfg.module_dir ++ "main.c"};
 }
 ```
+
+And the Zig module itself:
+
 ```zig
-extern fn c_main(c_int, [*][*c]const u8) c_int;
+extern fn main(c_int, [*c][*c]u8) c_int;
 
-pub fn create(path: [:0]const u8, name: [:0]const u8) !void {
+pub fn save(path: [:0]const u8, name: [:0]const u8) !void {
     var args = [_][*c]const u8{ "", path, name };
-    if (c_main(args.len + 1, @ptrCast(&args)) != 0) return error.Unexpected;
+    if (main(args.len + 1, @ptrCast(&args)) != 0) return error.Unexpected;
 }
 ```
 
-We use a compiler flag to rename `main()` to `c_main()`, since it's illegal to call a C main 
-function.
+To use it in PHP, we simply import it as usual:
 
-## More examples
+```php
+<?php
 
-* [Using SQLite in a browser](Client-side-SQLite.md)
-* [Accessing a remote file through HTTP range requests](<Client-side-SQLite-with-remote-file)
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
+
+$m->save("/php://output", "Ralph Wiggum");
+
+?>
+```
+```
+Hello, Ralph Wiggum!
+```
+
+## Virtual file path 
+
+A virtual file path is simply a stream's URL prefixed by the directory separation character. The 
+purpose of this prefix is to make C and Zig code interpret the path as absolute. A forward slash 
+will work on Windows most of the times but not always. Zigar itself allows its use in lieu of 
+a backslash. The C or Zig code you're trying to might fail to recognize such a path as absolute
+and procceeds to prepend the current directory. In the case of 
+[std.fs.openFileAbsolute()](https://ziglang.org/documentation/0.15.2/std/#std.fs.openFileAbsolute),
+you application would crash as the path would fail an assertion.
+
+Use the constant 
+[DIRECTORY_SEPARATE](https://www.php.net/manual/en/dir.constants.php#constant.directory-separator)
+if compatibility with Windows is important.
+
+## Using php://memory and php://temp
+
+The following code saves the result to a 
+[memory stream and a temporary stream](https://www.php.net/manual/en/wrappers.php.php#wrappers.php.memory):
+
+```php
+<?php
+
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
+$m->save("/php://memory", "Ralph Wiggum");
+$m->save("/php://temp", "Sideshow Bob");
+
+?>
+```
+
+It's basically useless, since you have no way of retrieving the captured data. To actually make 
+use of these two stream types, you need to first create the stream using 
+[fopen()](https://www.php.net/manual/en/function.fopen.php), then use the special export
+[describe()](__zigar->describe(stream[,-is_dir-=-false])-ᴾᴴᴾ) to obtain a virtual file descriptor
+for the stream. This descriptor can then be used to form the path to a 
+[php://fd](https://www.php.net/manual/en/wrappers.php.php#wrappers.php.fd) "file":
+
+```php
+<?php
+
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
+
+$strm = fopen("php://memory", "w+");
+$fd = $m->__zigar->describe($strm);
+$m->save("/php://fd/$fd", "Ralph Wiggum");
+$data = stream_get_contents($strm, null, 0);
+debug_zval_dump($data);
+```
+```
+string(21) "Hello, Ralph Wiggum!
+" refcount(2)
+```
+
+## Redirecting standard streams
+
+Another way of making use of php://memory and php://temp is to redirect STDOUT to one, 
+using the special export [redirect()](__zigar‐>redirect(name,-stream)-ᴾᴴᴾ):
+
+```php
+<?php
+
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
+
+$strm = fopen("php://memory", "w+");
+$fd = $m->__zigar->redirect('stdout', $strm);
+$m->save("/php://stdout", "Ralph Wiggum");
+$data = stream_get_contents($strm, null, 0);
+debug_zval_dump($data);
+```
+```
+Hello, Ralph Wiggum!
+string(0) "" interned
+```
+
+## Redirecting the file system root
+
+Using [redirect()](__zigar‐>redirect(name,-stream)-ᴾᴴᴾ), it's possible to completely override the
+file system:
+
+```php
+<?php
+
+require_once __DIR__ . '/VirtualFSStream.php';
+
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
+
+$root = new VirtualDir([
+    'output' => new VirtualDir(),
+]);
+VirtualFSStream::add_root_node('hello', $root);
+$dir = opendir("vfs://hello");
+$fd = $m->__zigar->redirect('root', $dir);
+$m->save("/output/ralph.txt", "Ralph Wiggum");
+$data = file_get_contents("vfs://hello/output/ralph.txt");
+debug_zval_dump($data);
+```
+```
+string(21) "Hello, Ralph Wiggum!
+" refcount(2)
+```
+
+[VirtualFSStream](examples/VirtualFSStream.php) is a minimalist stream wrapper created to aid the 
+development of php-zigar. It's a good starting point if you choose to implement your own virtual
+file system.
+
+## Selective redirection
+
+On Unix, everything is a file. A complete replacement of the file system can therefore lead to
+loss of functionalities. Functions in `std.Random`, for instance, would no longer work as the 
+module wouldn't not have access to `/dev/random`.
+
+To exclude certain directories from redirection, pass a callback function to 
+[redirect()](__zigar‐>redirect(name,-stream)-ᴾᴴᴾ) in lieu of the resource handle from 
+[opendir()](https://www.php.net/manual/en/function.opendir.php):
+
+```php
+<?php
+
+require_once __DIR__ . '/VirtualFSStream.php';
+
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
+
+$root = new VirtualDir([
+    'output' => new VirtualDir(),
+]);
+VirtualFSStream::add_root_node('hello', $root);
+$dir = opendir("vfs://hello");
+$m->__zigar->redirect('root', function($path) use($dir) {
+    echo "path = $path\n";
+    if (str_starts_with($path, '/tmp/')) return; 
+    return $dir;
+});
+$m->save("/output/ralph.txt", "Ralph Wiggum");
+$data = file_get_contents("vfs://hello/output/ralph.txt");
+debug_zval_dump($data);
+// saving to real file
+$m->save("/tmp/lisa.txt", "Lisa Simpson");
+$data = file_get_contents("/tmp/lisa.txt");
+debug_zval_dump($data);
+```
+```
+path = /output/ralph.txt
+string(21) "Hello, Ralph Wiggum!
+" refcount(2)
+path = /tmp/lisa.txt
+string(21) "Hello, Lisa Simpson!
+" refcount(2)
+```
 
 ## Implementation notes
 
@@ -121,4 +247,4 @@ Support for
 on Windows is minimalist. It's only capable of emulating POSIX's `readdir()`.
 
 ---
-[File interface](File-interface-ᴾᴴᴾ) | [Directory interface](Directory-interface-ᴾᴴᴾ)
+[IO-redirection](IO-redirection-ᴾᴴᴾ) | [Directory

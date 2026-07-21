@@ -13,4 +13,4 @@ Set listener for one of Zigar's events.
 * [unlink](Event-‣-unlink)
 
 ---
-[Special exports: __zigar](Special-exports-__zigar)
+[Special exports: __zigar](Special-exports-__zigar) | [Virtual file system](Virtual-file-system)

@@ -51,4 +51,9 @@ Redirecting the root directory only has the effect of changing `target` from `nu
 object when an absolute path is used to reference a file or directory. 
 
 ---
-[File interface](File-interface) | [Directory interface](Directory-interface)
+[Special exports: __zigar](Special-exports-__zigar) |
+[Virtual file system](Virtual-file-system) | 
+[File interface](File-interface) | 
+[Directory interface](Directory-interface)
+
+

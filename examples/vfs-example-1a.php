@@ -1,5 +1,5 @@
 <?php
 
-$m = zigar_use(__DIR__ . '/vfs-example-1.zig');
+$m = zigar_use(__DIR__ . '/vfs-example-1/module.zig');
 
-$m->create("/php://output", "Ralph Wiggum");
+$m->save("/php://output", "Ralph Wiggum");
