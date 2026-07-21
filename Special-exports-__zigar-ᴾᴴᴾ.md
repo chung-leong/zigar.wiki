@@ -1,4 +1,4 @@
-JavaScript | [PHP](Special-exports-__zigar-ᴾᴴᴾ)
+[JavaScript](Special-exports-__zigar) | PHP
 
 ---
 Zigar exposes certain utility functions through the symbol `__zigar`:
