@@ -34,5 +34,5 @@ string(17) "Hello multiverse!" refcount(2)
 Virtual file descriptors are only usable by the imported Zig module. They are not visible to PHP. 
 In the example above, `file_get_contents("php://fd/$fd")` would fail.
 
-```
+---
 [Virtual file system](Virtual-file-system-ᴾᴴᴾ)

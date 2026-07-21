@@ -131,4 +131,4 @@ $m->print("/remote/something");
 ```
 
 ---
-[Virtual file system](Virtual-file-system-ᴾᴴᴾ) | [VirtualFSStream](VirtualFSStream.php)
+[Virtual file system](Virtual-file-system-ᴾᴴᴾ) | [VirtualFSStream](examples/VirtualFSStream.php)

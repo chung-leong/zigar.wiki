@@ -247,4 +247,4 @@ Support for
 on Windows is minimalist. It's only capable of emulating POSIX's `readdir()`.
 
 ---
-[IO-redirection](IO-redirection-ᴾᴴᴾ) | [Directory
+[IO-redirection](IO-redirection-ᴾᴴᴾ)
