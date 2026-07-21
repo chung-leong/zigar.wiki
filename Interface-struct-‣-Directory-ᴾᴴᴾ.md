@@ -67,7 +67,7 @@ directory on the Zig side with the help of `@constCast()`:
 
 ## Virtual FS wrapper
 
-[VirtualFSStream](VirtualFSStream.php) provides a relatively spartan 
+[VirtualFSStream](examples/VirtualFSStream.php) provides a relatively spartan 
 [stream wrapper](https://www.php.net/manual/en/class.streamwrapper.php) that lets you to use 
 strings as files. A key requirement for a stream wrapper is that it has a public "path" property.
 This is necessary because [opendir](https://www.php.net/manual/en/function.opendir.php) does not 
