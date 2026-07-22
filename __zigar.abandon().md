@@ -1,5 +1,4 @@
-JavaScript | ~~PHP~~
-
+JavaScript | [PHP](__zigar‐>unimport()-ᴾᴴᴾ)
 ---
 Unload the module from memory. Afterward, imported functions will no longer work. 
 
