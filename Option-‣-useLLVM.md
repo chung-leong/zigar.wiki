@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-useLLVM-ᴾᴴᴾ)
+JavaScript | [PHP](Option-‣-use_llvm-ᴾᴴᴾ)
 
 ---
 Whether LLVM will be used as the compiler backend.

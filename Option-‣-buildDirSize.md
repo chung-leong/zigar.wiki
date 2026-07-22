@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-buildDirSize-ᴾᴴᴾ)
+JavaScript | [PHP](Option-‣-build_dir_size-ᴾᴴᴾ)
 
 ---
 Limit in bytes on the size of the parent directory holding temporary build directories. When 

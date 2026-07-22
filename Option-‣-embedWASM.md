@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-embedWASM-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 When enabled, the WASM binary will be embedded as a base64 string in the JavaScript code instead

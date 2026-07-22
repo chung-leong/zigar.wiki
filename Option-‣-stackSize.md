@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-stackSize-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 The size of the call stack in bytes. 

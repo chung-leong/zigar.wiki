@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-nodeCompat-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 Generate JavaScript code compatible with Node.js as well as web browsers. `readFile()` will be used

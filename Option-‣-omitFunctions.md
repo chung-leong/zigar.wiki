@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-omitFunctions-ᴾᴴᴾ)
+JavaScript | [PHP](Option-‣-omit_functions-ᴾᴴᴾ)
 
 ---
 When enabled, the module's public functions will not be exported. This option is useful in a

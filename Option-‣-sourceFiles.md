@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-sourceFiles-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 An object mapping Zigar modules to their source files. Superceded by [modules](Option-‣-modules).

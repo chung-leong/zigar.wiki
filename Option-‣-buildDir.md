@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-buildDir-ᴾᴴᴾ)
+JavaScript | [PHP](Option-‣-build_dir-ᴾᴴᴾ)
 
 ---
 Root directory of temporary build directories.

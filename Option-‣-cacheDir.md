@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-cacheDir-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 The directory where compiled shared libraries are placed. The cache directory is used when you

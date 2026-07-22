@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-stripWASM-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 When enabled, extraneous code and debugging information will be removed from the WASM binary.

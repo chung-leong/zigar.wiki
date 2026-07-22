@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-keepNames-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 When enabled, names of functions will be kept even when `stripWASM` is `true`, making it easier to

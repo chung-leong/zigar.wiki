@@ -1,4 +1,4 @@
-JavaScript | [PHP](Option-‣-optimizeAddon-ᴾᴴᴾ)
+JavaScript | ~~PHP~~
 
 ---
 The optimization level used to compile the Node-API addon.
