@@ -47,13 +47,13 @@ pub fn scale(image_in: zigar.image.Any, image_out: zigar.image.Any) void {
 
 The code above is a function that enlarges or shrinks an image. [zigar.image.Any](zigar.image.Any-ᴾᴴᴾ)
 is a [union](Type-‣-Union-ᴾᴴᴾ) type that can accommodate either a PHP GD image or a JavaScript
-[ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData). An inline loop is used here
-to generate different binaries for different formats from the same source code.
+[ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object. An inline loop is 
+used here to generate different binaries for different formats from the same source code.
 
 The function visits every pixels in the output image and sets its color to the color at the 
 corresponding position in the input image, calculated based on linear interpolation. 
 
-Now on the PHP side. In `src` create `scale.php`:
+Now on to the PHP side. In `src` create `scale.php`:
 
 ```php
 <?php
@@ -98,9 +98,9 @@ const std = @import("std");
 
 const zigar = @import("zigar");
 
-pub fn apply(image_in: zigar.image.Any, image_out: zigar.image.Any, intensity: f32) void {
+pub fn apply(image_in: zigar.image.Any(.ro), image_out: zigar.image.Any(.rw), intensity: f32) void {
     const Pixel = @Vector(4, f32);
-    inline for (zigar.image.Any.tags) |tag| {
+    inline for (zigar.image.formats) |tag| {
         if (image_in == tag and image_out == tag) {
             const in = image_in.getField(tag);
             const out = image_out.getField(tag);
@@ -163,9 +163,9 @@ to I.
 As you can see in the picture above depicting the YIQ color space at Y = 0.5, the I channel
 represents the reddish orange color:
 
-The `@"M * V"` function might look odd to you. Zig allows identifiers to contains whitespaces and
-special characters thru the `@""` escape sequence. We're taking advantage of that here to clearly 
-indicate what the function does, namely multipling a matrix with a vector. 
+The `@"M * V"` function might look odd to you. Zig allows identifiers to contain whitespaces and
+special characters using the `@"..."` escape sequence. We're taking advantage of that here to 
+clearly indicate what the function does, namely multipling a matrix with a vector. 
 
 Loops are unrolled using the `inline` keyword to enhance performance.
 
