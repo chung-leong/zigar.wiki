@@ -14,20 +14,21 @@ pub fn hello() void {
 ```php
 <?php
 
-$m = zigar_use(__DIR__ . '/unimport-example-1.zig');
+$m = zigar_use(__DIR__ . '/import-example-1.zig');
 $m->__zigar->import(function($name, $type) {
     echo "$name = $type\n";
-    return "duck_$name";
+    return "donut_$name";
 });
 
-duck_hello();
-$m->__zigar->unimport();
-duck_hello();
+echo donut_pi, "\n";
+donut_hello();
 ```
 ```
+pi = constant
+Point = class
 hello = function
+3.1415926535898
 Hello world
-PHP Fatal error:  Uncaught Error: Call to undefined function duck_hello() in /home/rwiggum/examples/unimport-example-1.php:11
 ```
 
 If no callback is given, then the symbols are imported as they're named in the Zig source file:
@@ -77,7 +78,8 @@ $m->__zigar->import(function ($name, $type) {
 Hello world
 ```
 
-You can use the top-level-function [zigar_import()](zigar_import([cb])) to accomplish the same 
+You can use the top-level function 
+[zigar_import()](zigar_import(path,-callback-=-null,-params-=-null)-ᴾᴴᴾ) to accomplish the same
 task.
 
 Use [__zigar‐>unimport()](__zigar‐>unimport()-ᴾᴴᴾ) to remove the imported symbols. Doing allows the

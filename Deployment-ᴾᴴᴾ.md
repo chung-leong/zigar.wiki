@@ -89,7 +89,7 @@ zigar.recompile = Off
 ## Code adjustments
 
 In a situation where you're distributing the PHP application unaccompanied by the Zig source code,
-you might want to change the path given to [zigar_use()](zigar_use(src_path[,-module_path])) from
+you might want to change the path given to [zigar_use()](zigar_use(path,-params-=-null)) from
 that of the Zig source file to that of the module:
 
 ```php
