@@ -105,7 +105,7 @@ To get our app to run, add the following to `package.json`:
 
 Finally, download the following image into `src` (or choose an image of your own):
 
-![Sample image](https://raw.githubusercontent.com/chung-leong/zigar/main/node-zigar/demos/node/filter/img/sample.png)
+![Sample image](https://raw.githubusercontent.com/chung-leong/zigar/main/node-zigar/demos/node/image/src/sample.png)
 
 We are ready to start the server:
 
@@ -243,8 +243,8 @@ Follow the same steps as described in the
 import statements:
 
 ```js
-    const { scale } = import(`../lib/scale.zigar`);
-    const { apply } = import(`../lib/sepia.zigar`);
+import { scale } from '../lib/scale.zigar';
+import { apply } from '../lib/sepia.zigar';
 ```
 
 Then create `node-zigar.config.json`:
@@ -317,8 +317,8 @@ Afterward, `scale.js` and `sepia.js` will appear in `src`.
 In `index.js`, change the import statements to:
 
 ```js
-    const { scale } = import(`./scale.js`);
-    const { apply } = import(`../sepia.js`);
+import { scale } from './scale.js';
+import { apply } from './sepia.js';
 ```
 
 In `package.json`, remove the `--loader=node-zigar --no-warnings` flags from the start command:
@@ -332,7 +332,7 @@ And move node-zigar from `dependencies` to `devDependencies`:
 
 ```
   "devDependencies": {
-    "node-zigar": "^0.14.2"
+    "node-zigar": "^0.15.3"
   },
 ```
 
