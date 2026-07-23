@@ -1,10 +1,6 @@
 <?php
 
 $m = zigar_use(__DIR__ . '/import-example-1.zig');
-$m->__zigar->import(function($name, $type) {
-    echo "$name = $type\n";
-    return "donut_$name";
-});
+$m->__zigar->import();
 
-echo donut_pi, "\n";
-donut_hello();
+hello();
