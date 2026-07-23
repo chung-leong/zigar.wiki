@@ -1,7 +1,7 @@
 [JavaScript](Configuration) | PHP
 
 ---
-Zigar's configuration parameters can be set in php.ini:
+Zigar's configuration parameters can be set in `php.ini`:
 
 ```ini
 ; ...
@@ -12,7 +12,7 @@ zigar.event_loop = revolt
 zigar.recompile = Off
 ```
 
-You can override parameters set in php.ini by passing an options array to the extension's 
+You can override parameters set in `php.ini` by passing an options array to the extension's
 [top level functions](Top-level-functions-ᴾᴴᴾ):
 
 ```php

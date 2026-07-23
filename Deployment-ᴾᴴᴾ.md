@@ -1,98 +1,102 @@
 [JavaScript](Deployment) | PHP
 
 ---
-## Server-side code 
+## Changing optimization level
 
-node-zigar and bun-zigar allow you to import functions from `.zig` files:
+By default, Zig modules are compiled at the [optimization level](Option-‣-optimize-ᴾᴴᴾ) "Debug".
+You should change it to "ReleaseSmall" the before your application is deployed. Actually, you 
+should do this as soon as the Zig code is ready and so you can better gauge your code's 
+performance in a production environment.
 
-```js
-import { tar, startup, shutdown } from '../zig/tar.zig';
+"ReleaseSmall" is generally the setting that offers the best overall performance, as smaller code
+means better cache efficiency. 
+
+## Creating a build script
+
+If your development environment does not match the eventual server environment, you need to create 
+a separate script that compiles the module for that environment. To maximize deployment 
+flexibility, you might choose to build for multiple CPU architectures:
+
+```php
+<?php
+
+$targets = [
+    [ 'platform' => 'linux', 'arch' => 'x64' ],
+    [ 'platform' => 'linux', 'arch' => 'arm64' ],
+    [ 'platform' => 'win32', 'arch' => 'x64' ],
+];
+foreach ($targets as $options) {
+    zigar_compile(__DIR__ . '/../zig/hello.zig', $options);
+}
 ```
 
-This feature is designed to make Zig more approachable to JavaScript programmers. It mimicks the
-behavior of JavaScript, where modules and their source files are one and the same. To know which
-file to edit, you just need to look at the import statement.   
+Note: possible values for `platform` and `arch` are listed in the documentation for 
+Node.js's [os.platform()](https://nodejs.org/api/os.html#osplatform) and 
+[os.arch()](https://nodejs.org/api/os.html#osarch).
 
-Of course, Zig is not a scripting language. Compilation happens ahead of time and not 
-just-in-time. Modules are binary files containing machine instructions. They're dynamically loaded
-libraries (`.dll` in Windows, `.so` in Linux, and `.dynlib` in MacOS). While it's convenient during
-development to treat `.zig` files like `.js`, at some point we have to stop the pretense.
+## Installing php-zigar on the server
 
-When a JavaScript + Zig application is deployed onto a server, the `.js` files are needed along 
-with the libraries generated from Zig source code. The `.zig` files themselves are not need on the 
-server. Import statements in JavaScript need to be updated beforehand to avoid a situation where 
-we have references in our code pointing to non-existing files. 
+First, you need to compile the extension for the server environment. Open `build.ini`
+in the directory containing the extension's source code and uncomment the desired 
+compilation targets:
 
-Zigar gives you two options. An import statement can point to a `.zigar` module directory:
+```ini
+; versions[] = 8.1
+; versions[] = 8.2
+; versions[] = 8.3
+; versions[] = 8.4
+versions[] = 8.5
 
-```js
-import { tar, startup, shutdown } from '../lib/tar.zigar';
+; debug = on
+debug = off
+
+targets[] = x86_64-linux-gnu
+targets[] = aarch64-linux-gnu
+; targets[] = x86_64-macos
+; targets[] = aarch64-macos
+targets[] = x86_64-windows
+; targets[] = x86_64-windows-ts
+
+; optimize = Debug
+; optimize = ReleaseSafe
+optimize = ReleaseSmall
+; optimize = ReleaseFast
 ```
 
-Or it can point to a standalone loader that loads that particular module:
+Then run `php build.php`.
 
-```js
-import { tar, startup, shutdown } from './tar.js';
+If you're using Linux or MacOS, you make the changes using the extension build script's menu 
+screen. Activate it by running `php build.php menu`. When you're done, select `Build` and press 
+[ENTER].
+
+You'll find the binaries for the extension in the sub-directory `extensions`. Upload the matching 
+version to the server and move it to the directory where PHP extensions are stored. You can 
+learn where that is by running `php -r "echo ini_get('extension_dir');"`.
+
+Once the file is in place, open `php.ini` and activate the extension:
+
+```ini
+extension=php_zigar
 ```
 
-The first approach has the advantage that the module get recompiled automatically when the source 
-code changes. It's more convenient when your Zig code experiences continual development. 
+And add a section for Zigar:
 
-The second approach has the advantage of freeing your app from dependency on node-zigar at runtime.
-The command-line flag `--loader=node-zigar` would no longer be required. It also gives you the 
-option of running your app in other JavaScript runtimes like [Deno](https://deno.com/) and 
-[Bun](https://bun.sh/).
-
-Use the second approach when you plan to share your project on [npm](https://npmjs.com).
-
-In both cases you use the node-zigar (or bun-zigar) CLI tool to build the libraries:
-
-```sh
-npx zigar build
+```
+[zigar]
+zigar.recompile = Off
 ```
 
-You'd likely want to add an script entry in `package.json` for this purpose:
+## Code adjustments
 
-```json
-  "scripts": {
-    "build": "zigar build"
-  },
+In a situation where you're distributing the PHP application unaccompanied by the Zig source code,
+you might want to change the path given to [zigar_use()](zigar_use(src_path[,-module_path])) from
+that of the Zig source file to that of the module:
+
+```php
+<?php
+
+$m = zigar_use(__DIR__ . './lib/hello.zigar');
 ```
 
-The config file `node-zigar.config.json` must be present in the project directory. You can create 
-a barebone copy with the following command:
-
-```sh
-npx zigar init
-```
-
-The key setting is [modules](Option-‣-modules). It maps modules to their source files and 
-let you specify the location of the standalone loader if you choose to use one.
-
-## Client-side code 
-
-Client-side JavaScript code always undergoes a transform before execution, even during development,
-so there's no need to adjust import statements. rollup-plugin-zigar or zigar-loader, once configured,
-will do the adjustments for you, handing the correct module loading code to Rollup/WebPack.
-
-Zig code that uses threads introduces one deployment complication: the web page must be
-[cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated). 
-The following HTTP header must accompany the response:
-
-```http
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
-```
-
-In practice, this means you cannot deploy your app on many free web-hosting services, with 
-GitHub pages being a prime example. Luckily, [Cloudflare](https://www.cloudflare.com/)'s free tier
-does allow the addition of custom HTTP headers. Simply put a file by the name of `_headers` at the
-root level with the following rule:
-
-```http
-/*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: require-corp
-```
-
-This project's [web-site](https://zigar.net/) along with all its demos are hosted there.
+Doing so prevents potential confusion due to your code referencing a non-existing file. It also
+removes dependency on the [module_rel_path](Option-‣-module_rel_path-ᴾᴴᴾ) setting in `php.ini`.
