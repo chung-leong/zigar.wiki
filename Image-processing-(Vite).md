@@ -327,7 +327,7 @@ You should see the following in the browser:
 
 ![No change](images/vite-image-before.png)
 
-Nothing will happen when you move the slider, as we haven't yet incorporate our Zig code yet. 
+Nothing will happen when you move the slider, as we haven't incorporated our Zig code yet. 
 We'll proceed with doing so now that we see that the basic code for our app is working.
 
 In the sub-directory `zig`, create `process.zig`:
@@ -391,7 +391,7 @@ With this:
 
 After the change, moving the slide now actually resizes the image:
 
-![Resize](images/vite-image-resized.png)
+![Resized](images/vite-image-resized.png)
 
 ## Creating an image filter
 
@@ -522,7 +522,7 @@ Scroll up to the last `useEffect` hook and add a call to `sepia()` like so:
 
 And here's the result:
 
-![Resize with filter](images/vite-image-resized-sepia.png)
+![Resized with filter](images/vite-image-resized-sepia.png)
 
 In a real application you'd probably perform both operations in Zig instead of sending the 
 intermediate result to JavaScript. This is just a demo. 
