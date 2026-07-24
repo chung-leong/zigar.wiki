@@ -123,8 +123,8 @@ Change it to http://localhost:8080/scale/800/100 and you'll see a squashed versi
 
 ## Applying an image filter
 
-In this section, we're going create a function that performs apply a sepia effect on an image.
-In the sub-directory `zig`, create `sepia.zig`:
+In this section, we're going create a function that apply a sepia effect on an image. In the 
+sub-directory `zig`, create `sepia.zig`:
 
 ```zig
 const std = @import("std");
