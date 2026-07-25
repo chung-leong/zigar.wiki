@@ -232,4 +232,4 @@ function involved will take more complicated arguments and return something comp
 well.
 
 ---
-[Image filter sample](Image-filter-(Webpack))
+[Image processing sample](Image-processing-(Webpack))

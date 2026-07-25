@@ -219,4 +219,4 @@ function involved will take more complicated arguments and return something comp
 well.
 
 ---
-[Image filter sample](Image-filter-(Vite))
+[Image processing sample](Image-processing-(Vite))

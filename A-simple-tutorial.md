@@ -22,4 +22,4 @@ ecosystems.
 
 * [Hello world](Hello-world)
 * [SHA1 digest](SHA1-digest)
-* [Image filter](Image-filter)
+* [Image processing](Image-processing)

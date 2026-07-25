@@ -15,7 +15,7 @@ If you use VS Code as a code editor, you will want to install the Zig Language e
 
 ## Examples
 
-This tutorial consists of three examples. Starting from minimal functionality, we'll create apps
+This tutorial consists of four examples. Starting from minimal functionality, we'll create apps
 that perform increasingly sophisticated tasks. 
 
 * [Hello world](Hello-world-ᴾᴴᴾ)

@@ -3,6 +3,7 @@ JavaScript | ~~PHP~~
 ---
 This example demonstrates how to use the following Zig code to calculate the SHA-1 digest of a
 file:
+
 ```zig
 const std = @import("std");
 
@@ -24,4 +25,4 @@ Choose the ecosystem you're interested in:
 * [Webpack](SHA1-digest-(webpack))
 
 ---
-[Image filter example](Image-filter)
+[Image processing example](Image-processing)

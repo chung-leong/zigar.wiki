@@ -196,4 +196,4 @@ the next example, the function involved will take more complicated arguments and
 complicated as well.
 
 ---
-[Image filter sample](Image-filter-(NW.js))
+[Image processing sample](Image-processing-(NW.js))

@@ -350,4 +350,4 @@ the next example, the function involved will take more complicated arguments and
 complicated as well.
 
 ---
-[Image filter sample](Image-filter-(Electron))
+[Image processing sample](Image-processing-(Electron))
