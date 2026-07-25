@@ -1,4 +1,4 @@
-~~JavaScript~~ | PHP
+[JavaScript](Image-processing) | PHP
 
 ---
 In this example we're going to build a server-side app that apply a filter on an image. It'll be
