@@ -2,21 +2,13 @@ const std = @import("std");
 
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
-pub fn shutdown(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const getOneNumber = work_queue.promisify(worker.getOneNumber);
+pub const getMultipleNumbers = work_queue.asyncify(worker.getMultipleNumbers);
 
-pub fn getOneNumber(promise: zigar.function.PromiseOf(thread_ns.getOneNumber)) !void {
-    try work_queue.push(thread_ns.getOneNumber, .{}, promise);
-}
-
-pub fn getMultipleNumbers(generator: zigar.function.GeneratorOf(thread_ns.getMultipleNumbers)) !void {
-    try work_queue.push(thread_ns.getMultipleNumbers, .{}, generator);
-}
-
-const thread_ns = struct {
+const worker = struct {
     pub fn getOneNumber() i32 {
         return 1234;
     }
