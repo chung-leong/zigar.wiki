@@ -70,7 +70,6 @@
 * [Implementation details](Implementation-details-ᴾᴴᴾ)
   * [Build process](Build-process-ᴾᴴᴾ)
   * [Multithreading](Multithreading-ᴾᴴᴾ)
-  * [Cross-langauge memory access](Cross-langauge-memory-access-ᴾᴴᴾ)
   * [Zig data structures in PHP](Zig-data-structures-in-php-ᴾᴴᴾ)
   * [IO redirection](IO-redirection-ᴾᴴᴾ)
   * [Limitations](Limitations-ᴾᴴᴾ)
