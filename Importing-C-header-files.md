@@ -1,3 +1,6 @@
+JavaScript | [PHP](Importing-C-header-files-ᴾᴴᴾ)
+
+---
 To import functions from C, create a `build.extra.h` in the same directory as the Zig file.
 Add include statements in this file as you would in C. This file would be translated into 
 Zig by the compiler's translate-c subsystem and become available under the module name "c".  
