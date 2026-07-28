@@ -60,6 +60,7 @@
   * [Special exports: __zigar](Special-exports-__zigar-ᴾᴴᴾ)
   * [Special module: zigar](Special-module-zigar-ᴾᴴᴾ)
     * [zigar.function](zigar.function-ᴾᴴᴾ)
+    * [zigar.image](zigar.image-ᴾᴴᴾ)
     * [zigar.io](zigar.io-ᴾᴴᴾ)
     * [zigar.thread](zigar.thread-ᴾᴴᴾ)
   * [Virtual file system](Virtual-file-system-ᴾᴴᴾ)
