@@ -219,7 +219,7 @@ passed to the original function.
 * [WriteFile](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-writefile)
 
 When the write target is `stdout` or `stderr`, output is redirect to the JavaScript console. You can
-use [__zigar.redirect()](__zigar.redirect(name,-stream)-ᴾᴴᴾ) to redirect it to a stream of your choice.
+use [__zigar.redirect()](__zigar‐>redirect(name,-stream)-ᴾᴴᴾ) to redirect it to a stream of your choice.
 
 By default, redirection only occurs for the code within the module's binary. Calls made by shared 
 libraries that the module links to are unaffected. You have to use 
