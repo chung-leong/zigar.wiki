@@ -3,7 +3,7 @@ JavaScript | [PHP](zigar.image-ᴾᴴᴾ)
 ---
 
 * [Access](zigar.image.Access)
-* [Any](zigar.image.Any(access))
+* [Any](zigar.image.Any(acc))
 * [Format](zigar.image.Format)
 * [formats](zigar.image.formats)
 * ~~GdImage(acc)~~

@@ -7,5 +7,5 @@
 * [Format](zigar.image.Format-ᴾᴴᴾ)
 * [formats](zigar.image.formats-ᴾᴴᴾ)
 * [GdImage(acc)](zigar.image.GdImage(acc)-ᴾᴴᴾ)
-* [PixelFormat](zigar.image.PixelFormat-ᴾᴴᴾ)
+* ~~PixelFormat~~
 * ~~WebImage(acc, format)~~

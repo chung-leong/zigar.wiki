@@ -332,7 +332,7 @@ pub fn scale(image_in: zigar.image.Any(.ro), image_out: zigar.image.Any(.rw)) vo
 ```
 
 The code above is a function that enlarges or shrinks an image. 
-[zigar.image.Any](zigar.image.Any(access)-ᴾᴴᴾ) is a parametric [union](Type-‣-Union-ᴾᴴᴾ) type 
+[zigar.image.Any](zigar.image.Any(acc)-ᴾᴴᴾ) is a parametric [union](Type-‣-Union-ᴾᴴᴾ) type 
 that can accommodate either a PHP GD image or a JavaScript
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object. An inline loop is 
 used here to generate different binaries for different formats from the same source code.
