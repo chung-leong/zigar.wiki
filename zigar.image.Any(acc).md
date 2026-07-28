@@ -2,14 +2,15 @@ JavaScript | [PHP](zigar.image.Any(acc)-ᴾᴴᴾ)
 
 ---
 Parametric union type designed to accept either a JavaScript 
-[ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) or a 
+[ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object or a 
 PHP [GD image resource](https://www.php.net/manual/en/book.image.php).
 
 Zigar will automatically select the correct field for the given input. You do not need to wrap
 the `ImageData` in an object.
 
 The object in question doesn't need to be an actual instance of `ImageData`. It only needs to 
-have its key properties: `data`, `width`, and `height`.
+have its key properties: `data`, `width`, and `height`. `Uint8Array` can be used in lieu of 
+`Uint8ClampedArray`.
 
 There's no support for HDR image currently. 
 
@@ -45,4 +46,4 @@ await Sharp(data, { raw: info }).png().toFile('output.png');
 **Union fields:**
 
 * `gd`: [GdImage(acc)](zigar.image.GdImage(acc)-ᴾᴴᴾ)
-* `web`: [WebImage(acc, )](zigar.image.WebImage(acc,-format)-ᴾᴴᴾ)
+* `web`: [WebImage(acc, .@"rgba-unorm8")](zigar.image.WebImage(acc,-format))

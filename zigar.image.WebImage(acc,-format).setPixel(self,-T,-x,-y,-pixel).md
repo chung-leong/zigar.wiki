@@ -18,6 +18,10 @@ Set a pixel at the given location.
 
 * `void`
 
+**Note:**
+
+Calling this function when `acc = .ro` results in a panic. 
+
 ---
 [WebImage(acc, format)](zigar.image.WebImage(acc,-format)) |
 [getPixel(self, T, x, y)](zigar.image.WebImage(acc,-format).getPixel(self,-T,-x,-y))

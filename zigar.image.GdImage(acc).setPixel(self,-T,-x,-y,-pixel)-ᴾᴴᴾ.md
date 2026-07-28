@@ -18,6 +18,10 @@ Set a pixel at the given location.
 
 * `void`
 
+**Note:**
+
+Calling this function when `acc = .ro` results in a panic. 
+
 ---
 [GdImage(acc, format)](zigar.image.GdImage(acc)-ᴾᴴᴾ) |
 [getPixel(self, T, x, y)](zigar.image.GdImage(acc).getPixel(self,-T,-x,-y)-ᴾᴴᴾ)

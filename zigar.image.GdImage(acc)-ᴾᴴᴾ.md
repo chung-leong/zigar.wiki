@@ -1,10 +1,13 @@
 [JavaScript](zigar.image.formats) | PHP
 
 ---
+Parametric struct type designed to accept a PHP 
+[GD image resource](https://www.php.net/manual/en/book.image.php).
+
 
 **Arguments:**
 
-* `acc`: `zigar.image.Access`
+* `acc`: [Access](zigar.image.Access)
 
 **Struct fields:**
 

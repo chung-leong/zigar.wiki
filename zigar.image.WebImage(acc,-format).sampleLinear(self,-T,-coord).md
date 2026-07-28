@@ -2,7 +2,7 @@ JavaScript | [PHP](zigar.image.GdImage(acc).sampleLinear(self,-T,-coord)-ᴾᴴ�
 
 ---
 
-Sampling the image at the given coordination using the linear method.
+Sample the image at the given coordination using the bilinear method.
 
 `T` must be a floating point vector. Its length indicates the desired number of channels. 
 

@@ -41,4 +41,4 @@ imagepng($image, 'output.png');
 **Union fields:**
 
 * `gd`: [GdImage(acc)](zigar.image.GdImage(acc)-ᴾᴴᴾ)
-* `web`: [WebImage(acc, )](zigar.image.WebImage(acc,-format)-ᴾᴴᴾ)
+* `web`: [WebImage(acc, .@"rgba-unorm8")](zigar.image.WebImage(acc,-format))

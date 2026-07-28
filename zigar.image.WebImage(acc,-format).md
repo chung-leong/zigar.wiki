@@ -1,11 +1,13 @@
 JavaScript | [PHP](zigar.image.GdImage(acc)-ᴾᴴᴾ)
 
 ---
+Parametric struct type designed to accept a JavaScript 
+[ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object.
 
 **Arguments:**
 
-* `acc`: `zigar.image.Access`
-* `format`: `zigar.image.PixelFormat`
+* `acc`: [Access](zigar.image.Access)
+* `format`: [PixelFormat](zigar.image.PixelFormat)
 
 **Struct fields:**
 
@@ -17,7 +19,6 @@ JavaScript | [PHP](zigar.image.GdImage(acc)-ᴾᴴᴾ)
 **Constants:**
 
 * `pixel_format` = `format`
-* `Pixel` = `[4]u8`
 
 **Functions:**
 
