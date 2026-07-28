@@ -15,10 +15,11 @@ If you use VS Code as a code editor, you will want to install the Zig Language e
 
 ## Examples
 
-This tutorial consists of four examples. Starting from minimal functionality, we'll create apps
+This tutorial consists of five lessons. Starting from minimal functionality, we'll create apps
 that perform increasingly sophisticated tasks. 
 
 * [Hello world](Hello-world-ᴾᴴᴾ)
 * [CityHash](CityHash-ᴾᴴᴾ)
 * [Image processing](Image-processing-ᴾᴴᴾ)
 * [SQLite database](SQLite-database-ᴾᴴᴾ)
+* [Spinning donut](Spinning-donut-ᴾᴴᴾ)

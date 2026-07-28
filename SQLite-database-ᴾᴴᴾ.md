@@ -10,6 +10,7 @@ We'll start by creating the basic directory structure:
 
 ```sh
 mkdir sqlite
+cd sqlite
 mkdir src zig
 ```
 
@@ -352,8 +353,8 @@ The library is very much designed with Zig programming in mind. A lot of things 
 comptime. As such, using it only makes sense if you're going to write most of your backend code in
 Zig. You can't really expose zig-sqlite's functionalities piecemeal to the JavaScript side.
 
-In the [next and final lesson](C-program-ᴾᴴᴾ), you'll learn how to use the Zig compiler to 
+In the [next and final lesson](Spinning-donut-ᴾᴴᴾ), you'll learn how to use the Zig compiler to 
 repurpose an old C program.
 
 ---
-[C program](C-program-ᴾᴴᴾ)
+[Spinning donut](Spinning-donut-ᴾᴴᴾ)
