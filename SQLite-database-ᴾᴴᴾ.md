@@ -1,8 +1,8 @@
-[JavaScript](SQLite) | PHP
+~~JavaScript~~ | PHP
 
 ---
 This example shows how you can use [zig-sqlite](https://github.com/vrischmann/zig-sqlite) to
-retrieve and store data in a [SQLite database](https://www.sqlite.org/).
+retrieve from a [SQLite database](https://www.sqlite.org/).
 
 ## Creating the sample app
 
@@ -200,7 +200,145 @@ be treated as text strings. After its addition the script will give us the corre
 
 ## Performing searches in a thread
 
+The function we wrote in the previous section is blocking. While the search is being conducted, 
+PHP cannot do anything else. For traditional PHP programming, this is perfectly fine. That's how
+PHP has always worked. For newer PHP applications structured around an async model, however, 
+blocking the event loop is unacceptable. The code is also incompatible with Nope.js, which has 
+also relied on async IO.
 
+To keep the function from blocking, we need to offload the work to a separate thread. Zigar lets 
+you do this easily with its [work queue](zigar.thread.WorkQueue(ns)-ᴾᴴᴾ).
+
+In `zig`, create `async.zig`:
+
+```zig
+const std = @import("std");
+
+const zigar = @import("zigar");
+
+const worker = @import("search.zig");
+pub const @"meta(zigar)" = worker.@"meta(zigar)";
+
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
+
+pub const search = work_queue.promisify(worker.search);
+pub const startup = work_queue.promisify(.startup);
+pub const shutdown = work_queue.promisify(.shutdown);
+```
+
+`WorkQueue`'s [promisify](zigar.thread.WorkQueue(ns).promisify(self,-func)-ᴾᴴᴾ) method turns 
+regular functions into async ones running them through a thread pool. When given the special enum 
+literals `.startup` and `.shutdown`, it generates shart-up and shutdown functions for the queue 
+respectively.
+
+In `src`, create `async.php`, which makes use of the new Zig code:
+
+```php
+<?php
+
+$m = zigar_use(__DIR__ . '/../zig/async.zig');
+
+$path = __DIR__ . '/../chinook.db';
+$keyword = $_GET['q'] ?? '';
+$result = $m->search($path, $keyword);
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode($result, JSON_PRETTY_PRINT);
+$m->shutdown();
+```
+
+This is nearly identical to what we had before except for the call to `shutdown()`. Here, we're 
+utilizing Zigar's 
+[temporary event loop](https://github.com/chung-leong/zigar/wiki/Multithreading-ᴾᴴᴾ#using-the-temporary-event-loop)
+to run an async function in a non-async context. While the search happens, PHP will simply run the
+event loop and do nothing else.
+
+When you go to http://localhost:8080/src/async.php?q=music, you'd see the same contents as before:
+
+```json
+{
+    "0": {
+        "AlbumId": 315,
+        "Title": "Handel: Music for the Royal Fireworks (Original Version 1749)",
+        "ArtistId": 208,
+        "Artist": "English Concert & Trevor Pinnock"
+    },
+    "1": {
+        "AlbumId": 319,
+        "Title": "Armada: Music from the Courts of England and Spain",
+        "ArtistId": 251,
+        "Artist": "Fretwork"
+    },
+    "2": {
+        "AlbumId": 333,
+        "Title": "Purcell: Music for the Queen Mary",
+        "ArtistId": 263,
+        "Artist": "Equale Brass Ensemble, John Eliot Gardiner & Munich Monteverdi Orchestra and Choir"
+    },
+    "3": {
+        "AlbumId": 346,
+        "Title": "Mozart: Chamber Music",
+        "ArtistId": 274,
+        "Artist": "Nash Ensemble"
+    }
+}
+```
+
+To see the code used in an actual async context, you'd need to first install 
+[a real event loop](https://revolt.run/):
+
+```sh
+composer require revolt/event-loop
+```
+
+Then in `src`, create `revolt.php`:
+
+```php
+<?php
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Revolt\EventLoop;
+
+ini_set('zigar.event_loop', 'revolt');
+
+EventLoop::defer(function (): void {
+    $m = zigar_use(__DIR__ . '/../zig/async.zig');
+    $m->startup(4);
+    $path = __DIR__ . '/../chinook.db';
+    $keyword = $_GET['q'] ?? '';
+    $result = $m->search($path, $keyword);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($result, JSON_PRETTY_PRINT);
+    $m->shutdown();
+});
+EventLoop::defer(function (): void {
+    echo "[doing something else]\n";
+});
+EventLoop::run();
+```
+
+The code above is entirely artifical. This is not how an async PHP application is structured. 
+The script is supposed to run continually as opposed to terminating after a single request. The 
+code is for demonstration purpose only.
+
+When you go to http://localhost:8080/src/revolt.php?q=music, you're going to see slightly 
+different output:
+
+```
+[doing something else]
+{
+    "0": {
+        "AlbumId": 315,
+        "Title": "Handel: Music for the Royal Fireworks (Original Version 1749)",
+        "ArtistId": 208,
+        "Artist": "English Concert & Trevor Pinnock"
+    },
+    // ...
+}
+```
+
+While PHP is waiting for waiting for the search to finish, it's able to run the code in the 
+second deferred function.
 
 ## Source code
 
@@ -214,5 +352,8 @@ The library is very much designed with Zig programming in mind. A lot of things 
 comptime. As such, using it only makes sense if you're going to write most of your backend code in
 Zig. You can't really expose zig-sqlite's functionalities piecemeal to the JavaScript side.
 
+In the [next and final lesson](C-program-ᴾᴴᴾ), you'll learn how to use the Zig compiler to 
+repurpose an old C program.
+
 ---
-[Additional examples](Additional-examples).
+[C program](C-program-ᴾᴴᴾ)
