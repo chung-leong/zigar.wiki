@@ -8,6 +8,7 @@
 * [Installation](Installation-ᴾᴴᴾ)
 * [Configuration](Configuration-ᴾᴴᴾ)
 * [Deployment](Deployment-ᴾᴴᴾ)
+* [Importing C header files](Importing-C-header-files-ᴾᴴᴾ)
 * [Customizing build](Customizing-build-ᴾᴴᴾ)
 * [Top-level functions](Top-level-functions-ᴾᴴᴾ)
   * [zigar_compile(src_path, mod_path = null, params = null)](zigar_compile(src_path,-mod_path-=-null,-params-=-null)-ᴾᴴᴾ)
