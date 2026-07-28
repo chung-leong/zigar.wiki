@@ -7,7 +7,7 @@ Parametric struct type designed to accept a PHP
 
 **Arguments:**
 
-* `acc`: [Access](zigar.image.Access)
+* `acc`: [Access](zigar.image.Access-ᴾᴴᴾ)
 
 **Struct fields:**
 
