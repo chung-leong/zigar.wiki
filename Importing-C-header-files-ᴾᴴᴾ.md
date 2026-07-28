@@ -29,5 +29,5 @@ Hello world!
 Use a `build.extra.zig` file to add include directories, libraries, and C source files that need 
 to be compiled as C. 
 
-```
+---
 [Customizing build](Customizing-build-ᴾᴴᴾ)
