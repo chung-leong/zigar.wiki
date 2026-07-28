@@ -626,15 +626,12 @@ console.log(buffer.typedArray);
 The constructor of `*anyopaque` will accept a string as argument:
 
 ```zig
-const c = @cImport(
-    @cInclude("stdio.h"),
-);
-
-pub const PtrVoid = *anyopaque;
-
+const c = @import("c");
 pub const fopen = c.fopen;
 pub const fclose = c.fclose;
 pub const fwrite = c.fwrite;
+
+pub const PtrVoid = *anyopaque;
 ```
 ```js
 import { fopen, fclose, fwrite, PtrVoid } from './anyopaque-pointer-example-2.zig';

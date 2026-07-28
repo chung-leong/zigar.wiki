@@ -13,9 +13,7 @@ Redirect a standard stream to another stream.
 **Usage:**
 
 ```zig
-const c = @cImport({
-    @cInclude("stdio.h");
-});
+const c = @import("c");
 
 pub fn scan() ?struct {
     first: i32,

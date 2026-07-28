@@ -207,16 +207,13 @@ should be camel-case per convention).
 Variable arguments passed to a C-style variadic function need to be explicitly typed:
 
 ```zig
-const c = @cImport(
-    @cInclude("stdio.h"),
-);
+const c = @import("c");
+pub const printf = c.printf;
 
 pub const I32 = i32;
 pub const I64 = i64;
 pub const F64 = f64;
 pub const CStr = [*:0]u8;
-
-pub const printf = c.printf;
 ```
 ```php
 <?php
