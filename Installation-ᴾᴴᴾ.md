@@ -137,7 +137,9 @@ Add the following to `httpd.conf` to increase the stack size to 8MB:
 </IfModule>
 ```
 
-This is only applicable when PHP is running as an Apache 2 handler.
+This is only applicable when PHP is running as an Apache 2 handler. The use of this configuration 
+as a development environment is not recommended, as it means any global variable in your Zig code 
+would need to be `threadlocal`.
 
 ---
 [Configuration](Configuration-ᴾᴴᴾ)
