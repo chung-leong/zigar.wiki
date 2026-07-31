@@ -116,4 +116,4 @@ compile the same code for WebAssembly
 [as you can see here here](https://zigar.net/demos/rollup-plugin-zigar/donut/).
 
 ---
-[Additional](Additional-examples-ᴾᴴᴾ)
+[Additional examples](Additional-examples-ᴾᴴᴾ)
