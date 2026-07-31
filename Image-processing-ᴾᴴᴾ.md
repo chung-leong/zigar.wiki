@@ -204,4 +204,4 @@ Zig for a task like image processing is that the same code can be deployed on th
 In the next lesson, you're going to learn how to make use of third-party packages.
 
 ---
-[SQLite database](SQLite-databaseᴾᴴᴾ)
+[SQLite database](SQLite-database-ᴾᴴᴾ)
