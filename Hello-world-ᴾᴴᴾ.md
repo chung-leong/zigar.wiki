@@ -18,6 +18,7 @@ mkdir hello
 Create one directory for PHP files and another for Zig files:
 
 ```sh
+cd hello
 mkdir src zig
 ```
 
@@ -167,7 +168,7 @@ The server's copy of `php.ini` should contain the following:
 
 ```ini
 [zigar]
-zigar.compilation=Off
+zigar.recompile=Off
 ```
 
 This will stop php-zigar from attempting to recompile the module. 
@@ -184,4 +185,4 @@ doesn't do much. In the next example we're going to create an app that actually 
 useful.
 
 ---
-[CityHash example](CityHash-ᴾᴴᴾ)
+[City-Hash example](City-Hash-ᴾᴴᴾ)
