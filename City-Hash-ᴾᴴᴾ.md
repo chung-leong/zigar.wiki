@@ -124,9 +124,9 @@ php-zigar when the function gets called.
 
 ## Providing options
 
-In this section, we'll enhance our function further by user the option to supply a custom hash 
-seed and to choose between upper-case and lower-case hex string. To archive this, we're going to 
-add an `options` argument that accepts a [struct](Type-‣-Struct-ᴾᴴᴾ):
+In this section, we'll enhance our function by allowing the user to supply a custom hash seed and
+ to choose between upper-case and lower-case hex string. To archive this, we're going to add an 
+ `options` argument that accepts a [struct](Type-‣-Struct-ᴾᴴᴾ):
 
 ```zig
 const std = @import("std");
@@ -204,8 +204,8 @@ echo "$hash\n";
 ## Making return value more PHP-friendly
 
 In the example above, `hash()` returns a slice of `u8`. On the PHP side it's represented by an
-object. Our code works only because the `echo` operator automatically coerces its inputs to 
-strings. If we change our PHP code so that `print_r()` is used for output instead:
+object. Our code works only because the `echo` operator automatically coerces values to strings. 
+If we change our PHP code so that `print_r()` is used for output instead:
 
 ```php
 <?php

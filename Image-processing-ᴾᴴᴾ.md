@@ -11,6 +11,7 @@ Per usual, we create the basic directory structure for our sample app:
 
 ```sh
 mkdir image
+cd image
 mkdir src zig 
 ```
 
@@ -21,9 +22,9 @@ const std = @import("std");
 
 const zigar = @import("zigar");
 
-pub fn scale(image_in: zigar.image.Any, image_out: zigar.image.Any) void {
+pub fn scale(image_in: zigar.image.Any(.ro), image_out: zigar.image.Any(.rw)) void {
     const Pixel = @Vector(4, f32);
-    inline for (zigar.image.Any.tags) |tag| {
+    inline for (zigar.image.formats) |tag| {
         if (image_in == tag and image_out == tag) {
             const in = image_in.getField(tag);
             const out = image_out.getField(tag);
@@ -51,7 +52,7 @@ is a [union](Type-‣-Union-ᴾᴴᴾ) type that can accommodate either a PHP GD
 used here to generate different binaries for different formats from the same source code.
 
 The function visits every pixels in the output image and sets its color to the color at the 
-corresponding position in the input image, calculated based on linear interpolation. 
+corresponding position in the input image, calculated based on bilinear interpolation. 
 
 Now on to the PHP side. In `src` create `scale.php`:
 
@@ -203,4 +204,4 @@ Zig for a task like image processing is that the same code can be deployed on th
 In the next lesson, you're going to learn how to make use of third-party packages.
 
 ---
-[SQLite](SQLite-ᴾᴴᴾ)
+[SQLite database](SQLite-databaseᴾᴴᴾ)
