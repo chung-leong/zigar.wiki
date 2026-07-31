@@ -123,6 +123,9 @@ zig build -Dtarget=x86_64-linux-gnu -Doptimize=ReleaseSmall -Dphp-include=/home/
 Note: Zig interprets `linux` as "Linux with the MUSL C library". You need to use the `-gnu` suffix
 to get it to compile for glibc.
 
+Note: On MacOS, you might need to set the enviroment variable `DEVELOPER_DIR` to `/dev/null` to
+work around an incompatibility between the Zig compilter and Xcode 26.4.
+
 ## Using php-zigar with Apache 2 on Windows
 
 By default, Apache 2 on Windows gives each thread 1MB of stack memory. This is woefully 
