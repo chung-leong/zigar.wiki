@@ -46,8 +46,9 @@ pub fn scale(image_in: zigar.image.Any(.ro), image_out: zigar.image.Any(.rw)) vo
 }
 ```
 
-The code above is a function that enlarges or shrinks an image. [zigar.image.Any](zigar.image.Any-ᴾᴴᴾ)
-is a [union](Type-‣-Union-ᴾᴴᴾ) type that can accommodate either a PHP GD image or a JavaScript
+The code above is a function that enlarges or shrinks an image. 
+[zigar.image.Any](zigar.image.Any(acc)-ᴾᴴᴾ) is a parametric [union](Type-‣-Union-ᴾᴴᴾ) type that can
+accommodate either a PHP GD image or a JavaScript
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) object. An inline loop is 
 used here to generate different binaries for different formats from the same source code.
 
@@ -84,14 +85,14 @@ php -S localhost:8080
 Open a web browser tab and navigate to http://localhost:8080/src/scale.php
 
 It'll take a moment for the module to compile. You should see a notification in the terminal while 
-the compile runs. Once that's done, you should see a scaled version of the image in the browser.
+the compiler is working. Once it finishes, you should see a scaled version of the image in the browser.
 
 Change the URL to http://localhost:8080/src/scale.php?w=800&h=600 and you'll see an enlarged image.
 Change it to http://localhost:8080/src/scale.php?w=800&h=100 and you'll see a squashed version.
 
 ## Applying an image filter
 
-In this section, we're going create a function that performs apply a sepia effect on an image.
+In this section, we're going create a function that performs a sepia effect on an image.
 In the sub-directory `zig`, create `sepia.zig`:
 
 ```zig
@@ -161,8 +162,11 @@ to I.
 
 ![Color transform](images/filter-transform.png)
 
-As you can see in the picture above depicting the YIQ color space at Y = 0.5, the I channel
-represents the reddish orange color:
+The picture below depicts the YIQ color space at Y = 0.5:
+
+![Color space](images/filter-qiy.png)
+
+As you can see, the I channel represents the reddish orange color.
 
 The `@"M * V"` function might look odd to you. Zig allows identifiers to contain whitespaces and
 special characters using the `@"..."` escape sequence. We're taking advantage of that here to 
