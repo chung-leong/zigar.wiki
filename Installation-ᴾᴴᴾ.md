@@ -5,7 +5,7 @@
 
 The recommended way of installing the Zig compiler is with
 [Zig Version Manager](https://github.com/tristanisham/zvm?#readme). ZVM helps you easily keep up to
-date with the language's rapid development. Installation of the version manage is a simple one-step
+date with the language's rapid development. Installation of the version manager is a simple one-step
 process. Simply follow the
 [instructions](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm) at the
 project's GitHub page.
@@ -34,10 +34,11 @@ zig version
 ## Compiling php-zigar
 
 The extension is distributed as source code only. The build process is extremely easy. The only 
-thing you need is the Zig compiler. Follow the instruction above and then the following steps:
+thing you need is the Zig compiler. After install it, follow these steps:
 
-1. Download the source bundle from 
-[this project's release page](https://github.com/chung-leong/zigar/releases)
+1. Download php-zigar's install package from 
+[this project's release page](https://github.com/chung-leong/zigar/releases). You DO NOT need the
+"Source code" tarball. 
 2. Extract the contents of the Zip file into a directory
 3. In a terminal window, cd to this directory
 4. Type `php build.php` and press [ENTER]
@@ -89,7 +90,7 @@ PHP development package from [PHP's download page](https://www.php.net/downloads
 the download link only if you select Windows as the operation system. 
 
 If you wish to compile for PHP 8.4 or lower, you'll need to fix two Windows-specific header 
-files. Open `include/win32/ioutil.h` and `include/win32/codepage.h` in a text editor and replace
+files. Open `include/win32/ioutil.h` and `include/win32/codepage.h` in a text editor, replace
 all instances of `__forceinline` (a MSVC-specific keyword) with `zend_always_inline`.
 
 Once you have prepared the development package, change to the directory containing php-zigar's 
@@ -141,8 +142,8 @@ Add the following to `httpd.conf` to increase the stack size to 8MB:
 ```
 
 This is only applicable when PHP is running as an Apache 2 handler. The use of this configuration 
-as a development environment is not recommended, as it means any global variable in your Zig code 
-would need to be `threadlocal`.
+as a development environment is not recommended, since it means any global variable in your Zig 
+code would need to be `threadlocal`.
 
 ---
 [Configuration](Configuration-ᴾᴴᴾ)

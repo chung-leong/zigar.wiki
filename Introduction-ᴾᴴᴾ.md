@@ -5,7 +5,7 @@
 
 [Zig](https://ziglang.org/) is a general-purpose programming language and toolchain for maintaining
 robust, optimal and reusable software. Its powerful metaprogramming model allows it to interoperate
-easily with other languages, including dynamic ones like JavaScript.
+easily with other languages, including dynamic ones like PHP.
 
 ```zig
 const std = @import("std");
@@ -18,16 +18,13 @@ pub fn main() void {
 ## What is Zigar?
 
 Zigar is a toolkit for running Zig code in a JavaScript or PHP environment. It lets you use Zig in 
-web apps, server-side apps, and desktop apps. It consists of a runtime for accessing Zig data
-structures, adapters that perform call marshalling, and a module managing the compilation process.
+web apps, server-side apps, and desktop apps. Support in PHP is provided by an extension. It adds
+functions that you can use to compile Zig code and load native code modules.
 
 ```php
 <?php
 
-$src_path = __DIR__ . "/zig/scratch.zig";
-$lib_path = __DIR__ . "/lib/hello.zigar";
-zigar_compile_module($src_path, $lib_path);
-$m = zigar_load_module($lib_path);
+$m = zigar_use(__DIR__ . "/zig/scratch.zig");
 $m->main();
 ```
 ```

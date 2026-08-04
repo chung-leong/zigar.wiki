@@ -5,7 +5,7 @@ JavaScript | [PHP](Installation-ᴾᴴᴾ)
 
 The recommended way of installing the Zig compiler is with
 [Zig Version Manager](https://github.com/tristanisham/zvm?#readme). ZVM helps you easily keep up to
-date with the language's rapid development. Installation of the version manage is a simple one-step
+date with the language's rapid development. Installation of the version manager is a simple one-step
 process. Simply follow the
 [instructions](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm) at the
 project's GitHub page.
