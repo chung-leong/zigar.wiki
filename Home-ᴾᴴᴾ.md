@@ -65,8 +65,6 @@
     * [zigar.io](zigar.io-ᴾᴴᴾ)
     * [zigar.thread](zigar.thread-ᴾᴴᴾ)
   * [Virtual file system](Virtual-file-system-ᴾᴴᴾ)
-    * [File interface](File-interface-ᴾᴴᴾ)
-    * [Directory interface](Directory-interface-ᴾᴴᴾ)
   * [System variables](System-variables-ᴾᴴᴾ)
     * [env](System-variables-‣-env-ᴾᴴᴾ)
 * [Implementation details](Implementation-details-ᴾᴴᴾ)
