@@ -3,7 +3,7 @@
 ---
 An **enum literal** is a comptime token that you would typically cast into an 
 [enums](Type-‣-Enum-ᴾᴴᴾ). It can also be explicitly exported. It's represented as `string` in 
-JavaScript.
+PHP.
 
 ```zig
 const Pet = enum{ dog, cat, dragon };

@@ -27,4 +27,4 @@ echo $m->number;
 ```
 
 ---
-[Types](Types-ᴾᴴᴾ) [Comptime float](Type-‣-Comptime-float-ᴾᴴᴾ)
+[Types](Types-ᴾᴴᴾ) | [Comptime float](Type-‣-Comptime-float-ᴾᴴᴾ)

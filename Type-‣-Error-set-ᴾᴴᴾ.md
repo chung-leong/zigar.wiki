@@ -3,9 +3,8 @@
 ---
 **Error sets** are used by Zig functions to indicate they've failed to perform an operation for one
 reason or another. They are like [enums](Type-‣-Enum), unique integers with assigned meanings. In
-JavaScript, they are represented as unique
-[Error](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error)
-objects. Typically they form part of an [error union](Type-‣-Error-union) returned by a function:
+PHP, they are represented as unique
+[Exception](https://www.php.net/manual/en/class.exception.php) objects. Typically they form part of an [error union](Type-‣-Error-union) returned by a function:
 
 ```zig
 pub const FileOpenError = error{
@@ -44,8 +43,8 @@ out of memory
 bool(true)
 ```
 
-Errors with the same name are represented by the same error object. They can appear in multiple
-error sets. Error objects are not instances of the error set class containing them
+Errors with the same name are represented by the same exception object. They can appear in multiple
+error sets. Individual errors are not instances of the error set class containing them
 (unlike enum items):
 
 ```php

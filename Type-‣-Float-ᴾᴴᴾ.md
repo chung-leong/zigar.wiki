@@ -3,7 +3,7 @@
 ---
 A **float** is a data type used to store numbers with decimal parts. There are five types in Zig: 
 `f16` (half-precision), `f32` (single-precision), `f64` (double-precision), `f80` (extended 
-precision), and `f128` (quadruple-precision). They are all represented in JavaScript as `number`.
+precision), and `f128` (quadruple-precision). They are all represented in PHP as `number`.
 Because PHP only supports double-precision float, returning `f80` and `f128` will result in loss 
 in precision.
 
