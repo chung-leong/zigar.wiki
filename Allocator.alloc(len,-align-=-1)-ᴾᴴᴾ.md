@@ -1,4 +1,4 @@
-[JavaScript](Interface-struct-‣-Allocator.alloc(len[,-align-=-1])) | PHP
+[JavaScript](Allocator.alloc(len[,-align-=-1])) | PHP
 
 ---
 Allocate the specified amount of memory at the specified alignment.

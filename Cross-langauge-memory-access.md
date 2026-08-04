@@ -279,7 +279,7 @@ Hello
 {ello
 ```
 
-Heap memory can be allocated from an [Allocator](Allocator) and returned to the 
+Heap memory can be allocated from an [Allocator](Interface-struct-‣-Allocator) and returned to the 
 JavaScript side:
 
 ```zig

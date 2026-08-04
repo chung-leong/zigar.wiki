@@ -1,4 +1,4 @@
-JavaScript | [PHP](Interface-struct-‣-Allocator-(JavaScript-interface)-ᴾᴴᴾ)
+JavaScript | [PHP](Allocator-(JavaScript-interface)-ᴾᴴᴾ)
 
 ---
 [std.mem.Allocator](https://ziglang.org/documentation/0.15.2/std/#std.mem.Allocator)'s functions 

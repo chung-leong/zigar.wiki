@@ -1,4 +1,4 @@
-JavaScript | [PHP](Interface-struct-‣-Allocator.free(arg)-ᴾᴴᴾ)
+JavaScript | [PHP](Allocator.free(arg)-ᴾᴴᴾ)
 
 ---
 Free previous allocated memory.

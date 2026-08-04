@@ -32,9 +32,9 @@ console.log(text.string);
 Hello world
 ```
 
-Like [Allocator](Allocator), `Promise` is automatically provided by Zigar. On the JavaScript
-side `getText()` therefore has zero required arguments. It does accept an optional argument:
-`options`, which may contain `callback`:
+Like [Allocator](Interface-struct-‣-Allocator), `Promise` is automatically provided by Zigar. On 
+the JavaScript side `getText()` therefore has zero required arguments. It does accept an optional
+argument: `options`, which may contain `callback`:
 
 ```js
 import { getText } from './promise-example-1.zig';

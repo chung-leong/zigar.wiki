@@ -37,8 +37,8 @@ echo "$text\n";
 Hello world
 ```
 
-Like [Allocator](Allocator-ᴾᴴᴾ), `Promise` is automatically provided by Zigar. On the PHP
-side `getText()` therefore has zero required arguments. 
+Like [Allocator](Interface-struct-‣-Allocator-ᴾᴴᴾ), `Promise` is automatically provided by Zigar. 
+On the PHP side `getText()` therefore has zero required arguments. 
 
 ### Using threads
 
