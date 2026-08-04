@@ -1,4 +1,4 @@
-[JavaScript](__zigar.abandon()) | PHP
+~~JavaScript~~ | PHP
 
 ---
 Import functions and constants into PHP's global namespace, using results from a callback function
