@@ -181,7 +181,7 @@ file system.
 
 On Unix, everything is a file. A complete replacement of the file system can therefore lead to
 loss of functionalities. Functions in `std.Random`, for instance, would no longer work as the 
-module wouldn't not have access to `/dev/random`.
+module wouldn't have access to `/dev/random`.
 
 To exclude certain directories from redirection, pass a callback function to 
 [redirect()](__zigar‐>redirect(name,-stream)-ᴾᴴᴾ) in lieu of the resource handle from 
