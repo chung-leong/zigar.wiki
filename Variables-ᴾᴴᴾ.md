@@ -70,8 +70,8 @@ pointers in Zig memory cannot point to garbage-collected object (zig)
 ```
 
 In order to create an object that exists in Zig's memory space, you'd need to get an 
-[Allocator](Allocator-ᴾᴴᴾ) from Zig and supply it to the constructor using its optional
-`options` argument:
+[Allocator](Interface-struct-‣-Allocator-ᴾᴴᴾ) from Zig and supply it to the constructor using its 
+optional `options` argument:
 
 ```zig
 const std = @import("std");

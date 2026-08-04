@@ -288,4 +288,5 @@ for brevity sake. They are not meant to represent realistic usage scenarios. Pas
 to the Zig side and calling it immediately is almost never useful.
 
 ---
-[Interface structs](Interface-structs-ᴾᴴᴾ) | [Allocator (PHP interface)](Interface-struct-‣-Allocator-(PHP-interface)-ᴾᴴᴾ)
+[Interface structs](Interface-structs-ᴾᴴᴾ) | 
+[Allocator (PHP interface)](Allocator-(PHP-interface)-ᴾᴴᴾ)

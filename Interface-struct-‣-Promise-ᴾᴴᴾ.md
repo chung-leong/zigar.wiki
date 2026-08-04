@@ -335,7 +335,7 @@ The argument is passed by name, so it must be `$callback`.
 Unlike with synchronous calls, you can return PHP memory to Zig code with an async call
 since it involves a callback function. Zigar can guarantee the memory will remain valid in the
 duration of the call. In situations where the memory need to persist beyond the call, you may
-choose to pass an [allocator](Allocator-ᴾᴴᴾ) to the PHP side:
+choose to pass an [allocator](Interface-struct-‣-Allocator-ᴾᴴᴾ) to the PHP side:
 
 ```zig
 const std = @import("std");

@@ -258,4 +258,5 @@ for brevity sake. They are not meant to represent realistic usage scenarios. Pas
 function to the Zig side and calling it immediately is almost never useful.
 
 ---
-[Interface structs](Interface-structs) | [Allocator (JavaScript interface)](Interface-struct-‣-Allocator-(JavaScript-interface))
+[Interface structs](Interface-structs) | 
+[Allocator (JavaScript interface)](Allocator-(JavaScript-interface))
