@@ -119,38 +119,36 @@ It has the following decls:
 * `eval_branch_quota`  
   Value provided to 
   [@setEvalBranchQuota()](https://ziglang.org/documentation/0.15.2/#setEvalBranchQuota) during 
-  export. Corresponds to the [evalBranchQuota](Option-‣-evalBranchQuota) configuration option.
+  export. Corresponds to the [evalBranchQuota](Option-‣-eval_branch_quota-ᴾᴴᴾ) configuration option.
 * `is_wasm`  
   Whether the target archecture is WebAssembly. 
 * `max_memory`  
-  The maximum amount of memory that the WebAssembly VM can use. Corresponds to the 
-  [maxMemory](Option-‣-maxMemory) configuration option.
+  The maximum amount of memory that the WebAssembly VM can use. 
 * `module_dir`  
   The full path to the parent directory of `module_path` (with trailing slash).
 * `module_name`  
   The name of the module, i.e. the name of the Zig file without the extension.
 * `module_path`  
-  The full path to the Zig file specified in the import statement (directly or indirectly through
-[modules](Options-‣-modules)).
+  The full path to the Zig file specified in the import statement.
 * `multithreaded`  
-  Whether multithreading is enabled. Corresponds to the [multithreaded](Option-‣-multithreaded)
-  configuration option.
+  Whether multithreading is enabled. Corresponds to the 
+  [multithreaded](Option-‣-multithreaded-ᴾᴴᴾ) configuration option.
 * `omit_functions`  
-  Whether functions are being exported. Corresponds to the [omitFunctions](Option-‣-omitFunctions)
-  configuration option. 
+  Whether functions are being exported. Corresponds to the 
+  [omit_functions](Option-‣-omit_functions-ᴾᴴᴾ) configuration option. 
 * `omit_variables`  
-  Whether variables are being exported. Corresponds to the [omitVariables](Option-‣-omitVariables)
+  Whether variables are being exported. Corresponds to the 
+  [omit_variables](Option-‣-omit_variables-ᴾᴴᴾ)
   configuration option. 
 * `output_path`
   The full path to the .so, .dylib, or .dll. file being generated.
 * `pdb_path`
   The full path to the .pdb file (Windows debug information).
 * `stack_size`  
-  The size of the call stack in bytes.  Corresponds to the [stackSize](Option-‣-stackSize)
-  configuration option.  
+  The size of the call stack in bytes.  
 * `use_libc`  
   Whether the C standard library should be linked in. Corresponds to the
-  [useLibc](Option-‣-useLibc) configuration option. Relevant only for compilation to WASM. 
+  [use_libc](Option-‣-use_libc-ᴾᴴᴾ) configuration option. Relevant only for compilation to WASM. 
 * `use_llvm`  
   Whether llvm should be used as the compiler backend.
 * `use_redirection`  
