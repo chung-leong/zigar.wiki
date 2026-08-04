@@ -113,8 +113,8 @@ a new slice of `u8` with 11 elements and initialize it with the string. Memory w
 from the allocator received from the Zig side.
 
 Zigar's [auto-vivification](Type-‣-Pointer-ᴾᴴᴾ#auto-vivification) mechanism only applies to values 
-that are not backed by an `ArrayBuffer`. A return value of `DataView` or `Uint8Array` would trigger
-[auto-casting](Type-‣-Pointer-ᴾᴴᴾ#auto-casting) instead. Consider the following:
+that are not backed by an `ArrayBuffer`. A return value of `ArrayBuffer` or `Uint8Array` would 
+trigger [auto-casting](Type-‣-Pointer-ᴾᴴᴾ#auto-casting) instead. Consider the following:
 
 ```php
 <?php
