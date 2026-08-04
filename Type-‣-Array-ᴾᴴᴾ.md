@@ -128,6 +128,7 @@ pub fn get4Big(offset: i64) [4]i64 {
     return values;
 }
 ```
+```
 <?php
 
 $m = zigar_use(__DIR__ . '/array-example-4.zig');
