@@ -2,7 +2,7 @@
 
 ---
 In this exercise, we're going to take a piece of C code that has gone viral on 
-[YouTube](https://www.youtube.com/watch?v=DEqXNfs_HhY) and make in run in PHP. The code in 
+[YouTube](https://www.youtube.com/watch?v=DEqXNfs_HhY) and make it in run in PHP. The code in 
 question is in the shape of a donut:
 
 ```c
@@ -30,7 +30,7 @@ in(B),t=c*h*g-f*        e;int x=40+30*D*
 ```
 
 When compiled and run, it prints a spinning donut in the terminal. Completely useless? Yes, but 
-it's totally cool.
+it's totally cool!
 
 ## Creating the spinning donut
 
@@ -49,10 +49,10 @@ In the same directory, create `donut.zig`:
 ```zig
 const std = @import("std");
 
-extern fn main(c_int, [*c][*c]u8) c_int;
+extern fn c_main(c_int, [*c][*c]u8) c_int;
 
 pub fn run() void {
-    _ = main(0, null);
+    _ = c_main(0, null);
 }
 ```
 
@@ -68,7 +68,10 @@ const cfg = @import("build.cfg.zig");
 pub fn getCSourceFiles(_: *std.Build, args: anytype) []const []const u8 {
     args.module.addCSourceFile(.{
         .file = .{ .cwd_relative = cfg.module_dir ++ "donut.c" },
-        .flags = &.{"-std=c89"},
+        .flags = &.{
+            "-std=c89",
+            "-Dmain=c_main",
+        },
     });
     return &.{};
 }
@@ -80,6 +83,10 @@ we're using C code that isn't legal anymore. We have to tell the compiler to com
 accordance with the C standard circa 1989. We're able to do that since the build file helpfully 
 gives us direct access to the 
 [main module](https://ziglang.org/documentation/0.15.2/std/#std.Build.Module).
+
+The second compiler flag renames `main()` to `c_main()`. We need to do this since it's illegal to
+invoke a C program's `main` function directly. On certain platforms (e.g. Windows), the result is 
+an immediate crash.
 
 You have to use `module_dir` to get the full path to the C file because Zigar compiles modules 
 in a temporary directory.

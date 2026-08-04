@@ -203,9 +203,9 @@ be treated as text strings. After its addition the script will give us the corre
 
 The function we wrote in the previous section is blocking. While the search is being conducted, 
 PHP cannot do anything else. For traditional PHP programming, this is perfectly fine. That's how
-PHP has always worked. For newer PHP applications structured around an async model, however, 
+PHP has always worked. For newer PHP applications structured around the async model, however, 
 blocking the event loop is unacceptable. The code is also incompatible with Nope.js, which has 
-also relied on async IO.
+always relied on async IO.
 
 To keep the function from blocking, we need to offload the work to a separate thread. Zigar lets 
 you do this easily with its [work queue](zigar.thread.WorkQueue(ns)-ᴾᴴᴾ).
@@ -228,7 +228,7 @@ pub const shutdown = work_queue.promisify(.shutdown);
 ```
 
 `WorkQueue`'s [promisify](zigar.thread.WorkQueue(ns).promisify(self,-func)-ᴾᴴᴾ) method turns 
-regular functions into async ones running them through a thread pool. When given the special enum 
+regular functions into async ones by running them in a thread pool. When given the special enum 
 literals `.startup` and `.shutdown`, it generates shart-up and shutdown functions for the queue 
 respectively.
 
@@ -252,6 +252,9 @@ utilizing Zigar's
 [temporary event loop](https://github.com/chung-leong/zigar/wiki/Multithreading-ᴾᴴᴾ#using-the-temporary-event-loop)
 to run an async function in a non-async context. While the search happens, PHP will simply run the
 event loop and do nothing else.
+
+The work queue will automatically start up one thread when we use it without calling its startup 
+function.
 
 When you go to http://localhost:8080/src/async.php?q=music, you'd see the same contents as before:
 

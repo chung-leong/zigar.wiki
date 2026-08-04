@@ -19,7 +19,7 @@ This tutorial consists of five lessons. Starting from minimal functionality, we'
 that perform increasingly sophisticated tasks. 
 
 * [Hello world](Hello-world-ᴾᴴᴾ)
-* [CityHash](CityHash-ᴾᴴᴾ)
+* [City-Hash](City-Hash-ᴾᴴᴾ)
 * [Image processing](Image-processing-ᴾᴴᴾ)
 * [SQLite database](SQLite-database-ᴾᴴᴾ)
 * [Spinning donut](Spinning-donut-ᴾᴴᴾ)
