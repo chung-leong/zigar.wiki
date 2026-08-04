@@ -107,4 +107,4 @@ Tale Object
 ```
 
 ---
-[Types](Types-ᴾᴴᴾ) | [Undefined](undefined-ᴾᴴᴾ)
+[Types](Types-ᴾᴴᴾ) | [Undefined](Type-‣-Undefined-ᴾᴴᴾ)

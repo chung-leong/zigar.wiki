@@ -81,4 +81,4 @@ console.log(tale.dataView.byteLength);
 ```
 
 ---
-[Types](Types) | [Undefined](undefined)
+[Types](Types) | [Undefined](Type-‣-Undefined)
