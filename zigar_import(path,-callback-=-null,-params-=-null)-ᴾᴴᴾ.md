@@ -111,4 +111,6 @@ the module to be garbage-collected.
 `object`
 
 ---
-[Top-level functions](Top-level-functions-ᴾᴴᴾ) | [__zigar->import()](__zigar‐>import([cb])-ᴾᴴᴾ) | [__zigar‐unimport()](__zigar‐>unimport()-ᴾᴴᴾ)
+[Top-level functions](Top-level-functions-ᴾᴴᴾ) | 
+[__zigar->import()](__zigar‐>import(callback-=-null)-ᴾᴴᴾ) | 
+[__zigar‐unimport()](__zigar‐>unimport()-ᴾᴴᴾ)

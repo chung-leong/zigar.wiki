@@ -35,4 +35,5 @@ Stack trace:
 ```
 
 ---
-[Special exports: __zigar](Special-exports-__zigar-ᴾᴴᴾ) | [import()](__zigar‐>import([cb])-ᴾᴴᴾ)
+[Special exports: __zigar](Special-exports-__zigar-ᴾᴴᴾ) | 
+[import()](__zigar‐>import(callback-=-null)-ᴾᴴᴾ)
