@@ -71,7 +71,7 @@ number = 123, text = Hello world
 
 The Zig-to-PHP bridge sits in manually managed memory. When it's no longer needed you have
 to free it using [zigar.function.release()](zigar.function.release(fn_ptr)-ᴾᴴᴾ). Besides releasing 
-memory on the Zig side, doing so also removing the reference on the PHP value (), allowing 
+memory on the Zig side, doing so also removing the reference on the PHP callback, allowing 
 it to be garbage-collected eventually. If the function given is an ordinary Zig function (which 
 `callback` points to initially) `release()` does nothing.
 
@@ -160,8 +160,8 @@ magic: number = 123, text = Hello world, arg = foobar
 
 ## Allocator
 
-An [Allocator](Allocator#zig-to-PHP-function-calls-ᴾᴴᴾ) can be passed to the PHP side 
-when the function is expected to return variable-length data. Consult its documentation for
+An [allocator](Interface-struct-‣-Allocator-ᴾᴴᴾ#zig-to-php-function-calls) can be passed to the PHP
+side when the function is expected to return variable-length data. Consult its documentation for
 details.
 
 ## Async operation
