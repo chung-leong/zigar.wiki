@@ -1,7 +1,7 @@
 [JavaScript](Type-‣-Null) | PHP
 
 ---
-The literal **null** in Zig is represented as `null` in JavaScript. You will only encounter it if 
+The literal **null** in Zig is represented as `null` in PHP. You will only encounter it if 
 you explicitly export `null`.
 
 ```zig

@@ -167,7 +167,7 @@ std.debug.print("{d}\n", .{int_ptr.*});
 
 ## Auto-vivication
 
-Zig pointers cannot point to regular JavaScript values like `number`, `string`, or `object`. Zig 
+Zig pointers cannot point to regular PHP values like `number`, `string`, or `object`. Zig 
 is a low-level language that where everything is just bytes. Only Zig objects are valid point 
 targets.
 
@@ -216,7 +216,7 @@ debug_zval_dump($a);
 ```
 
 Generally, you would use pointers to send data to the Zig side. You shouldn't use them to capture
-side-effects. Work done on the Zig side should be sent to JavaScript through a function's return 
+side-effects. Work done on the Zig side should be sent to PHP through a function's return 
 value or through a [Promise](Interface-struct-‣-Promise-ᴾᴴᴾ).
 
 The following example demonstrates how to provide a structure containing pointers to a function.
