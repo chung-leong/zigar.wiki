@@ -93,7 +93,7 @@ pub fn getIncludePaths(b: *std.Build, args: anytype) []const []const u8 {
 Paths are relative to the directory holding the root Zig file.
 
 You can also call 
-[addCSourceFile](https://ziglang.org/documentation/0.15.2/std/#std.Build.Step.Compile.addCSourceFile)
+[addCSourceFile](https://ziglang.org/documentation/0.16.0/std/#std.Build.Step.Compile.addCSourceFile)
 directly if you need to set compiler flags:
 
 ```zig
@@ -118,7 +118,7 @@ It has the following decls:
   The full path to `build.extra.h`, a file used to import C header files.
 * `eval_branch_quota`  
   Value provided to 
-  [@setEvalBranchQuota()](https://ziglang.org/documentation/0.15.2/#setEvalBranchQuota) during 
+  [@setEvalBranchQuota()](https://ziglang.org/documentation/0.16.0/#setEvalBranchQuota) during 
   export. Corresponds to the [evalBranchQuota](Option-‣-eval_branch_quota-ᴾᴴᴾ) configuration option.
 * `is_wasm`  
   Whether the target archecture is WebAssembly. 

@@ -253,7 +253,7 @@ pub fn scanDir(path: []const u8, generator: Generator) !void {
 }
 
 const thread_ns = struct {
-    pub fn scanDir(path: []const u8) !std.fs.Dir.Iterator {
+    pub fn scanDir(path: []const u8) !std.Io.Dir.Iterator {
         const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
         return dir.iterate();
     }
@@ -285,11 +285,11 @@ Because `scanDir()` returns an iterator, the third argument to
 compatible `Generator` type. We use 
 [zigar.function.GeneratorOf](zigar.function.GeneratorOf(function)) to define it, based on the 
 return value of the iterator's `next()` method
-([IteratorError](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.IteratorError) `!`
-[Entry](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.Entry) in this case) with
+([IteratorError](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.IteratorError) `!`
+[Entry](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.Entry) in this case) with
 the error set of the function itself
-([OpenError](https://ziglang.org/documentation/0.15.2/std/#std.fs.File.OpenError) from
-[openDirAbsolute()](https://ziglang.org/documentation/0.15.2/std/#std.fs.openDirAbsolute))
+([OpenError](https://ziglang.org/documentation/0.16.0/std/#std.Io.File.OpenError) from
+[openDirAbsolute()](https://ziglang.org/documentation/0.16.0/std/#std.fs.openDirAbsolute))
 added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is used to send its output 
 through to the JavaScript generator.
 
@@ -412,7 +412,7 @@ const std = @import("std");
 
 const zigar = @import("zigar");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 const Avenger = struct {
@@ -482,7 +482,7 @@ error = Unexpected
 [init()](zigar.function.Generator(T,-allocating).init(ptr,-cb)) of `Generator`, like its 
 counterpart in `Promise`, will cast any compatible callback function to the required type. 
 Instead of `?*anyopaque`, for convenience's sake we want the first argument to be
-the actual pointer type--`std.heap.GeneralPurposeAllocator(.{}){}` in this case.
+the actual pointer type--`std.heap.DebugAllocator(.{}).init` in this case.
 
 `error{Unexpected}` is used here to capture all possible errors.
 

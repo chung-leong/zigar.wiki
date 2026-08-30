@@ -61,7 +61,7 @@ Bart: ¡Ay, caramba!
 
 * `ptr`: `?*const anyopaque`  
   Basically any pointer--or `null`. If a `const` pointer is given, it's
-  [@constCast()](https://ziglang.org/documentation/0.15.2/#constCast) to `*anyopaque`, with the 
+  [@constCast()](https://ziglang.org/documentation/0.16.0/#constCast) to `*anyopaque`, with the 
   expectation that `cb` will take a matching `const` pointer.
 * `callback`: `anytype`  
   A function or a pointer to one that accepts a pointer as the first argument and `T` as the 

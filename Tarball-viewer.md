@@ -124,20 +124,20 @@ for the file and pass that to the flate decompressor. We then give the decompres
 `std.tar.Iterator`. The iterator then gives us each file.
 
 Next, we're going to rework the code in preparation for using it in JavaScript. We want a function
-that accepts a `std.fs.File` as an argument and returns an iterator of structs containing 
+that accepts a `std.Io.File` as an argument and returns an iterator of structs containing 
 both file info and content:
 
 ```zig
 const std = @import("std");
 
-fn extract(file: std.fs.File) !Iterator {
+fn extract(file: std.Io.File) !Iterator {
     return .{ .file = file };
 }
 
 const Iterator = struct {
-    file: std.fs.File,
+    file: std.Io.File,
     started: bool = false,
-    reader: std.fs.File.Reader = undefined,
+    reader: std.Io.File.Reader = undefined,
     read_buffer: [4096]u8 = undefined,
     decompressor: std.compress.flate.Decompress = undefined,
     decompress_buffer: [std.compress.flate.max_window_len]u8 = undefined,

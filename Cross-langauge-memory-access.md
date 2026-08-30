@@ -587,7 +587,7 @@ last_name = Canseco
 ```
 
 Here, heap memory is returned. With the help of a
-[StackFallbackAllocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.StackFallbackAllocator)
+[StackFallbackAllocator](https://ziglang.org/documentation/0.16.0/std/#std.heap.StackFallbackAllocator)
 you can make JavaScript write into the stack instead:
 
 ```zig

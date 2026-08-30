@@ -46,9 +46,9 @@ Hello, world!
 A public function in the namespace used to define the work queue type or an enum literal denoting 
 one of the following control functions:
   * `.startup` - start up the work queue with the specified number of threads, obtaining memory from
-either [std.heap.c_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.c_allocator)
+either [std.heap.c_allocator](https://ziglang.org/documentation/0.16.0/std/#std.heap.c_allocator)
 or 
-[std.heap.wasm_allocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.wasm_allocator).
+[std.heap.wasm_allocator](https://ziglang.org/documentation/0.16.0/std/#std.heap.wasm_allocator).
   * `.shutdown` - shut down the work queue, returning when the 
   
 **Return value:**

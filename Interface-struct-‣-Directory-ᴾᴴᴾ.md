@@ -1,7 +1,7 @@
 [JavaScript](Interface-struct-‣-Directory) | PHP
 
 ---
-The [std.fs.Dir](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir) struct
+The [std.Io.Dir](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir) struct
 provides an interface to a directory in Zig. When used as an argument to function exported to PHP, it
 accepts a PHP stream [resource](https://www.php.net/manual/en/language.types.resource.php). During
 the conversion process a virtual file descriptor is created. This file descriptor is closed 
@@ -12,7 +12,7 @@ The following example lists the contents of a virtual directory:
 ```zig
 const std = @import("std");
 
-pub fn scan(dir: std.fs.Dir) !void {
+pub fn scan(dir: std.Io.Dir) !void {
     var iter = dir.iterate();
     while (try iter.next()) |entry| {
         const entry_type = switch (entry.kind) {
@@ -98,13 +98,13 @@ descriptor is non-trivial so it's deferred for now.
 ## Opening a file
 
 As `VirtualFSStream::dir_opendir()` does save the path to `$this`, we're able to use 
-[std.fs.Dir.openFile](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.openFile) to open a file 
+[std.Io.Dir.openFile](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.openFile) to open a file 
 using just its name:
 
 ```zig
 const std = @import("std");
 
-pub fn print(dir: std.fs.Dir, name: []const u8) !void {
+pub fn print(dir: std.Io.Dir, name: []const u8) !void {
     var file = try dir.openFile(name, .{});
     defer file.close();
     const stdout = std.io.getStdOut();
@@ -147,7 +147,7 @@ Baseball star with the New York Yankees
 
 **Note:**
 
-Calling [std.fs.Dir.iterate()](https://ziglang.org/documentation/master/std/#std.fs.Dir.iterate)
+Calling [std.Io.Dir.iterate()](https://ziglang.org/documentation/master/std/#std.Io.Dir.iterate)
 with a virtual directory will crash on Linux on non-x86 platforms due to the use of 
 [direct syscalls](Virtual-file-system-ᴾᴴᴾ#limitations).
 

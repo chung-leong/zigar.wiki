@@ -34,7 +34,7 @@ rename('/var/mushroom/kingdom/mario.txt', '/var/mushroom/kingdom/luigi.txt');
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [renameat()](https://linux.die.net/man/2/renameat) or 
-  [std.fs.Dir.deleteFile()](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.rename).
+  [std.Io.Dir.deleteFile()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.rename).
   It's `null` when an absolute path is used to reference the file.
 * `path`: `string`  
   Relative path to the file. No leading slash even when an absolute path is used.

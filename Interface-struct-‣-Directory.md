@@ -1,7 +1,7 @@
 JavaScript | [PHP](Interface-struct-‣-Directory-ᴾᴴᴾ)
 
 ---
-The [std.fs.Dir](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir) struct
+The [std.Io.Dir](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir) struct
 provides an interface to a directory in Zig. Objects implementing the 
 [directory interface](Directory-interface) can be passed to Zig functions accepting this struct as
 arguments. A JavaScript 
@@ -11,7 +11,7 @@ be used to represent a directory:
 ```zig
 const std = @import("std");
 
-pub fn scan(dir: std.fs.Dir) !void {
+pub fn scan(dir: std.Io.Dir) !void {
     var iter = dir.iterate();
     while (try iter.next()) |entry| {
         const entry_type = switch (entry.kind) {
@@ -61,13 +61,13 @@ conversion process. You can also choose to close the directory on the Zig side w
 ## Opening a file
 
 A listener for the ['open'](Event-‣-open) event will receive the original object as `parent` when
-[std.fs.dir.openFile()](https://ziglang.org/documentation/master/std/#std.fs.Dir.openFile) is used
+[std.fs.dir.openFile()](https://ziglang.org/documentation/master/std/#std.Io.Dir.openFile) is used
 to open one of the files contained in the directory:
 
 ```zig
 const std = @import("std");
 
-pub fn print(dir: std.fs.Dir, name: []const u8) !void {
+pub fn print(dir: std.Io.Dir, name: []const u8) !void {
     var file = try dir.openFile(name, .{});
     defer file.close();
     const stdout = std.io.getStdOut();
@@ -106,7 +106,7 @@ Baseball star with the New York Yankees
 
 **Note:**
 
-Calling [std.fs.Dir.iterate()](https://ziglang.org/documentation/master/std/#std.fs.Dir.iterate)
+Calling [std.Io.Dir.iterate()](https://ziglang.org/documentation/master/std/#std.Io.Dir.iterate)
 with a virtual directory will crash on Linux on non-x86 platforms due to the use of 
 [direct syscalls](Virtual-file-system#limitations).
 

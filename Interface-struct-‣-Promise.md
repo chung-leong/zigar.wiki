@@ -252,7 +252,7 @@ choose to pass an [allocator](Allocator) to the JavaScript side:
 const std = @import("std");
 const zigar = @import("zigar");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 const ErrorSet = error{ OutOfMemory, Unexpected };

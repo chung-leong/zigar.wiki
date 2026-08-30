@@ -1,7 +1,7 @@
 JavaScript | [PHP](Interface-struct-‣-Allocator-ᴾᴴᴾ)
 
 ---
-The [std.mem.Allocator](https://ziglang.org/documentation/0.15.2/std/#std.mem.Allocator) struct
+The [std.mem.Allocator](https://ziglang.org/documentation/0.16.0/std/#std.mem.Allocator) struct
 provides an interface to a memory allocator. It is used by Zig code to allocate and free memory.
 It can be also be used in JavaScript to allocate memory that's meant for Zig code.
 
@@ -32,7 +32,7 @@ It accepts a second argument, `options`, which may contain an alternate allocato
 ```zig
 const std = @import("std");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 pub const allocator = gpa.allocator();
 
 pub fn dupe(a: std.mem.Allocator, s: []const u8) ![]const u8 {
@@ -66,7 +66,7 @@ text = Hello world
 The first call to `dupe()` returns an object in JavaScript memory. Our attempt to assign it to
 `text_ptr` failed as a result, since the memory can be garbage-collected. The second call to
 `dupe()` on the other hand returns memory allocated from a
-[GeneralPurposeAllocator](https://ziglang.org/documentation/0.15.2/std/#std.heap.GeneralPurposeAllocator),
+[DebugAllocator](https://ziglang.org/documentation/0.16.0/std/#std.heap.DebugAllocator),
 which is acceptable as a pointer target.
 
 ## Zig-to-JavaScript function calls
@@ -77,7 +77,7 @@ return value:
 ```zig
 const std = @import("std");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 pub fn call(cb: *const fn (std.mem.Allocator) []const u8) void {
@@ -164,7 +164,7 @@ When a struct is returned by a function, auto-vivification will occurs for its f
 ```zig
 const std = @import("std");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 pub const Avenger = struct {
@@ -204,7 +204,7 @@ for the struct itself:
 ```
 const std = @import("std");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 pub const Avenger = struct {

@@ -8,7 +8,7 @@ limiting operations to worker threads.
 
 Objects implementing the file interface are used in the following contexts:
 
-* As an argument of a Zig function expecting a [std.fs.File](Interface-struct-‣-File)
+* As an argument of a Zig function expecting a [std.Io.File](Interface-struct-‣-File)
 * As an argument of a Zig function expecting a [std.io.AnyReader](Interface-struct-‣-Reader) 
 or [std.io.AnyWriter](Interface-struct-‣-Writer)
 * As the return value of an ['open'](Event-‣-open.md) event listener
@@ -32,9 +32,9 @@ Example 1:
 ```zig
 const std = @import("std");
 
-pub fn print(file: std.fs.File) !void {
+pub fn print(file: std.Io.File) !void {
     var write_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
     const stdout = &stdout_writer.interface;
     var read_buffer: [1024]u8 = undefined;
     while (true) {
@@ -60,7 +60,7 @@ Hello world
 ```
 
 Zigar attaches a `close` method to the original object that allows you to close the file descriptor
-created during the conversion to `std.fs.File` from JavaScript. The above example passes a `string`
+created during the conversion to `std.Io.File` from JavaScript. The above example passes a `string`
 so we weren't able to do that. Making the string an object fixes this issue:
 
 ```js
@@ -117,7 +117,7 @@ const worker = struct {
         var file = try std.fs.openFileAbsolute("/index.html", .{});
         defer file.close();
         var write_buffer: [1024]u8 = undefined;
-        var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+        var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
         const stdout = &stdout_writer.interface;
         var read_buffer: [1024]u8 = undefined;
         while (true) {

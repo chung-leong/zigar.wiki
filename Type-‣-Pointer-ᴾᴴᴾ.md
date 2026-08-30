@@ -2,7 +2,7 @@
 
 ---
 A **pointer** is a variable that points to other variables. It holds a memory address. It also
-holds a length if it's a [slice pointer](https://ziglang.org/documentation/0.15.2/#Slices).
+holds a length if it's a [slice pointer](https://ziglang.org/documentation/0.16.0/#Slices).
 
 ## Auto-deferenecing
 
@@ -543,7 +543,7 @@ unable to write field '__length' in pointer '[]u32': out of bound (zig)
 ## Many-item pointers
 
 Unlike slice pointers (`[]T`),
-[many-item pointers](https://ziglang.org/documentation/0.15.2/#Pointers) (`[*]T`) do not have
+[many-item pointers](https://ziglang.org/documentation/0.16.0/#Pointers) (`[*]T`) do not have
 explicit lengths. Zigar deals with the situation by assigning an initial length of one. To access
 the complete list you need to manually set the correct length:
 

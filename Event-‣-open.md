@@ -101,8 +101,8 @@ console.log(info.valueOf());
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [openat()](https://man7.org/linux/man-pages/man2/openat2.2.html), 
-  [std.fs.Dir.openFile()](https://ziglang.org/documentation/master/std/#std.fs.Dir.openFile), or
-  [std.fs.Dir.openDir()](https://ziglang.org/documentation/master/std/#std.fs.Dir.openDir). It's 
+  [std.Io.Dir.openFile()](https://ziglang.org/documentation/master/std/#std.Io.Dir.openFile), or
+  [std.Io.Dir.openDir()](https://ziglang.org/documentation/master/std/#std.Io.Dir.openDir). It's 
   `null` when an absolute path is used to reference the file.
 * `path`: `string`  
   Relative path to the file or directory. No leading slash even when an absolute path is used.

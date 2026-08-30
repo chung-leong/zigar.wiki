@@ -1,6 +1,6 @@
 const std = @import("std");
 
-pub fn scan(dir: std.fs.Dir) !void {
+pub fn scan(dir: std.Io.Dir) !void {
     var iter = dir.iterate();
     while (try iter.next()) |entry| {
         const entry_type = switch (entry.kind) {

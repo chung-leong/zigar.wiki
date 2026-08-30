@@ -29,7 +29,7 @@ rmdir('/var/mushroom/kingdom');
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [unlinkat()](https://linux.die.net/man/2/unlinkat) (with the `AT_REMOVEDIR` flag) or 
-  [std.fs.Dir.deleteDir()](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.deleteDir).
+  [std.Io.Dir.deleteDir()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.deleteDir).
   It's `null` when an absolute path is used to reference the directory.
 * `path`: `string`  
   Relative path to the directory. No leading slash even when an absolute path is used.

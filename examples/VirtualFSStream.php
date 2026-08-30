@@ -4,6 +4,7 @@ class VirtualFSStream {
     var $node;
     var $position;
     var $path;
+    var $context;
 
     static $directories = [];
 

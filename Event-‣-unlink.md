@@ -29,7 +29,7 @@ unlink('/var/mushroom/kingdom/mario.txt');
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [unlinkat()](https://linux.die.net/man/2/unlinkat) or 
-  [std.fs.Dir.deleteFile()](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.deleteFile).
+  [std.Io.Dir.deleteFile()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.deleteFile).
   It's `null` when an absolute path is used to reference the file.
 * `path`: `string`  
   Relative path to the file. No leading slash even when an absolute path is used.

@@ -59,10 +59,10 @@ system root. If it returns a string, that string would become the actual path. I
 const std = @import("std");
 
 pub fn print(path: []const u8) !void {
-    var file: std.fs.File = try std.fs.openFileAbsolute(path, .{});
+    var file: std.Io.File = try std.fs.openFileAbsolute(path, .{});
     defer file.close();
     var write_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
     const stdout = &stdout_writer.interface;
     var read_buffer: [1024]u8 = undefined;
     while (true) {

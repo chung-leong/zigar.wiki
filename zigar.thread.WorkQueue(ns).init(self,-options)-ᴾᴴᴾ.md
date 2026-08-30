@@ -15,7 +15,7 @@ const std = @import("std");
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(worker) = .{};
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 pub fn startup(num_threads: usize) !void {

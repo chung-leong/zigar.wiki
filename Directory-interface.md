@@ -8,7 +8,7 @@ limiting operations to worker threads.
 
 Objects implementing the file interface are used in the following contexts:
 
-* As an argument of a Zig function expecting a [std.fs.Dir](Interface-struct-‣-Directory)
+* As an argument of a Zig function expecting a [std.Io.Dir](Interface-struct-‣-Directory)
 * As the return value of an ['open'](Event-‣-open.md) event listener
 * As the second argument of [__zigar.redirect()]([__zigar.redirect()](__zigar.redirect(name,-stream).md))
 
@@ -24,7 +24,7 @@ Example 1:
 ```zig
 const std = @import("std");
 
-pub fn scan(dir: std.fs.Dir) !void {
+pub fn scan(dir: std.Io.Dir) !void {
     var iter = dir.iterate();
     while (try iter.next()) |entry| {
         const entry_type = switch (entry.kind) {
@@ -63,21 +63,21 @@ joe-dimaggio.txt (file)
 wiki (dir)
 ```
 
-A `close` method gets attach to the original object during the conversion to `std.fs.Dir`. It 
+A `close` method gets attach to the original object during the conversion to `std.Io.Dir`. It 
 allows you to close the file descriptor on the JavaScript side. Without the call to `close()` a
 descriptor would be left tangling, preventing the map from being garbage collected.
 
-When [std.fs.Dir.openFile](https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.openFile) gets 
+When [std.Io.Dir.openFile](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.openFile) gets 
 called, the ['open'] listener will receive an object whose `parent` field points to the map. 
 
 ```zig
 const std = @import("std");
 
-pub fn print(dir: std.fs.Dir, name: []const u8) !void {
+pub fn print(dir: std.Io.Dir, name: []const u8) !void {
     var file = try dir.openFile(name, .{});
     defer file.close();
     var write_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
     const stdout = &stdout_writer.interface;
     var read_buffer: [1024]u8 = undefined;
     while (true) {

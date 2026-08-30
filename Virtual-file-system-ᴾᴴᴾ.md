@@ -9,7 +9,7 @@ write to PHP's output stream. This is actually what happens in many of the examp
 By default, STDERR is redirected to 
 [php://output](https://www.php.net/manual/en/wrappers.php.php#wrappers.php.output). That's where 
 the text goes whenever we use 
-[std.debug.print](https://ziglang.org/documentation/0.15.2/std/#std.debug.print).
+[std.debug.print](https://ziglang.org/documentation/0.16.0/std/#std.debug.print).
 
 The idea is that many existing libraries are designed with desktop applications in mind. When data
 is generated, it typically gets saved to a file afterward. A server-side application, on the other
@@ -80,7 +80,7 @@ purpose of this prefix is to make C and Zig code interpret the path as absolute.
 will work on Windows most of the times but not always. Zigar itself allows its use in lieu of 
 a backslash. The C or Zig code you're trying to might fail to recognize such a path as absolute
 and procceeds to prepend the current directory. In the case of 
-[std.fs.openFileAbsolute()](https://ziglang.org/documentation/0.15.2/std/#std.fs.openFileAbsolute),
+[std.fs.openFileAbsolute()](https://ziglang.org/documentation/0.16.0/std/#std.fs.openFileAbsolute),
 you application would crash as the path would fail an assertion.
 
 Use the constant 
@@ -224,7 +224,7 @@ string(21) "Hello, Lisa Simpson!
 ## Implementation notes
 
 Writes to `stderr` by threads might not be synchronous. Because 
-[std.debug.print](https://ziglang.org/documentation/0.15.2/std/#std.debug.print) uses a mutex to 
+[std.debug.print](https://ziglang.org/documentation/0.16.0/std/#std.debug.print) uses a mutex to 
 ensure coherent writes, there's a possibility of a deadlock situation, where the main thread 
 tries to get a lock while the thread holding it is itself waiting for the main thread to process
 the write request. To avoid this, a write to `stderr` is only given 50ms to complete. If that fails
@@ -237,7 +237,7 @@ No codepage to Unicode conversion is performed.
 
 There's currently no support for memory mapped files.
 
-Many functions in the [std.fs](https://ziglang.org/documentation/0.15.2/std/#std.fs) namespace
+Many functions in the [std.fs](https://ziglang.org/documentation/0.16.0/std/#std.fs) namespace
 make direct syscalls on Linux even when the module is linked against libc. To redirect these, 
 Zigar uses [syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html).
 This feature is available starting from version 5.11 of the Linux kernel and is exclusive to x86.

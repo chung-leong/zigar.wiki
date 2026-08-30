@@ -1,4 +1,7 @@
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
 
 const zigar = @import("zigar");
 
@@ -14,9 +17,9 @@ pub fn startup(num_threads: usize, promise: zigar.function.PromiseArgOf(WorkQueu
 }
 
 const worker = struct {
-    threadlocal var file: ?std.fs.File = null;
+    threadlocal var file: ?std.Io.File = null;
 
     pub fn onThreadStart(path: []const u8) !void {
-        file = try std.fs.openFileAbsolute(path, .{});
+        file = try std.Io.Dir.openFileAbsolute(io, path, .{});
     }
 };

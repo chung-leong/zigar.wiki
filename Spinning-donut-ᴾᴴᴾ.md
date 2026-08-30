@@ -82,7 +82,7 @@ list of C files that need to compiled into the final executable. We can't do tha
 we're using C code that isn't legal anymore. We have to tell the compiler to compile the code in 
 accordance with the C standard circa 1989. We're able to do that since the build file helpfully 
 gives us direct access to the 
-[main module](https://ziglang.org/documentation/0.15.2/std/#std.Build.Module).
+[main module](https://ziglang.org/documentation/0.16.0/std/#std.Build.Module).
 
 The second compiler flag renames `main()` to `c_main()`. We need to do this since it's illegal to
 invoke a C program's `main` function directly. On certain platforms (e.g. Windows), the result is 

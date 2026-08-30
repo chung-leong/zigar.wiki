@@ -1,7 +1,7 @@
 JavaScript | [PHP](Interface-struct-‣-File-ᴾᴴᴾ)
 
 ---
-The [std.fs.File](https://ziglang.org/documentation/0.15.2/std/#std.fs.File) struct
+The [std.Io.File](https://ziglang.org/documentation/0.16.0/std/#std.Io.File) struct
 provides an interface to a file in Zig. Objects implementing the [file interface](File-interface)
 can be passed to Zig functions accepting this struct as arguments. 
 
@@ -16,9 +16,9 @@ attached to the original object, allowing you to release the descriptor:
 ```zig
 const std = @import("std");
 
-pub fn print(file: std.fs.File) !void {
+pub fn print(file: std.Io.File) !void {
     var write_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
     const stdout = &stdout_writer.interface;
     var read_buffer: [1024]u8 = undefined;
     while (true) {
@@ -45,10 +45,10 @@ Alternately, you can free the file on the Zig side:
 ```zig
 const std = @import("std");
 
-pub fn print(file: std.fs.File) !void {
+pub fn print(file: std.Io.File) !void {
     defer file.close();
     var write_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.fs.File.stdout().writer(&write_buffer);
+    var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
     const stdout = &stdout_writer.interface;
     var read_buffer: [1024]u8 = undefined;
     while (true) {
@@ -90,7 +90,7 @@ pub const shutdown = work_queue.promisify(.shutdown);
 pub const decompress = work_queue.promisify(worker.decompress);
 
 const worker = struct {
-    pub fn decompress(src: std.fs.File, dest: std.fs.File) !usize {
+    pub fn decompress(src: std.Io.File, dest: std.Io.File) !usize {
         var read_buffer: [16 * 1024]u8 = undefined;
         var reader = src.reader(&read_buffer);
         var decompress_buffer: [std.compress.flate.max_window_len]u8 = undefined;
@@ -126,7 +126,7 @@ Four score and seven years ago ...
 
 **Note:**
 
-Calling [std.fs.File.stat()](https://ziglang.org/documentation/0.15.2/std/#std.fs.File.stat) with
+Calling [std.Io.File.stat()](https://ziglang.org/documentation/0.16.0/std/#std.Io.File.stat) with
 a virtual file will crash on Linux on non-x86 platforms due to the use of 
 [direct syscalls](Virtual-file-system#limitations).
 

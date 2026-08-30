@@ -41,7 +41,7 @@ Error: Path already exists
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [mkdirat()](https://linux.die.net/man/2/mkdirat) or 
-  [std.fs.Dir.makeDir()](https://ziglang.org/documentation/master/std/#std.fs.Dir.makeDir).
+  [std.Io.Dir.makeDir()](https://ziglang.org/documentation/master/std/#std.Io.Dir.makeDir).
   It's `null` when an absolute path is used to reference the directory.
 * `path`: `string`  
   Relative path to the directory. No leading slash even when an absolute path is used.

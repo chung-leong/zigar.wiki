@@ -1,6 +1,6 @@
 const std = @import("std");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 pub const allocator = gpa.allocator();
 
 pub fn dupe(a: std.mem.Allocator, s: []const u8) ![]const u8 {

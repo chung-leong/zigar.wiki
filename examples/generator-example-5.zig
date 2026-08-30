@@ -9,7 +9,7 @@ pub const shutdown = work_queue.promisify(.shutdown);
 pub const scanDir = work_queue.asyncify(worker.scanDir);
 
 const worker = struct {
-    pub fn scanDir(path: []const u8) !std.fs.Dir.Iterator {
+    pub fn scanDir(path: []const u8) !std.Io.Dir.Iterator {
         const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
         return dir.iterate();
     }

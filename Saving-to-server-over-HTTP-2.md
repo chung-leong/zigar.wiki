@@ -209,7 +209,7 @@ var work_queue: zigar.thread.WorkQueue(worker) = .{};
 pub const save = work_queue.promisify(worker.save);
 
 const worker = struct {
-    pub fn save(file: std.fs.File) !void {
+    pub fn save(file: std.Io.File) !void {
         var buffer: [4096]u8 = undefined;
         var writer = file.writer(&buffer);
         const interface = &writer.interface;
@@ -222,7 +222,7 @@ const worker = struct {
 ```
 
 `save()` in the namespace `worker` is the function that does the heavy-lifting. It accepts a 
-[std.fs.File](https://ziglang.org/documentation/0.15.2/std/#std.fs.File) as an argument. Through
+[std.Io.File](https://ziglang.org/documentation/0.16.0/std/#std.Io.File) as an argument. Through
 Zigar's [Virtual-file-system](virtual-file-system), it can use a variety of JavaScript objects as
 input.
 

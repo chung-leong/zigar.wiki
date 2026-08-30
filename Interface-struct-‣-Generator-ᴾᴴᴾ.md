@@ -243,7 +243,7 @@ pub const shutdown = work_queue.promisify(.shutdown);
 pub const scanDir = work_queue.asyncify(worker.scanDir);
 
 const worker = struct {
-    pub fn scanDir(path: []const u8) !std.fs.Dir.Iterator {
+    pub fn scanDir(path: []const u8) !std.Io.Dir.Iterator {
         const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
         return dir.iterate();
     }
@@ -408,7 +408,7 @@ const std = @import("std");
 
 const zigar = @import("zigar");
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 
 const Avenger = struct {
@@ -480,7 +480,7 @@ error = Unexpected
 [init()](zigar.function.Generator(T,-allocating).init(ptr,-cb)-ᴾᴴᴾ) of `Generator`, like its 
 counterpart in `Promise`, will cast any compatible callback function to the required type. 
 Instead of `?*anyopaque`, for convenience's sake we want the first argument to be
-the actual pointer type--`std.heap.GeneralPurposeAllocator(.{}){}` in this case.
+the actual pointer type--`std.heap.DebugAllocator(.{}).init` in this case.
 
 `error{Unexpected}` is used here to capture all possible exceptions.
 
