@@ -36,9 +36,7 @@ npm install node-zigar
 After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig package that
 provides the Lua language engine. As there is currently no central repository for Zig packages,
 you'll need to obtain ziglua from the source. First, go to the
-[project's Github page](https://github.com/natecraddock/ziglua). Select the "0.15.2" branch:
-
-![Github - ziglua](images/github-ziglua-page-1.png)
+[project's Github page](https://github.com/natecraddock/ziglua). Select the tag "0.7.2" branch.
 
 Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
 
@@ -60,7 +58,7 @@ touch build.zig
 Enter "zig fetch --save " then paste the copied URL and press ENTER:
 
 ```sh
-zig fetch --save https://github.com/natecraddock/ziglua/archive/refs/heads/zig-0.15.2.zip
+zig fetch --save https://github.com/natecraddock/ziglua/archive/refs/tags/0.7.0.zip
 ```
 
 That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
@@ -95,7 +93,7 @@ const zlua = @import("zlua");
 var gpa = std.heap.DebugAllocator(.{}).init;
 const allocator = gpa.allocator();
 const LuaOpaque = opaque {};
-const LuaOpaquePtr = *align(@alignOf(zlua.Lua)) LuaOpaque;
+const LuaOpaquePtr = *LuaOpaque;
 
 pub fn createLua() !LuaOpaquePtr {
     const lua = try zlua.Lua.init(allocator);

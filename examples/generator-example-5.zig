@@ -1,4 +1,7 @@
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
 
 const zigar = @import("zigar");
 
@@ -9,8 +12,18 @@ pub const shutdown = work_queue.promisify(.shutdown);
 pub const scanDir = work_queue.asyncify(worker.scanDir);
 
 const worker = struct {
-    pub fn scanDir(path: []const u8) !std.Io.Dir.Iterator {
-        const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
-        return dir.iterate();
+    const Iterator = struct {
+        iter: std.Io.Dir.Iterator,
+
+        pub fn next(self: *@This()) !?std.Io.Dir.Entry {
+            return self.iter.next(io);
+        }
+    };
+
+    pub fn scanDir(path: []const u8) !Iterator {
+        std.debug.print("path = {s}\n", .{path});
+        const dir = try std.Io.Dir.openDirAbsolute(io, path, .{ .iterate = true });
+        // we can't export std.Io.Dir.Entry directly because its next() requires an io
+        return .{ .iter = dir.iterate() };
     }
 };

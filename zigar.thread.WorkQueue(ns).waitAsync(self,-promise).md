@@ -26,7 +26,7 @@ const worker = struct {
     threadlocal var file: ?std.Io.File = null;
 
     pub fn onThreadStart(path: []const u8) !void {
-        file = try std.fs.openFileAbsolute(path, .{});
+        file = try std.Io.Dir.openFileAbsolute(io, path, .{});
     }
 };
 ```

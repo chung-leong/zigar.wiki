@@ -22,7 +22,7 @@ pub fn print(file: std.Io.File) !void {
     const stdout = &stdout_writer.interface;
     var read_buffer: [1024]u8 = undefined;
     while (true) {
-        const len = try file.read(&read_buffer);
+        const len = file.readStreaming(io, &[1][]u8{&read_buffer}) catch break;
         if (len == 0) break;
         _ = try stdout.write(read_buffer[0..len]);
     }

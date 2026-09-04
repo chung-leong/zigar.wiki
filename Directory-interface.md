@@ -72,21 +72,21 @@ called, the ['open'] listener will receive an object whose `parent` field points
 
 ```zig
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
 
 pub fn print(dir: std.Io.Dir, name: []const u8) !void {
-    var file = try dir.openFile(name, .{});
-    defer file.close();
-    var write_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.Io.File.stdout().writer(&write_buffer);
-    const stdout = &stdout_writer.interface;
+    var file = try dir.openFile(io, name, .{});
+    defer file.close(io);
+    var stdout = std.Io.File.stdout();
     var read_buffer: [1024]u8 = undefined;
     while (true) {
-        const len = try file.read(&read_buffer);
+        const len = file.readStreaming(io, &[1][]u8{&read_buffer}) catch break;
         if (len == 0) break;
-        _ = try stdout.write(read_buffer[0..len]);
+        _ = try stdout.writeStreaming(io, "", &[1][]const u8{read_buffer[0..len]}, 1);
     }
-    _ = try stdout.write("\n");
-    try stdout.flush();
+    _ = try stdout.writeStreaming(io, "", &[1][]const u8{"\n"}, 1);
 }
 ```
 ```js

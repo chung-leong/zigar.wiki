@@ -14,10 +14,10 @@ After you have installed ZVM, run the following command in a terminal window to 
 version of Zig:
 
 ```sh
-zvm install --zls 0.15.2
+zvm install --zls 0.16.0
 ```
 
-Zigar 0.15.3 is designed to work with version 0.15.2 of the Zig compiler. It will not 
+Zigar 0.15.3 is designed to work with version 0.16.0 of the Zig compiler. It will not 
 work with master, due to the pace of breaking changes being introduced.
 
 You may also choose to [download Zig manually](https://ziglang.org/download/).
@@ -28,7 +28,7 @@ When you're finished, run the following to verify that the compiler is available
 zig version
 ```
 ```
-0.15.2
+0.16.0
 ```
 
 ## Compiling php-zigar

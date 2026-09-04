@@ -230,32 +230,32 @@ results:
 
 ```zig
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
+
 const zigar = @import("zigar");
 
-var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
-const allocator = zigar.mem.getDefaultAllocator();
+var work_queue: zigar.thread.WorkQueue(worker) = .{};
 
-pub fn start(threads: usize) !void {
-    try work_queue.init(.{
-        .allocator = allocator,
-        .n_jobs = threads,
-    });
-}
+pub const startup = work_queue.promisify(.startup);
+pub const shutdown = work_queue.promisify(.shutdown);
+pub const scanDir = work_queue.asyncify(worker.scanDir);
 
-pub fn stop(promise: zigar.function.Promise(void)) void {
-    work_queue.deinitAsync(promise);
-}
+const worker = struct {
+    const Iterator = struct {
+        iter: std.Io.Dir.Iterator,
 
-const Generator = zigar.function.GeneratorOf(thread_ns.scanDir);
+        pub fn next(self: *@This()) !?std.Io.Dir.Entry {
+            return self.iter.next(io);
+        }
+    };
 
-pub fn scanDir(path: []const u8, generator: Generator) !void {
-    try work_queue.push(thread_ns.scanDir, .{path}, generator);
-}
-
-const thread_ns = struct {
-    pub fn scanDir(path: []const u8) !std.Io.Dir.Iterator {
-        const dir = try std.fs.openDirAbsolute(path, .{ .iterate = true });
-        return dir.iterate();
+    pub fn scanDir(path: []const u8) !Iterator {
+        std.debug.print("path = {s}\n", .{path});
+        const dir = try std.Io.Dir.openDirAbsolute(io, path, .{ .iterate = true });
+        // we can't export std.Io.Dir.Entry directly because its next() requires an io
+        return .{ .iter = dir.iterate() };
     }
 };
 ```
@@ -289,7 +289,7 @@ return value of the iterator's `next()` method
 [Entry](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.Entry) in this case) with
 the error set of the function itself
 ([OpenError](https://ziglang.org/documentation/0.16.0/std/#std.Io.File.OpenError) from
-[openDirAbsolute()](https://ziglang.org/documentation/0.16.0/std/#std.fs.openDirAbsolute))
+[openDirAbsolute()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.openDirAbsolute))
 added in. If `WorkQueue` manages to obtain an iterator, `pipe()` is used to send its output 
 through to the JavaScript generator.
 

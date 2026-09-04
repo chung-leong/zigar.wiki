@@ -80,7 +80,7 @@ purpose of this prefix is to make C and Zig code interpret the path as absolute.
 will work on Windows most of the times but not always. Zigar itself allows its use in lieu of 
 a backslash. The C or Zig code you're trying to might fail to recognize such a path as absolute
 and procceeds to prepend the current directory. In the case of 
-[std.fs.openFileAbsolute()](https://ziglang.org/documentation/0.16.0/std/#std.fs.openFileAbsolute),
+[std.Io.Dir.openFileAbsolute()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.openFileAbsolute),
 you application would crash as the path would fail an assertion.
 
 Use the constant 
