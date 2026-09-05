@@ -1,4 +1,4 @@
-JavaScript | ~~PHP~~
+JavaScript | [PHP](Lua-interpreter-ᴾᴴᴾ)
 
 ---
 In this example we're going to build a
@@ -37,7 +37,6 @@ After that we'll install [ziglua](https://github.com/natecraddock/ziglua), a Zig
 provides the Lua language engine. As there is currently no central repository for Zig packages,
 you'll need to obtain ziglua from the source. First, go to the
 [project's Github page](https://github.com/natecraddock/ziglua). Select the tag "0.7.2" branch.
-
 Then click the "Code" button, right-click on "Download ZIP" and select "Copy link address":
 
 ![Github - ziglua](images/github-ziglua-page-2.png)
@@ -114,7 +113,7 @@ pub fn freeLua(opaque_ptr: LuaOpaquePtr) void {
 ```
 
 `createLua()` creates an instance of the Lua interpreter. The interpreter is returned as an opaque
-pointer so that implementation details are hidden from the JavaScipt side.`runLuaCode()` makes it
+pointer so that implementation details are hidden from the JavaScipt side. `runLuaCode()` makes it
 run the given code, casting the opaque pointer it receives back into `*Lua` first. `freeLua()`
 frees memory allocated for the interpreter.
 
