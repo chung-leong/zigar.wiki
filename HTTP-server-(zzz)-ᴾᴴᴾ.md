@@ -1,14 +1,14 @@
 [JavaScript](HTTP-server-(zzz)) | PHP
 
 ---
-In this example we're going to build a simple HTTP server, utilitizing the
-[zzz](https://github.com/mookums/zzz) library. It's advertised as being capable of serving static 
-contents very, very fast. We're going to see how we can use it to serve up dynamic contents 
+In this example we're going to build a simple HTTP server utilitizing the
+[zzz](https://github.com/mookums/zzz) library. The library is advertised as capable of serving 
+static contents very, very fast. We're going to see how we can use it to serve up dynamic contents
 generated using PHP.
 
 ## Running the basic example
 
-We begin by creating the basic app skeleton:
+We begin by creating the basic directory structure:
 
 ```sh
 mkdir zzz
@@ -23,8 +23,8 @@ cd zig
 touch build.zig
 ```
 
-After that, go to the project's Github page. Select the tag "v0.3.2", then Click the "Code" 
-button and copy the URL for the zip package. Finally, fetch it using zig:
+After that, go to [zzz's Github page](https://github.com/mookums/zzz). Select the tag "v0.3.2", 
+then Click the "Code" button and copy the URL for the zip package. Finally, fetch it using zig:
 
 ```sh
 zig fetch --save https://github.com/tardy-org/zzz/archive/refs/tags/v0.3.2.zip
@@ -124,10 +124,10 @@ pub fn main() !void {
 }
 ```
 
-Save the code to `server.zig`.
+Save the code as `server.zig` in `zig`.
 
 The example is actually out-of-date for Zig 0.16.0. The `init` functions of `Tardy` and `Socket`
-now requires an extra `std.Io` argument. So we first have to get an instance of it from 
+now require an extra `std.Io` argument. So we first have to get an instance of it from 
 [std.Io.Threaded](https://ziglang.org/documentation/0.16.0/std/#std.Io.Threaded):
 
 ```zig
@@ -149,8 +149,14 @@ Time for the PHP part. In `src`, create `index.php`:
 ```php
 <?php
 
-$m = zigar_use(__DIR__ . '/../lib/server.zigar');
+$m = zigar_use(__DIR__ . '/../zig/server.zig');
 $m->main();
+```
+
+Then run it:
+
+```sh
+php src/index.php
 ```
 
 It'll take a moment for the Zig code to be compiled. When that's done, you'll see the following:
@@ -169,8 +175,8 @@ Well, that was easy!
 
 ## Moving HTTP handling to a thread
 
-Our next step is to move `main()` into a different thread, freeing up PHP so that it can actually 
-handle incoming requests. Add the following code to `server.zig`:
+Our next step is to move `main()` into a different thread, freeing up PHP so that it can handle
+incoming requests. Add the following code to `server.zig`:
 
 ```zig
 const zigar = @import("zigar");
@@ -183,15 +189,14 @@ pub fn startServer() !void {
 ```
 
 Now we need to set up an event loop on the PHP side. Unlike Node.js, PHP doesn't have a built-in
-event loop. We need to install [Revolt](https://revolt.run/), the defacto standard event loop in 
-the PHP world, with the help of Composer. In ther terminal, run the following command in the 
-project root:
+event loop. We need to install [Revolt](https://revolt.run/) with the help of Composer. In the 
+terminal, run the following command at the project root:
 
 ```sh
 composer require revolt/event-loop
 ```
 
-And make the necessary changes to `index.php`:
+And then add the code for the event loop in `index.php`:
 
 ```php
 <?php
@@ -213,6 +218,8 @@ EventLoop::run();
 When you start the app again, you should see "Server running" in the console. This confirms that 
 PHP code execution is not being blocked.
 
+## Making function async
+
 Now let us turn `startServer()` into an async function so that it can return any error encountered
 during start up. We'll first make `host` and `port` arguments of `startServer()`:
 
@@ -233,7 +240,7 @@ fn main(host: []const u8, port: u16) !void {
     echo "Server running\n";
 ```
 
-Then we add a [Promise](Interface-struct-‣-Promise) argument. Its presence in the argument list 
+Then we add a [Promise](Interface-struct-‣-Promise-ᴾᴴᴾ) argument. Its presence in the argument list
 makes the function async on the PHP side:
 
 ```zig
@@ -241,9 +248,9 @@ pub fn startServer(host: []const u8, port: u16, promise: zigar.function.PromiseO
     // ...
 ```
 
-We use [PromiseOf()](zigar.function.PromiseOf(function)) to define the promise struct since 
+We use [PromiseOf()](zigar.function.PromiseOf(function)-ᴾᴴᴾ) to define the promise struct since
 the error set of `main()` is inferred. The function conveniently calls 
-[Promise()](zigar.function.Promise(T)) for us with `main()`'s return type. 
+[Promise()](zigar.function.Promise(T)-ᴾᴴᴾ) for us with `main()`'s return type. 
 
 `main()` needs to receive this promise struct too, but we can't use `PromiseOf(main)` here, since
 that'd lead to a circular reference. Instead, we declare it as `Promise(anyerror!void)`:
@@ -253,14 +260,14 @@ fn main(host: []const u8, port: u16, promise: zigar.function.Promise(anyerror!vo
     // ...
 ```
 
-Then in `startServer()`, we use [any()](zigar.function.Promise(T).any(self)) to cast the promise
-into this type:
+Then in `startServer()`, we use [any()](zigar.function.Promise(T).any(self)-ᴾᴴᴾ) to cast the 
+promise into this type:
 
 ```zig
     const thread = try std.Thread.spawn(.{}, main, .{ host, port, promise.any() });
 ```
 
-Now we need to call the promise's [resolve](zigar.function.Promise(T).resolve(self,-value).md)
+Now we need to call the promise's [resolve](zigar.function.Promise(T).resolve(self,-value)-ᴾᴴᴾ)
 method. An `errdefer` statement at the top of `main()` will receive any error prior to it being 
 returned:
 
@@ -271,13 +278,11 @@ fn main(host: []const u8, port: u16, promise: zigar.function.Promise(anyerror!vo
 
 When do we know if sever initialization is successful? When do we call `resolve()` with a `void`? 
 If you study the code for a moment you will learn that the server is ready after the call to 
-`server.serve()` in `entry()` has succeeded. Since the function happens to return `!void`, we can
-simply use that as the argument to `resolve()`:
+`server.serve()` in `entry()` has succeeded:
 
 ```zig
-                p.promise.resolve(
-                    server.serve(rt, p.router, .{ .normal = p.socket }),
-                );
+                try server.serve(rt, p.router, .{ .normal = p.socket });
+                p.promise.resolve();
 ```
 
 One last thing to adjust is how we handle the return value from `t.entry()`. That's zzz's event
@@ -313,7 +318,7 @@ Stack trace:
 
 Changing it back to 9862 would allow the server to start up again.
 
-## Handling page requests in HTTP
+## Handling page requests in PHP
 
 At the moment our server is very, very rudimentary. Let us make it a bit more sophisticated. We
 will change the base handler so that it retrieves the document body from PHP. Thanks to garbage
@@ -331,7 +336,7 @@ fn base_handler(ctx: *Context, _: void) !Respond {
                 .mime = http.Mime.HTML,
                 .body = body,
             });
-        }else |_| {}
+        } else |_| {}
     } 
     return ctx.respond(.{ 
         .status = .@"Service Unavailable",
@@ -365,8 +370,7 @@ pub fn setBaseHandler(f: ?*const ContentFn) void {
 `error.Unexpected` is the "catch-all" error. We make the callback return it so that exceptions
 thrown by the PHP handler would get translated to `error.Unexpected` instead of triggering a panic.
 
-The last thing we need to do is change the base route so that instead of matching only "/", it'll 
-match all URLs:
+The last thing we need to do is add a route that matches all URLs:
 
 ```zig
         Route.init("/%r").get({}, base_handler).layer(),
@@ -391,10 +395,10 @@ to provide an allocator for this purpose. The caller is also responsible for fre
 memory. We don't need to do that here, since the allocator in `ctx` is an 
 [arena allocator](https://ziglang.org/documentation/master/std/#std.heap.ArenaAllocator).
 
-Zigar treats `std.mem.Allocator` as an optional argument. If there's one, it's placed in an
-`options` object, which is always the last argument. In most cases Zigar will automatically
-handle scenarios involving optional arguments. For instance, the string returned by the PHP base 
-handler is automatically copied into new Zig memory from the allocator.
+Zigar treats `std.mem.Allocator` as an optional argument. It's passed by name and so must come after
+the other arguments. You don't need it in most cases since Zigar will automatically handle 
+scenarios involving optional arguments. For instance, the string returned by the PHP base handler 
+is automatically copied into new Zig memory from the allocator.
 
 The handler above is equivalent to the following:
 
@@ -412,9 +416,6 @@ The handler above is equivalent to the following:
         HTML);
     });
 ```
-
-Note: Optional arguments to callbacks like `$allocator` are passed-by-name. These must be listed 
-behind regular arguments. That's why `$allocator` comes after `$url` here.
 
 ## Using native functions
 
@@ -444,6 +445,7 @@ Then add a new route:
 ```zig
     var router = try Router.init(allocator, &.{
         Route.init("/cat").get({}, cat_handler).layer(),
+        Route.init("/").get({}, base_handler).layer(),
         Route.init("/%r").get({}, base_handler).layer(),
     }, .{});
 ```
@@ -506,7 +508,7 @@ pub const @"meta(zigar)" = struct {
 };
 ```
 
-This matters more when the same code is used on in JavaScript/Node.js, where stringifying 
+This matters more when the same code is used in JavaScript/Node.js, where stringifying 
 `[]const u8` yields a common-delimited list of numbers.
 
 ## Configuring the app for deployment

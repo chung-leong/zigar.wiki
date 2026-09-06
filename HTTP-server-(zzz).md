@@ -1,12 +1,12 @@
 JavaScript | ~~PHP~~
 
 ---
-*This tutorial is currently out-of-date. zzz has not been upgraded to Zig 0.15 yet.*
-
 In this example we're going to build a simple HTTP server, utilitizing the
-[zzz](https://github.com/mookums/zzz) library. It's advertised as being capable of serving static 
+[zzz](https://github.com/mookums/zzz) library. The library is advertised as capable of serving 
 contents very, very fast. We're going to see how we can use it to serve up dynamic contents 
 generated using JavaScript.
+
+## Running the basic example
 
 We begin by creating the basic app skeleton:
 
@@ -18,40 +18,43 @@ npm install node-zigar
 mkdir src zig
 ```
 
-Create a customizable copy of `build.zig` by running the following command:
+Go into the `zig` sub-directory and create an empty `build.zig`:
 
 ```sh
 cd zig
-npx node-zigar custom
+touch build.zig
 ```
 
-Then install [zzz](https://github.com/mookums/zzz). The following command fetches the latest 
-version (as of writing) from GitHub:
+After that, go to [zzz's Github page](https://github.com/mookums/zzz). Select the tag "v0.3.2", 
+then Click the "Code" button and copy the URL for the zip package. Finally, fetch it using zig:
 
 ```sh
-zig fetch --save https://github.com/tardy-org/zzz/archive/90cc62494644e7234efd85ab1df5d65440f9eead.zip
+zig fetch --save https://github.com/tardy-org/zzz/archive/refs/tags/v0.3.2.zip
 ```
 
-Open `build.zig` and add zzz as a dependency:
+That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
+`build.zig` only exists to enable the `fetch --save` command. It won't be used. The import of 
+the package happens in `build.extra.zig`. Create a bare-bone copy by running the following command:
+
+```sh
+npx node-zigar extra
+```
+
+In `getImports()`, add zzz as a dependency and as an import:
 
 ```zig
-    const zigar = b.createModule(.{
-        .root_source_file = .{ .cwd_relative = zig_path ++ "zigar.zig" },
-    });
+pub fn getImports(b: *std.Build, args: anytype) []const std.Build.Module.Import {
     const zzz = b.dependency("zzz", .{
-        .target = target,
-        .optimize = optimize,
+        .target = args.target,
+        .optimize = args.optimize,
     }).module("zzz");
-```
-
-And insert it into the list of imports:
-
-```zig
-    const imports = [_]std.Build.Module.Import{
-        .{ .name = "zigar", .module = zigar },
+    return &.{
         .{ .name = "zzz", .module = zzz },
     };
+}
 ```
+
+The other two functions can be removed.
 
 Since we know nothing about the library, we'll first make use of its 
 [Getting Started](https://github.com/mookums/zzz/blob/main/docs/getting_started.md) sample code, 
@@ -87,20 +90,22 @@ pub fn main() !void {
     const host: []const u8 = "0.0.0.0";
     const port: u16 = 9862;
 
-    var gpa = std.heap.DebugAllocator(.{ .thread_safe = true }){};
+    var gpa: std.heap.DebugAllocator(.{ .thread_safe = true }) = .init;
     const allocator = gpa.allocator();
     defer _ = gpa.deinit();
 
-    var t = try Tardy.init(allocator, .{ .threading = .auto });
+    var t: Tardy = try .init(allocator, .{ .threading = .auto });
     defer t.deinit();
 
-    var router = try Router.init(allocator, &.{
+    var router: Router = try .init(allocator, &.{
         Route.init("/").get({}, base_handler).layer(),
     }, .{});
     defer router.deinit(allocator);
 
     // create socket for tardy
-    var socket = try Socket.init(.{ .tcp = .{ .host = host, .port = port } });
+    var socket: Socket = try .init(.{
+        .tcp = .{ .host = host, .port = port },
+    });
     defer socket.close_blocking();
     try socket.bind();
     try socket.listen(4096);
@@ -114,7 +119,7 @@ pub fn main() !void {
         EntryParams{ .router = &router, .socket = socket },
         struct {
             fn entry(rt: *Runtime, p: EntryParams) !void {
-                var server = Server.init(.{
+                var server: Server = .init(.{
                     .stack_size = 1024 * 1024 * 4,
                     .socket_buffer_bytes = 1024 * 2,
                     .keepalive_count_max = null,
@@ -162,6 +167,8 @@ In the console, you will see debug output from zzz:
 
 Well, that was easy! 
 
+## Moving HTTP handling to a thread
+
 Our next step is to move `main()` into a different thread so it doesn't block Node.js's event loop.
 Add the following code to `server.zig`:
 
@@ -186,6 +193,8 @@ console.log(`Server running`);
 
 When you start the app again, you should see the log message in the console. This confirms that 
 JavaScript code execution is no longer blocked.
+
+## Making function async
 
 Now let us turn `startServer()` into an async function so that it can return any error encountered
 during start up. We'll first make `host` and `port` arguments of `startServer()`:
@@ -244,15 +253,13 @@ fn main(host: []const u8, port: u16, promise: zigar.function.Promise(anyerror!vo
     errdefer |err| promise.resolve(err);
 ```
 
-What we do sever initialization is successful? When do call `resolve()` with a `void`? If you study
-the code for a moment you will learn that the server is ready after the call to `server.serve()` 
-in `entry()` has succeeded. Since the function happens to return `!void`, we can simply use that 
-as the argument to `resolve()`:
+When do we know if sever initialization is successful? When do we call `resolve()` with a `void`? 
+If you study the code for a moment you will learn that the server is ready after the call to 
+`server.serve()` in `entry()` has succeeded:
 
 ```zig
-                p.promise.resolve(
-                    server.serve(rt, p.router, .{ .normal = p.socket }),
-                );
+                try server.serve(rt, p.router, .{ .normal = p.socket });
+                p.promise.resolve();
 ```
 
 One last thing to adjust is how we handle the return value from `t.entry()`. That's zzz's event
@@ -281,6 +288,8 @@ node:internal/process/esm_loader:40
 
 Changing it back to 9862 would allow the server to start up again.
 
+## Handling page requests in JavaScript
+
 At the moment our server is very, very rudimentary. Let us make it a bit more sophisticated. We
 will change the base handler so that it retrieves the document body from Node.js. Thanks to garbage
 collection, text generation is far easier in JavaScript than in Zig.
@@ -297,7 +306,7 @@ fn base_handler(ctx: *Context, _: void) !Respond {
                 .mime = http.Mime.HTML,
                 .body = body,
             });
-        }else |_| {}
+        } else |_| {}
     } 
     return ctx.respond(.{ 
         .status = .@"Service Unavailable",
@@ -328,6 +337,19 @@ setBaseHandler(async (url) => {
 await startServer('0.0.0.0', 9862);
 console.log(`Server running`);
 ```
+
+`error.Unexpected` is the "catch-all" error. We make the callback return it so that exceptions
+thrown by the PHP handler would get translated to `error.Unexpected` instead of triggering a panic.
+
+The last thing we need to do is add a route that matches all URLs:
+
+```zig
+        Route.init("/").get({}, base_handler).layer(),
+        Route.init("/%r").get({}, base_handler).layer(),
+```
+
+`%r` means capturing what remains of the path at that point. `%s` would capture only up to the 
+next slash.
 
 After restarting the server, you should see the following in the browser.
 
@@ -367,6 +389,8 @@ setBaseHandler(async (url, { allocator }) => {
 });
 ```
 
+## Using native functions
+
 Naturally, Zig function pointers can point to regular Zig functions. Let us now add a second page, 
 this one handled by Zig code in a separate module.
 
@@ -392,8 +416,9 @@ Then add a new route:
 
 ```zig
     var router = try Router.init(allocator, &.{
-        Route.init("/").get({}, base_handler).layer(),
         Route.init("/cat").get({}, cat_handler).layer(),
+        Route.init("/").get({}, base_handler).layer(),
+        Route.init("/%r").get({}, base_handler).layer(),
     }, .{});
 ```
 
