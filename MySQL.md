@@ -23,18 +23,15 @@ cd zig
 touch build.zig
 ```
 
-Then go to the project's Github page and select the tag 0.15.1 :
-
-![Github - myzql](images/github-myzql-page-1.png)
-
-Click the "Code" button and copy the URL for the zip package:
+Then go to the project's Github page and select the tag 0.16.0. Click the "Code" 
+button and copy the URL for the zip package:
 
 ![Github - myzql](images/github-myzql-page-2.png)
 
 Fetch it using zig:
 
 ```sh
-zig fetch --save https://github.com/speed2exe/myzql/archive/refs/tags/0.15.1.zip
+zig fetch --save https://github.com/speed2exe/myzql/archive/refs/tags/0.16.0.zip
 ```
 
 That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
@@ -107,6 +104,8 @@ Save the following code as `mysql.zig`:
 
 ```zig
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+const io = threaded_io.io();
 const zigar = @import("zigar");
 const myzql = @import("myzql");
 const Conn = myzql.conn.Conn;
@@ -141,17 +140,18 @@ const worker = struct {
     threadlocal var client: Conn = undefined;
 
     pub fn onThreadStart(params: DatabaseParams) !void {
-        const address = try std.net.Address.parseIp(params.host, params.port);
+        const ip_address = try std.Io.net.IpAddress.parseIp4(params.host, params.port);
         client = try Conn.init(
             zigar.mem.getDefaultAllocator(),
+            io,
             &.{
                 .username = params.username,
                 .password = params.password,
                 .database = params.database,
-                .address = address,
+                .address = .{ .ip = ip_address },
             },
         );
-        errdefer client.deinit(allocator);
+        errdefer client.deinit(allocator, io);
         try client.ping();
     }
 
@@ -304,22 +304,22 @@ In `onThreadStart()` we loop through all statements and prepare them:
 ```zig
     pub fn onThreadStart(params: DatabaseParams) !void {
         const allocator = zigar.mem.getDefaultAllocator();
-        const address = try std.net.Address.parseIp(params.host, params.port);
+        const ip_address = try std.Io.net.IpAddress.parseIp4(params.host, params.port);
         client = try Conn.init(
             allocator,
             &.{
                 .username = params.username,
                 .password = params.password,
                 .database = params.database,
-                .address = address,
+                .address = .{ .ip = ip_address },
             },
         );
-        errdefer client.deinit();
+        errdefer client.deinit(allocator, io);
         inline for (comptime std.meta.declarations(queries)) |qs_decl| {
             const query_set = @field(queries, qs_decl.name);
             inline for (comptime std.meta.declarations(query_set)) |q_decl| {
                 const query = &@field(query_set, q_decl.name);
-                query.prep_res = try client.prepare(allocator, query.sql);
+                query.prep_res = try client.prepare(allocator, io, query.sql);
                 errdefer query.prep_res.deinit(allocator);
                 _ = try query.prep_res.expect(.stmt);
             }
@@ -340,7 +340,7 @@ And we deinitialize them in `onThreadEnd()`:
                 query.prep_res.deinit(allocator);
             }
         }
-        client.deinit();
+        client.deinit(allocator, io);
     }
 ```
 
@@ -374,7 +374,7 @@ It simply initializes the `StructIterator` struct, which performs the actual wor
 
             pub fn init(prep_res: PrepareResult, params: anytype) !@This() {
                 const stmt = try prep_res.expect(.stmt);
-                const query_res = try client.executeRows(allocator, &stmt, params);
+                const query_res = try client.executeRows(allocator, io, &stmt, params);
                 const rows = try query_res.expect(.rows);
                 return .{ .rows = rows };
             }
@@ -526,7 +526,7 @@ openDatabase({
     database: 'testdb',
     threads: 4,
 });
-const address = await fastify.listen({ port: 3000 });
+const address = await fastify.listen({ port: 8080 });
 console.log(`Listening at ${address}`);
 ```
 
@@ -549,7 +549,7 @@ Then the worker function:
 ```zig
     pub fn insertPerson(person: Person) !u32 {
         const stmt = try queries.person.insert.prep_res.expect(.stmt);
-        const exe_res = try client.execute(&stmt, .{ person.name, person.age });
+        const exe_res = try client.execute(io, &stmt, .{ person.name, person.age });
         const ok = try exe_res.expect(.ok);
         return @intCast(ok.last_insert_id);
     }
