@@ -71,13 +71,16 @@ sub-directory and insert the following code:
 
 ```zig
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
 
 pub fn main() !void {
     const path = "/home/cleong/Downloads/zig-0.1.1.tar.gz";
-    var file = try std.fs.openFileAbsolute(path, .{});
+    var file = try std.Io.Dir.openFileAbsolute(io, path, .{});
     defer file.close();
     var read_buffer: [4096]u8 = undefined;
-    var reader = file.reader(&read_buffer);
+    var reader = file.reader(io, &read_buffer);
     var decompress_buffer: [std.compress.flate.max_window_len]u8 = undefined;
     var decompressor: std.compress.flate.Decompress = .init(&reader.interface, .gzip, &decompress_buffer);
     var file_name_buffer: [std.fs.max_path_bytes]u8 = undefined;
@@ -129,6 +132,9 @@ both file info and content:
 
 ```zig
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
 
 fn extract(file: std.Io.File) !Iterator {
     return .{ .file = file };
@@ -148,7 +154,7 @@ const Iterator = struct {
     pub fn next(self: *@This(), allocator: std.mem.Allocator) !?File {
         if (!self.started) {
             // create file reader
-            self.reader = self.file.reader(&self.read_buffer);
+            self.reader = self.file.reader(io, &self.read_buffer);
             // create decompressor
             self.decompressor = .init(&self.reader.interface, .gzip, &self.decompress_buffer);
             // obtain the tar iterator
@@ -194,7 +200,7 @@ pub fn main() !void {
     defer _ = gpa.detectLeaks();
     const allocator = gpa.allocator();
     const path = "/home/cleong/Downloads/zig-0.1.1.tar.gz";
-    var file = try std.fs.openFileAbsolute(path, .{});
+    var file = try std.Io.Dir.openFileAbsolute(io, path, .{});
     defer file.close();
     var iter = try extract(file);
     while (try iter.next(allocator)) |f| {
@@ -238,6 +244,10 @@ Be sure `extract()` is public. Then add code that sets up a
 
 ```zig
 const std = @import("std");
+var threaded_io = std.Io.Threaded.init_single_threaded;
+
+const io = threaded_io.io();
+
 const zigar = @import("zigar");
 
 var work_queue: zigar.thread.WorkQueue(thread_ns) = .{};
