@@ -24,7 +24,7 @@ First, click the commit history icon:
 
 ![Github - zig-sqlite](images/sqlite-github-screenshot-1.png)
 
-Scroll down to the April 16, 2026 commit and click the `< >` "Browse repository at this point" 
+Scroll down to the Jun 28, 2026 commit and click the `< >` "Browse repository at this point" 
 button: 
 
 ![Github - zig-sqlite](images/sqlite-github-screenshot-2.png)
