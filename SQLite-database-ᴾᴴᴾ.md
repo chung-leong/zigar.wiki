@@ -49,7 +49,7 @@ touch build.zig
 Type "zig fetch --save " then paste the copied URL and press ENTER:
 
 ```sh
-zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/fb73a6cca771c0c26fbab1a1f7689c23ec786257.zip
+zig fetch --save https://github.com/vrischmann/zig-sqlite/archive/946d77c526258760b52836187af32d1a192c5d36.zip
 ```
 
 That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 
@@ -343,6 +343,60 @@ different output:
 
 While PHP is waiting for waiting for the search to finish, it's able to run the code in the 
 second deferred function.
+
+## Using a virtual file
+
+Zigar's [virtual file system](Virtual-file-system-ᴾᴴᴾ) is capable of redirecting file system
+operations to [PHP streams](https://www.php.net/manual/en/book.stream.php). Let us now try to
+read a SQLite database held in a PHP string.
+
+First, download 
+[VirtualFSStream.php](https://github.com/chung-leong/zigar/blob/main/php-zigar/test/VirtualFSStream.php)
+from the project repo into `src`. The file provide a custom 
+[stream wrapper](https://www.php.net/manual/en/class.streamwrapper.php) along with supporting classes.
+
+Now go back to `index.php` and alter it like so:
+
+```php
+<?php
+
+require_once __DIR__ . '/VirtualFSStream.php';
+
+$m = zigar_use(__DIR__ . '/../zig/search.zig');
+
+$path = __DIR__ . '/../chinook.db';
+$content = file_get_contents($path);
+// create virtual file
+$file = new VirtualFile($content);
+// create virtual dir with one file
+$dir = new VirtualDir([ 'chinook.db' => $file ]);
+// add virtual dir to virtual FS as /root
+VirtualFSStream::add_root_node('test', $dir);
+// open directory using builtin PHP function
+$handle = opendir('vfs://test');
+// redirect the file system (for this module) to the virtual dir 
+$m->__zigar->redirect('root', $handle);
+$keyword = $_GET['q'] ?? '';
+$results = ($keyword) ? $m->search('/chinook.db', $keyword) : [];
+```
+
+Instead of reading from a file, SQLite now gets its data from `$content`. When you it run it 
+again, the script should work as it had before. Well, mostly. There's actually a small problem.
+Because the file system root is redirected, SQLite no longer has access to `/dev/urandom`. In 
+such a scenario it would use the system time as a fallback source of randomness. That's less than
+ideal.
+
+To fix that, we need to pass a callback function to 
+[redirect()](__zigar‐>redirect(name,-stream)-ᴾᴴᴾ) instead of the directory handle. The callback 
+will then decide, based on the path, whether to redirect or not:
+
+```php
+$m->__zigar->redirect('root', function($path) use($handle) {
+    if (strpos($path, '/dev/') === false) {
+        return $handle;
+    }
+});
+```
 
 ## Source code
 

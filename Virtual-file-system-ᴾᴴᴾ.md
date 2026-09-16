@@ -1,9 +1,10 @@
 [JavaScript](Virtual-file-system) | PHP
 
 ---
-Zigar allows you to access [PHP streams] as though they are regular files in the file system. You
-can use [fread()](https://en.cppreference.com/c/io/fread) from the standard C library to read a 
-HTTP stream, for instance. You can use Win32's 
+Zigar allows you to access [PHP streams](https://www.php.net/manual/en/book.stream.php) as though
+they are regular files in the file system. You can use 
+[fread()](https://en.cppreference.com/c/io/fread) from the standard C library to read a HTTP stream, 
+for instance. You can use Win32's 
 [WriteFile()](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-writefile) to
 write to PHP's output stream. This is actually what happens in many of the examples in this manual.
 By default, STDERR is redirected to 

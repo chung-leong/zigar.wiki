@@ -119,7 +119,7 @@ pub fn hash(allocator: std.mem.Allocator, data: []const u8) ![]const u8 {
 }
 ```
 
-No changes to the our code are required. The `allocator` argument is provided automatically by 
+No changes to the our PHP code are required. The `allocator` argument is provided automatically by
 php-zigar when the function gets called.
 
 ## Providing options
