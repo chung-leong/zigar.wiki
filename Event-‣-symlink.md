@@ -33,7 +33,7 @@ symlink('/var/mushroom/kingdom/luigi.txt', '/var/mushroom/kingdom/mario.txt');
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [symlinkat()](https://linux.die.net/man/2/symlinkat) or 
-  [std.Io.Dir.symLink()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.symLink).
+  [std.Io.Dir.symLink()](https://ziglang.org/documentation/0.17.0/std/#std.Io.Dir.symLink).
   It's `null` when an absolute path is used to reference the file.
 * `path`: `string`  
   Relative path to the link being created. No leading slash even when an absolute path is used.

@@ -5,8 +5,8 @@ Push a work item onto the queue to be be worked on by the first available worker
 
 If the work queue has not yet been initialized, it'll be initialized with a single thread
 and its allocator set to either 
-[std.heap.c_allocator](https://ziglang.org/documentation/0.16.0/std/#std.heap.c_allocator) or 
-[std.heap.wasm_allocator](https://ziglang.org/documentation/0.16.0/std/#std.heap.wasm_allocator).
+[std.heap.c_allocator](https://ziglang.org/documentation/0.17.0/std/#std.heap.c_allocator) or 
+[std.heap.wasm_allocator](https://ziglang.org/documentation/0.17.0/std/#std.heap.wasm_allocator).
 
 You usually don't need to use this function. You can use 
 [promisify()](zigar.thread.WorkQueue(ns).promisify(self,-func)) to more easily define new functions

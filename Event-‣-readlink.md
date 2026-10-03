@@ -36,7 +36,7 @@ console.log(result.string);
 * `parent`: `object`  
   The parent directory, if the event is triggered by a call to
   [readlinkat()](https://linux.die.net/man/2/readlinkat) or 
-  [std.Io.Dir.readLink()](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.readLink).
+  [std.Io.Dir.readLink()](https://ziglang.org/documentation/0.17.0/std/#std.Io.Dir.readLink).
   It's `null` when an absolute path is used to reference the file.
 * `path`: `string`  
   Relative path to the file. No leading slash even when an absolute path is used.

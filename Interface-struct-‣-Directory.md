@@ -1,7 +1,7 @@
 JavaScript | [PHP](Interface-struct-‣-Directory-ᴾᴴᴾ)
 
 ---
-The [std.Io.Dir](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir) struct
+The [std.Io.Dir](https://ziglang.org/documentation/0.17.0/std/#std.Io.Dir) struct
 provides an interface to a directory in Zig. Objects implementing the 
 [directory interface](Directory-interface) can be passed to Zig functions accepting this struct as
 arguments. A JavaScript 

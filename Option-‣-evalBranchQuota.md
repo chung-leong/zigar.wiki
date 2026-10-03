@@ -2,7 +2,7 @@ JavaScript | [PHP](Option-‣-eval_branch_quota-ᴾᴴᴾ)
 
 ---
 Value provided to 
-[@setEvalBranchQuota()](https://ziglang.org/documentation/0.16.0/#setEvalBranchQuota) during 
+[@setEvalBranchQuota()](https://ziglang.org/documentation/0.17.0/#setEvalBranchQuota) during 
 export. 
 
 A value larger than the already large default is only necessary when exporting a large module in 

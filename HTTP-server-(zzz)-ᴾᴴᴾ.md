@@ -126,9 +126,9 @@ pub fn main() !void {
 
 Save the code as `server.zig` in `zig`.
 
-The example is actually out-of-date for Zig 0.16.0. The `init` functions of `Tardy` and `Socket`
+The example is actually out-of-date for Zig 0.17.0. The `init` functions of `Tardy` and `Socket`
 now require an extra `std.Io` argument. So we first have to get an instance of it from 
-[std.Io.Threaded](https://ziglang.org/documentation/0.16.0/std/#std.Io.Threaded):
+[std.Io.Threaded](https://ziglang.org/documentation/0.17.0/std/#std.Io.Threaded):
 
 ```zig
     var threaded_io = std.Io.Threaded.init(allocator, .{});

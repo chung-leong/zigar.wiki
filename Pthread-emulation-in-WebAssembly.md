@@ -3,8 +3,8 @@ JavaScript | ~~PHP~~
 ---
 When the option [usePthreadEmulation](Option-‣-usePthreadEmulation) is set the `true`, Zigar links 
 in code that emulates pthread functions using Zig's standard library. 
-[std.Thread](https://ziglang.org/documentation/0.16.0/std/#std.Thread) is used to create threads, 
-[std.Thread.Mutex](https://ziglang.org/documentation/0.16.0/std/#std.Thread.Mutex) handles 
+[std.Thread](https://ziglang.org/documentation/0.17.0/std/#std.Thread) is used to create threads, 
+[std.Thread.Mutex](https://ziglang.org/documentation/0.17.0/std/#std.Thread.Mutex) handles 
 functionalities provided by `pthread_mutex_xxx`, and so forth. While the implementation is meant to
 be complete, there're certain behaviors that simply cannot be mimicked in a web environment:
 

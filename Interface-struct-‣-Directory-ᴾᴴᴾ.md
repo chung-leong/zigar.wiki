@@ -1,7 +1,7 @@
 [JavaScript](Interface-struct-‣-Directory) | PHP
 
 ---
-The [std.Io.Dir](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir) struct
+The [std.Io.Dir](https://ziglang.org/documentation/0.17.0/std/#std.Io.Dir) struct
 provides an interface to a directory in Zig. When used as an argument to function exported to PHP, it
 accepts a PHP stream [resource](https://www.php.net/manual/en/language.types.resource.php). During
 the conversion process a virtual file descriptor is created. This file descriptor is closed 
@@ -98,7 +98,7 @@ descriptor is non-trivial so it's deferred for now.
 ## Opening a file
 
 As `VirtualFSStream::dir_opendir()` does save the path to `$this`, we're able to use 
-[std.Io.Dir.openFile](https://ziglang.org/documentation/0.16.0/std/#std.Io.Dir.openFile) to open a file 
+[std.Io.Dir.openFile](https://ziglang.org/documentation/0.17.0/std/#std.Io.Dir.openFile) to open a file 
 using just its name:
 
 ```zig

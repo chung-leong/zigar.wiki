@@ -197,7 +197,7 @@ to configure the production server to do the same.
 
 ## Patching the standard library
 
-As of version 0.16.0, Zig doesn't properly support threads in WebAssembly out of the work. You
+As of version 0.17.0, Zig doesn't properly support threads in WebAssembly out of the work. You
 need to [patch the standard library](Patching-WebAssembly-thread-implementation) if you haven't
 done so already. Simply run the following command:
 

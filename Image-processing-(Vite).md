@@ -11,7 +11,7 @@ First, we'll create the basic skeleton:
 npm create vite@latest
 ```
 ```
-> rollup-plugin-zigar@0.16.0 npx
+> rollup-plugin-zigar@0.17.0 npx
 > create-vite
 
 │

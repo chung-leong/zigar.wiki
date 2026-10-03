@@ -23,7 +23,7 @@ cd zig
 touch build.zig
 ```
 
-Then go to the project's Github page and select the tag 0.16.0. Click the "Code" 
+Then go to the project's Github page and select the tag 0.17.0. Click the "Code" 
 button and copy the URL for the zip package:
 
 ![Github - myzql](images/github-myzql-page-2.png)
@@ -31,7 +31,7 @@ button and copy the URL for the zip package:
 Fetch it using zig:
 
 ```sh
-zig fetch --save https://github.com/speed2exe/myzql/archive/refs/tags/0.16.0.zip
+zig fetch --save https://github.com/speed2exe/myzql/archive/refs/tags/0.17.0.zip
 ```
 
 That'll fetch the package and create a `build.zig.zon` listing it as a dependency. The empty 

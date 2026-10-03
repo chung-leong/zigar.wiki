@@ -1,7 +1,7 @@
 JavaScript | ~~PHP~~
 
 ---
-As of Zig 0.16.0, thread support for WebAssembly is still a work in progress. When 
+As of Zig 0.17.0, thread support for WebAssembly is still a work in progress. When 
 [multithreaded](Option-‣-multithreaded) is set to true, the Zig compiler will fail with a 
 message informing you that multithread support for `WasmAllocator` is still a TODO item.
 

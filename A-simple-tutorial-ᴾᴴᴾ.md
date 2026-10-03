@@ -9,7 +9,7 @@ project's [release page](https://github.com/chung-leong/zigar/releases) then fol
 
 You also need the Zig compiler. [ZVM](https://github.com/tristanisham/zvm?tab=readme-ov-file#installing-zvm)
 is the recommended method of obtaining it. For the purpose of this tutorial, you should use version
-0.16.0 of the compiler.
+0.17.0 of the compiler.
 
 If you use VS Code as a code editor, you will want to install the Zig Language extension.
 

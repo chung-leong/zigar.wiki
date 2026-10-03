@@ -103,7 +103,7 @@ function.
 ## Implementation notes
 
 Writes to `stderr` by threads might not be synchronous. Because 
-[std.debug.print](https://ziglang.org/documentation/0.16.0/std/#std.debug.print) uses a mutex to 
+[std.debug.print](https://ziglang.org/documentation/0.17.0/std/#std.debug.print) uses a mutex to 
 ensure coherent writes, there's a possibility of a deadlock situation, where the main thread 
 tries to get a lock while the thread holding it is itself waiting for the main thread to process
 the write request. To avoid this, a write to `stderr` is only given 50ms to complete. If that fails
@@ -116,7 +116,7 @@ No codepage to Unicode conversion is performed.
 
 There's currently no support for memory mapped files.
 
-Many functions in the [std.fs](https://ziglang.org/documentation/0.16.0/std/#std.fs) namespace
+Many functions in the [std.fs](https://ziglang.org/documentation/0.17.0/std/#std.fs) namespace
 make direct syscalls on Linux even when the module is linked against libc. To redirect these, 
 Zigar uses [syscall user dispatch](https://docs.kernel.org/admin-guide/syscall-user-dispatch.html).
 This feature is available starting from version 5.11 of the Linux kernel and is exclusive to x86.

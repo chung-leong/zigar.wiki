@@ -44,7 +44,7 @@ If the database extension had been changed to `.txt`, rename it back and add bac
 
 ## Patching the the standard library
 
-As of Zig 0.16.0, the standard library still does not properly support multithreading in 
+As of Zig 0.17.0, the standard library still does not properly support multithreading in 
 WebAssembly. It needs to be patched in multiple places. If you haven't done so already, run the
 following command to apply 
 [the patch file](https://github.com/chung-leong/zigar/blob/main/zigar-compiler/wasi-thread.patch):

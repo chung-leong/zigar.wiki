@@ -1,7 +1,7 @@
 [JavaScript](Interface-struct-‣-File) | PHP
 
 ---
-The [std.Io.File](https://ziglang.org/documentation/0.16.0/std/#std.Io.File) struct
+The [std.Io.File](https://ziglang.org/documentation/0.17.0/std/#std.Io.File) struct
 provides an interface to a file in Zig. When used as an argument to function exported to PHP, it
 accepts a PHP stream [resource](https://www.php.net/manual/en/language.types.resource.php). During
 the conversion process a virtual file descriptor is created. This file descriptor is closed 
@@ -152,7 +152,7 @@ PHP Fatal error:  Uncaught TypeError: fclose(): supplied resource is not a valid
 
 **Note:**
 
-Calling [std.Io.File.stat()](https://ziglang.org/documentation/0.16.0/std/#std.Io.File.stat) with
+Calling [std.Io.File.stat()](https://ziglang.org/documentation/0.17.0/std/#std.Io.File.stat) with
 a virtual file will crash on Linux on non-x86 platforms due to the use of 
 [direct syscalls](Virtual-file-system-ᴾᴴᴾ#limitations).
 
